@@ -24,212 +24,68 @@
         font-family: Arial, sans-serif;
       }
 
-      body {
-        background: #f1f3f6;
-        padding-bottom: 90px;
-      }
-
-      .container {
-        width: 100%;
-        max-width: 500px;
-        margin: auto;
-        min-height: 100vh;
-      }
-
-      /* NAVBAR */
-
-      .navbar {
-        height: 60px;
-        background: #2874f0;
-
-        color: white;
-
-        display: flex;
-        align-items: center;
-
-        gap: 20px;
-
-        padding: 0 15px;
-
-        font-size: 20px;
-      }
-
-      .navbar i {
-        font-size: 22px;
-        cursor: pointer;
-      }
-
-      /* PRODUCT CARD */
-
-      .product-card {
-        background: white;
-
-        margin-top: 10px;
-
-        padding: 15px;
-
-        display: flex;
-        justify-content: space-between;
-
-        gap: 15px;
-      }
-
-      .product-left {
-        flex: 1;
-      }
-
-      .product-name {
-        font-size: 20px;
-        font-weight: 500;
-
-        margin-bottom: 10px;
-      }
-
-      .product-desc {
-        color: gray;
-        margin-bottom: 10px;
-
-        font-size: 15px;
-      }
-
-      .price-box {
-        display: flex;
-        align-items: center;
-
-        gap: 10px;
-
-        margin-top: 10px;
-        margin-bottom: 10px;
-      }
-
-      .old-price {
-        color: gray;
-        text-decoration: line-through;
-
-        font-size: 18px;
-      }
-
-      .new-price {
-        font-size: 24px;
-        font-weight: bold;
-      }
-
-      .discount {
-        color: green;
-        font-weight: bold;
-      }
-
-      .delivery {
-        margin-top: 10px;
-        font-size: 16px;
-      }
-
-      .delivery span {
-        color: green;
-        font-weight: bold;
-      }
-
-      .product-image img {
-        width: 110px;
-        height: 140px;
-
-        object-fit: contain;
-      }
-
-      /* PRICE DETAILS */
-
-      .price-details {
-        background: white;
-
-        margin-top: 10px;
-
-        padding: 20px;
-      }
-
-      .price-details h2 {
-        margin-bottom: 25px;
-      }
-
-      .row {
-        display: flex;
-        justify-content: space-between;
-
-        margin-bottom: 20px;
-
-        font-size: 18px;
-      }
-
-      .green {
-        color: green;
-      }
-
-      hr {
-        border: 1px dashed #ddd;
-
-        margin-bottom: 20px;
-      }
-
-      .total {
-        font-size: 22px;
-        font-weight: bold;
-      }
-
-      .save {
-        color: green;
-        font-weight: bold;
-
-        margin-top: 20px;
-
-        font-size: 18px;
-      }
-
-      /* BOTTOM BAR */
-
-      .bottom-bar {
-        position: fixed;
-
-        bottom: 0;
-        left: 0;
-
-        width: 100%;
-
-        background: white;
-
-        padding: 10px 15px;
-
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-
-        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
-      }
-
-      .bottom-price {
-        font-size: 30px;
-        font-weight: bold;
-      }
-
-      .view {
-        color: #2874f0;
-
-        font-size: 15px;
-      }
-
-      .continue-btn {
-        background: #fb641b;
-
-        color: white;
-
-        border: none;
-
-        padding: 15px 35px;
-
-        font-size: 18px;
-        font-weight: bold;
-
-        border-radius: 3px;
-
-        cursor: pointer;
+      :root { font-family: Arial, sans-serif; color: #212121; background: #f1f3f6; }
+      body { margin: 0; padding-bottom: 82px; background: #f1f3f6; }
+      .container { width: 100%; max-width: 640px; min-height: 100vh; margin: auto; padding-bottom: 12px; }
+      .navbar { height: 72px; display: flex; align-items: center; gap: 28px; padding: 0 24px; background: #fff; }
+      .navbar i { font-size: 24px; cursor: pointer; }
+      .navbar p { font-size: 22px; font-weight: 500; }
+      .product-card { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 22px 24px 24px; background: #fff; }
+      .product-image { grid-column: 1; grid-row: 2; }
+      .product-image img { display: block; width: 116px; height: 116px; object-fit: contain; }
+      .product-left { grid-column: 2; grid-row: 2; min-width: 0; }
+      .hot-deal { grid-column: 1 / -1; width: fit-content; padding: 4px 7px; color: #388e3c; background: #e8f5e9; font-size: 14px; }
+      .product-name { overflow: hidden; margin: 0 0 7px; font-size: 20px; font-weight: 400; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+      .product-desc { overflow: hidden; margin: 0 0 9px; color: #878787; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+      .seller { overflow: hidden; margin: 0 0 13px; color: #878787; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+      .price-box { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+      .old-price { color: #878787; font-size: 18px; text-decoration: line-through; }
+      .new-price { color: #212121; font-size: 22px; font-weight: 700; }
+      .discount { color: #388e3c; font-size: 20px; font-weight: 700; }
+      .quantity { grid-column: 1; grid-row: 3; width: fit-content; margin-top: 2px; padding: 9px 12px; border: 1px solid #ddd; background: #fff; font-size: 15px; }
+      .delivery { grid-column: 1 / -1; margin: 22px 0 0; font-size: 16px; }
+      .email-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 20px 24px; background: #fff; }
+      .email-label { display: flex; align-items: center; gap: 18px; font-size: 18px; }
+      .email-label i { color: #878787; font-size: 27px; }
+      .email-row button { border: 0; background: transparent; color: #2874f0; font-size: 17px; font-weight: 600; white-space: nowrap; }
+      .donation { margin-top: 10px; padding: 20px 24px; background: #fff; }
+      .donation-title { margin-bottom: 5px; font-size: 18px; }
+      .donation-copy { color: #878787; font-size: 15px; }
+      .donation-options { display: flex; justify-content: space-between; gap: 8px; margin-top: 18px; }
+      .donation-options button { min-width: 0; flex: 1; padding: 11px 5px; border: 1px solid #ddd; border-radius: 24px; background: #fff; font-size: 16px; }
+      .fee-note { margin: 10px 0 0; padding: 16px 24px; color: #878787; background: #fff; font-size: 15px; }
+      .price-details { margin-top: 10px; padding: 24px; border-radius: 12px 12px 0 0; background: #fff; }
+      .price-details h2 { display: none; }
+      .row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 0; padding: 15px 0; border-bottom: 1px dashed #e0e0e0; font-size: 17px; }
+      .row p { margin: 0; }
+      .row p:last-child { font-weight: 500; }
+      .green { color: #388e3c !important; }
+      .price-details hr { margin: 0; border: 0; border-top: 1px solid #eee; }
+      .row.total { padding-bottom: 5px; border: 0; font-size: 19px; font-weight: 700; }
+      .row.total p:last-child { font-size: 20px; font-weight: 700; }
+      .save { margin: 8px 0 0; padding: 12px; border-radius: 4px; color: #16803c; background: #e8f5e9; text-align: center; font-size: 14px; font-weight: 600; }
+      .bottom-bar { position: fixed; z-index: 2; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; max-width: 640px; margin: auto; padding: 8px 12px; border-top: 1px solid #eee; background: #fff; box-shadow: 0 -2px 8px rgba(0,0,0,.08); }
+      .bottom-price { font-size: 25px; font-weight: 700; }
+      .view { margin-top: 2px; color: #878787; font-size: 12px; }
+      .continue-btn { min-width: 48%; padding: 16px 20px; border: 0; border-radius: 6px; color: #212121; background: #ffc800 !important; font-size: 19px; font-weight: 700; cursor: pointer; }
+      @media (min-width: 700px) { .bottom-bar { border-right: 1px solid #eee; border-left: 1px solid #eee; } }
+      @media (max-width: 480px) {
+        .navbar { height: 70px; gap: 24px; padding: 0 20px; }
+        .product-card { grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 18px 20px 22px; }
+        .product-image img { width: 104px; height: 112px; }
+        .product-name { font-size: 18px; }
+        .product-desc { font-size: 15px; }
+        .seller { font-size: 13px; }
+        .old-price { font-size: 16px; }
+        .new-price { font-size: 20px; }
+        .discount { font-size: 18px; }
+        .email-row, .donation, .fee-note { padding-right: 20px; padding-left: 20px; }
+        .email-label { gap: 13px; font-size: 16px; }
+        .email-row button { font-size: 16px; }
+        .donation-options button { font-size: 15px; }
+        .price-details { padding: 20px; }
+        .bottom-price { font-size: 23px; }
+        .continue-btn { min-width: 48%; padding: 15px 12px; font-size: 18px; }
       }
     </style>
   </head>
@@ -245,15 +101,16 @@
 
       <!-- PRODUCT CARD -->
       <div class="product-card">
+        <div class="hot-deal">Hot Deal</div>
         <div class="product-left">
-          <h2 class="product-name"><%= name %></h2>
+          <h2 class="product-name"><%= product.description %></h2>
 
-          <p class="product-desc"><%= name %></p>
+          <p class="product-desc"><%= product.description %></p>
 
           <div class="price-box">
-            <span class="old-price"> ₹<%= Number(price) + 1000 %> </span>
+            <span class="old-price"> &#8377;<%= Number(product.price) + 1000 %> </span>
 
-            <span class="new-price"> ₹<%= price %> </span>
+            <span class="new-price"> &#8377;<%= product.price %> </span>
 
             <span class="discount"> 59% off </span>
           </div>
@@ -266,68 +123,70 @@
         </div>
 
         <div class="product-image">
-          <img src="/photoes/<%= image1 %>" alt="<%= name %>" />
+          <img src="<%= product.image1.startsWith('http') ? product.image1 : '/photoes/' + product.image1 %>" alt="<%= product.description %>" />
         </div>
+        <div class="quantity">Qty: 1 &nbsp;▼</div>
       </div>
+
+      <div class="email-row">
+        <div class="email-label"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>Email ID required for delivery</span></div>
+        <button type="button">Add Email</button>
+      </div>
+
+      <section class="donation">
+        <p class="donation-title">Donate to Flipkart Foundation</p>
+        <p class="donation-copy">Support transformative social work in India</p>
+        <div class="donation-options" aria-label="Donation amount">
+          <button type="button">&#8377;10</button>
+          <button type="button">&#8377;20</button>
+          <button type="button">&#8377;50</button>
+          <button type="button">&#8377;100</button>
+        </div>
+      </section>
+      <p class="fee-note">Note: GST and No cost EMI will not be applicable</p>
 
       <!-- PRICE DETAILS -->
       <div class="price-details">
         <h2>Price Details</h2>
 
-        <div class="row">
-          <p>Price (1 item)</p>
+        <div class="row"><p>MRP</p><p>&#8377;<%= Number(product.price) + 1000 %></p></div>
 
-          <p>₹<%= Number(price) + 1000 %></p>
-        </div>
+        <div class="row"><p>Fees</p><p class="green">Free</p></div>
 
-        <div class="row">
-          <p>Discount</p>
-
-          <p class="green">- ₹1000</p>
-        </div>
-
-        <div class="row">
-          <p>Delivery Charges</p>
-
-          <p class="green">Free</p>
-        </div>
+        <div class="row"><p>Discounts</p><p class="green">- &#8377;1000</p></div>
 
         <hr />
 
         <div class="row total">
           <p>Total Amount</p>
 
-          <p>₹<%= price %></p>
+          <p>&#8377;<%= product.price %></p>
         </div>
 
-        <p class="save">You will save ₹1000 on this order</p>
+        <p class="save">You will save &#8377;1000 on this order</p>
       </div>
     </div>
 
     <!-- BOTTOM BAR -->
     <div class="bottom-bar">
       <div>
-        <div class="bottom-price">₹<%= price %></div>
+        <div class="bottom-price">&#8377;<%= product.price %></div>
 
         <div class="view">View price details</div>
       </div>
 
-      <form method="post" action="/qr">
-        <button class="continue-btn" id="continue-btn">CONTINUE</button>
-      </form>
+      <button type="button" class="continue-btn" id="continue-btn">Continue</button>
     </div>
 
     <!-- PAYMENT SCRIPT -->
     <script>
 
-    const continueBtn =
-        document.getElementById(
-            "continue-btn"
-        );
+    const paymentButtons =
+        document.querySelectorAll(".payment-option, #continue-btn");
 
 
 
-    continueBtn.addEventListener(
+    paymentButtons.forEach(paymentButton => paymentButton.addEventListener(
 
         "click",
 
@@ -337,7 +196,7 @@
 
                 console.log(
                     "PRICE FROM EJS:",
-                    Number("<%= price %>")
+                    Number("<%= product.price %>")
                 );
 
 
@@ -361,8 +220,7 @@
 
                             body: JSON.stringify({
 
-                                amount:
-                                Number("<%= price %>")
+                                productId: Number("<%= product.id %>")
 
                             })
 
@@ -398,10 +256,29 @@
                     "Flipkart",
 
                     description:
-                    "<%= name %>",
+                    "<%= product.description %> - " +
+                    (paymentButton.dataset.method || "UPI"),
 
                     image:
-                    "/photoes/<%= image1 %>",
+                    "<%= product.image1.startsWith('http') ? product.image1 : '/photoes/' + product.image1 %>",
+
+                    // Keep UPI visible in the Razorpay checkout.
+                    config: {
+                        display: {
+                            blocks: {
+                                upi: {
+                                    name: "Pay with UPI",
+                                    instruments: [
+                                        { method: "upi" }
+                                    ]
+                                }
+                            },
+                            sequence: ["block.upi"],
+                            preferences: {
+                                show_default_blocks: true
+                            }
+                        }
+                    },
 
 
 
@@ -441,7 +318,7 @@
                         if(result.success){
 
                             alert(
-                                "Payment Successful ✅"
+                                "Payment Successful âœ…"
                             );
 
 
@@ -452,7 +329,7 @@
                         }else{
 
                             alert(
-                                "Payment Verification Failed ❌"
+                                "Payment Verification Failed âŒ"
                             );
 
                         }
@@ -499,7 +376,7 @@
                         console.log(response.error);
 
                         alert(
-                            "Payment Failed ❌"
+                            "Payment Failed âŒ"
                         );
 
                     }
@@ -522,7 +399,7 @@
 
         }
 
-    );
+    ));
 
 </script>
   </body>

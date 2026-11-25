@@ -7,6 +7,7 @@ require("dotenv").config();
 const Razorpay = require("razorpay");
 
 const crypto = require("crypto");
+const products = require("../itemData/p_details.json").AllDeta;
 
 const router = express.Router();
 
@@ -47,9 +48,9 @@ router.post(
 
         try {
 
-            // GET PRICE FROM FRONTEND
-            const amount =
-                Number(req.body.amount);
+            // Resolve the price on the server; never trust a browser-supplied amount.
+            const product = products.find(item => item.id === Number.parseInt(req.body.productId, 10));
+            const amount = product && Number(product.price);
 
 
 
@@ -68,7 +69,7 @@ router.post(
                     success: false,
 
                     message:
-                    "Invalid product price"
+                    "Invalid product"
 
                 });
 

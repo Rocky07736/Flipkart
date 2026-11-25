@@ -55,23 +55,7 @@
         method="get">
 
     <!-- HIDDEN PRODUCT DATA -->
-    <input
-      type="hidden"
-      name="price"
-      value="<%= price %>"
-    >
-
-    <input
-      type="hidden"
-      name="name"
-      value="<%= name %>"
-    >
-
-     <input
-      type="hidden"
-      name="image1"
-      value="<%= image1 %>"
-    >
+    <input type="hidden" name="productId" value="<%= product.id %>">
 
 
 
@@ -104,14 +88,10 @@
         type="text"
         name="mobile"
         placeholder="8080808080"
+        required
       >
 
     </div>
-
-
-
-   
-
 
 
     <!-- PINCODE + LOCATION -->
@@ -127,6 +107,7 @@
           type="text"
           name="pincode"
           placeholder="841236"
+          required
         >
 
       </div>

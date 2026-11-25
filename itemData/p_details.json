@@ -1,57 +1,11 @@
-{  
-  "AllDeta":[
-    {
-      "id":1,
-      "image1": "shoes1.webp",
-      "image2": "shoes4.webp",
-      "image3": "shoes3.webp",
-      "price": 99,
-      "discount":"90% off",
-     "description":"Soothing Insole & Impact-Resistant Comfort Sneakers For Women - Buy RED TAPE | Elegantly Rounded Front"
-    },
-
-     {
-      "id":2,
-      "image1": "shoes2.webp",
-      "image2": "shoes2.webp",
-      "image3": "shoes3.webp",
-      "price": 2,
-      "discount":"80% off",
-      "description":"Soothing Insole & Impact-Resistant Comfort Sneakers For Women - Buy RED TAPE | Elegantly Rounded Front"
-    },
-
-     {
-      "id":3,
-      "image1": "shoes2.webp",
-      "image2": "shoes2.webp",
-      "image3": "shoes3.webp",
-      "price": 999,
-      "discount":"90% off",
-     "description":"Soothing Insole & Impact-Resistant Comfort Sneakers For Women - Buy RED TAPE | Elegantly Rounded Front"
-    },
-
-     {
-      "id":4,
-      "image1": "shoes2.webp",
-      "image2": "shoes2.webp",
-      "image3": "shoes3.webp",
-      "price": 199,
-      "discount":"90% off",
-     "description":"Soothing Insole & Impact-Resistant Comfort Sneakers For Women - Buy RED TAPE | Elegantly Rounded Front"
-    },
-
-     {
-      "id":5,
-      "image1": "shoes2.webp",
-      "image2": "shoes2.webp",
-      "image3": "shoes3.webp",
-      "price": 199,
-      "discount":"90% off",
-     "description":"Soothing Insole & Impact-Resistant Comfort Sneakers For Women - Buy RED TAPE | Elegantly Rounded Front"
-    }
-
-    
+{
+  "AllDeta": [
+    {"id":1,"image1":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90","image2":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90","image3":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90","price":799,"originalPrice":1999,"discount":"60% off","description":"Red Tape Men's casual sneakers with cushioned insoles and a clean low-top design for everyday comfort."},
+    {"id":2,"image1":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/o/b/v/-original-imahmgphzgb8wbv5.jpeg?q=90","image2":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/o/b/v/-original-imahmgphzgb8wbv5.jpeg?q=90","image3":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/o/b/v/-original-imahmgphzgb8wbv5.jpeg?q=90","price":999,"originalPrice":2499,"discount":"60% off","description":"Lightweight men's running shoes with breathable mesh, flexible support, and a comfortable everyday fit."},
+    {"id":3,"image1":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90","image2":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90","image3":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90","price":1199,"originalPrice":2999,"discount":"60% off","description":"Men's colour-block sports shoes made for active daily wear and weekend outings."},
+    {"id":4,"image1":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/o/b/v/-original-imahmgphzgb8wbv5.jpeg?q=90","image2":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/o/b/v/-original-imahmgphzgb8wbv5.jpeg?q=90","image3":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/o/b/v/-original-imahmgphzgb8wbv5.jpeg?q=90","price":1399,"originalPrice":2799,"discount":"50% off","description":"Classic men's formal lace-up shoes with a polished finish for office and occasion wear."},
+    {"id":5,"image1":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90","image2":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90","image3":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90","price":899,"originalPrice":2199,"discount":"59% off","description":"Women's everyday walking shoes with soft cushioning and dependable all-day comfort."},
+    {"id":6,"image1":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/o/b/v/-original-imahmgphzgb8wbv5.jpeg?q=90","image2":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/o/b/v/-original-imahmgphzgb8wbv5.jpeg?q=90","image3":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/o/b/v/-original-imahmgphzgb8wbv5.jpeg?q=90","price":1099,"originalPrice":2399,"discount":"54% off","description":"Women's casual platform sneakers that pair easily with everyday outfits."},
+    {"id":7,"image1":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90","image2":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90","image3":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90","price":1299,"originalPrice":2599,"discount":"50% off","description":"Women's lightweight sports shoes with breathable comfort and a flexible sole for training."}
   ]
-
-
 }

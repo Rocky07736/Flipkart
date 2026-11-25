@@ -7,155 +7,105 @@
           content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
-    <link rel="stylesheet"
-          href="/css/p_details.css">
-    <link rel="stylesheet"
-          href="/css/style.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/p_details.css">
     <title> Product Details  </title>
 
 </head>
 
 <body>
+<% const galleryImages = [product.image1, product.image2, product.image3].filter(Boolean).map(image => image.startsWith('http') ? image : '/photoes/' + image); %>
+<header class="details-header">
+  <button type="button" onclick="history.back()" aria-label="Go back"><i class="fa-solid fa-arrow-left"></i></button>
+  <label class="details-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="Search for products" aria-label="Search for products"></label>
+  <a href="#" class="details-cart" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i></a>
+</header>
 
-<div class="container">
-
-    <!-- Favourite Icon -->
-    <div class="icon">
-        <i class="fa-solid fa-heart"></i>
+<main class="product-page">
+  <section class="gallery-section" aria-label="Product images">
+    <div class="gallery-main">
+      <div class="gallery-track" id="gallery-track" aria-label="Swipe to see more product views">
+        <% galleryImages.forEach((image, index) => { %>
+          <div class="gallery-slide"><img src="<%= image %>" alt="<%= product.description %> view <%= index + 1 %>" loading="<%= index === 0 ? 'eager' : 'lazy' %>"></div>
+        <% }) %>
+      </div>
+      <button class="favorite-button" type="button" aria-label="Add to favourites"><i class="fa-regular fa-heart"></i></button>
+      <button class="share-button" type="button" aria-label="Share product"><i class="fa-regular fa-paper-plane"></i></button>
+      <span class="rating-chip"><strong>4.2 <i class="fa-solid fa-star"></i></strong><span>Customer rating</span></span>
     </div>
-
-    <!-- IMAGE SLIDER -->
-    <div class="wrapper">
-        <div class="wrapper-holder">
-            <div class="slidrImg">
-                <img src="/photoes/<%= product.image1 %>"alt="product image">
-            </div>
-
-            <div class="slidrImg">
-                <img src="/photoes/<%= product.image2 %>" alt="product image">
-            </div>
-
-            <div class="slidrImg">
-                <img  src="/photoes/<%= product.image3 %>"  alt="product image" >
-            </div>
-
-        </div>
-
+    <div class="gallery-dots" aria-label="Choose product image">
+      <% galleryImages.forEach((image, index) => { %>
+        <button type="button" class="gallery-dot <%= index === 0 ? 'active' : '' %>" data-slide="<%= index %>" aria-label="Show image <%= index + 1 %>"></button>
+      <% }) %>
     </div>
+  </section>
 
-
-
-    <!-- SLIDER BUTTONS -->
-    <div class="button-holder">
-
-        <a href="#" class="button"></a>
-
-        <a href="#" class="button"></a>
-
-        <a href="#" class="button"></a>
-
-    </div>
-
-</div>
-
-
-
-<!-- SIZE SECTION -->
-<div class="size-box">
-
-    <h3> Select Size </h3>
-
+  <section class="variant-section size-section">
+    <div class="size-heading"><strong>Select Size</strong><a href="#size-guide">Size Chart</a></div>
     <div class="sizes">
-
-        <button class="size"> 6 UK </button>
-        <button class="size"> 7 UK</button>
-        <button class="size">  8 UK</button>
-        <button class="size"> 9 UK </button>
-
+      <% [6, 7, 8, 9, 10, 11].forEach((size, index) => { %>
+        <button type="button" class="size-option <%= index === 0 ? 'selected' : '' %>"><%= size %></button>
+      <% }) %>
     </div>
+  </section>
 
-    <hr>
-
-</div>
-
-
-
-<!-- DESCRIPTION -->
-<div class="description">
-
-    <div class="content">
-
-        <p>
-            <%= product.description %>
-        </p>
-
-
-
-        <button>
-            4.2 ★
-        </button>
-
-
-
-        <div class="priced">
-
-            <h5 class="price">
-
-                ₹<%= product.price %>
-
-                <img
-                    src="/photoes/Assured-removebg-preview.png"
-                    alt="Assured"
-                >
-
-            </h5>
-
-
-
-            <h6 class="discount">
-
-                <%= product.discount %>
-
-            </h6>
-
-        </div>
-
+  <section class="product-info">
+    <p class="brand-line">Everyday footwear <a href="#similar-products">Visit store</a></p>
+    <h1><%= product.description %></h1>
+    <div class="deal-badge">Hot Deal</div>
+    <div class="price-line">
+      <span class="discount"><%= product.discount %></span>
+      <span class="original-price">&#8377;<%= Number(product.originalPrice).toLocaleString('en-IN') %></span>
+      <strong class="selling-price">&#8377;<%= Number(product.price).toLocaleString('en-IN') %></strong>
     </div>
+    <div class="offer-note">You save &#8377;<%= (Number(product.originalPrice) - Number(product.price)).toLocaleString('en-IN') %></div>
+  </section>
 
+  <section class="similar-section" id="similar-products">
+    <div class="section-title"><h2>Similar Products</h2><a href="#similar-products" aria-label="See more similar products"><i class="fa-solid fa-arrow-right"></i></a></div>
+    <%- include('includes/related', { relatedProducts: relatedProducts }) %>
+  </section>
+
+  <section class="detail-accordions">
+    <details>
+      <summary><span><strong>Product highlights</strong><small>Key features, usage, and more</small></span><i class="fa-solid fa-chevron-down"></i></summary>
+      <p><%= product.description %></p>
+
+    </details>
+    <details>
+      <summary><span><strong>All details</strong><small>Features, description and more</small></span><i class="fa-solid fa-chevron-down"></i></summary>
+      <p><%= product.description %></p>
+      <div class="detail-facts"><span>Price</span><strong>&#8377;<%= Number(product.price).toLocaleString('en-IN') %></strong><span>Delivery</span><strong>See delivery options at checkout</strong></div>
+    </details>
+    <details class="reviews-section">
+      <summary><span><strong>Ratings and reviews</strong><small>Customer feedback</small></span><i class="fa-solid fa-chevron-down"></i></summary>
+      <div class="reviews-empty"><i class="fa-regular fa-comment-dots"></i><p>Customer reviews will appear here when available.</p></div>
+    </details>
+  </section>
+</main>
+
+<div class="buttons">
+  <a class="anc" href="/address?productId=<%= product.id %>"><button type="button" class="btn btn1">Add to cart</button></a>
+  <a class="anc" href="/address?productId=<%= product.id %>"><button type="button" class="btn btn2">Buy now</button></a>
 </div>
-
-
-
-<!-- BUTTONS -->
-<<div class="buttons">
-
-    <!-- ADD TO CART -->
-    <a
-      class="anc"
-      href="/address?price=<%= product.price %>&name=<%= product.description %>&image1=<%= product.image1 %>">
-
-        <button type="button" class="btn btn1">
-            Add to Cart
-        </button>
-
-    </a>
-
-
-
-    <!-- BUY NOW -->
-    <a
-      class="anc"
-      href="/address?price=<%= product.price %>&name=<%= product.description %>&image1=<%= product.image1 %>">
-
-        <button type="button" class="btn btn2">
-            Buy Now
-        </button>
-
-    </a>
-
-</div>
-
-
-
+<script>
+  const galleryTrack = document.getElementById('gallery-track');
+  const galleryDots = [...document.querySelectorAll('.gallery-dot')];
+  galleryTrack.addEventListener('scroll', () => {
+    const activeIndex = Math.round(galleryTrack.scrollLeft / galleryTrack.clientWidth);
+    galleryDots.forEach((dot, index) => dot.classList.toggle('active', index === activeIndex));
+  }, { passive: true });
+  galleryDots.forEach(dot => dot.addEventListener('click', () => {
+    galleryTrack.scrollTo({ left: Number(dot.dataset.slide) * galleryTrack.clientWidth, behavior: 'smooth' });
+  }));
+  document.querySelectorAll('.size-option').forEach(button => button.addEventListener('click', () => {
+    document.querySelectorAll('.size-option').forEach(option => option.classList.remove('selected'));
+    button.classList.add('selected');
+  }));
+  document.querySelectorAll('.favorite-button').forEach(button => button.addEventListener('click', () => {
+    button.classList.toggle('active');
+    button.innerHTML = button.classList.contains('active') ? '<i class="fa-solid fa-heart"></i>' : '<i class="fa-regular fa-heart"></i>';
+  }));
+</script>
 </body>
 </html>

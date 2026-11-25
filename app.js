@@ -66,23 +66,21 @@ app.get("/", (req, res) => {
 // ======================
 // PRODUCT DETAILS
 // ======================
-
 app.get("/product/:id", (req, res) => {
 
     const pdetails =
         require("./itemData/p_details.json");
 
+    const pCategory =
+        require("./itemData/item.json");
+
     const id =
         parseInt(req.params.id);
-
-
 
     const product =
         pdetails.AllDeta.find(
             item => item.id === id
         );
-
-
 
     if (!product) {
 
@@ -92,36 +90,22 @@ app.get("/product/:id", (req, res) => {
 
     }
 
-
-
     res.render("p_details", {
-        product
+        product,
+        relatedProducts: pCategory.product_list
     });
 
 });
-
 
 
 // ======================
 // ADDRESS PAGE
 // ======================
 app.get("/address", (req, res) => {
-
-    const {
-        price,
-        name,
-        image1
-    } = req.query;
-
-
-
-    res.render("address.ejs", {
-
-        price,
-        name,
-        image1
-
-    });
+    const id = Number.parseInt(req.query.productId, 10);
+    const product = require("./itemData/p_details.json").AllDeta.find(item => item.id === id);
+    if (!product) return res.status(404).send("Product not found");
+    res.render("address.ejs", { product });
 
 });
 
@@ -131,25 +115,10 @@ app.get("/address", (req, res) => {
 // PAYMENT PAGE
 // ======================
 app.get("/address/payment", (req, res) => {
-
-    const {
-        price,
-        name,
-        image1
-    } = req.query;
-
-
-
-    res.render("payment.ejs", {
-
-        key_id:
-        process.env.RAZORPAY_KEY_ID,
-
-        price,
-        name,
-        image1
-
-    });
+    const id = Number.parseInt(req.query.productId, 10);
+    const product = require("./itemData/p_details.json").AllDeta.find(item => item.id === id);
+    if (!product) return res.status(404).send("Product not found");
+    res.render("payment.ejs", { key_id: process.env.RAZORPAY_KEY_ID, product });
 
 });
 
@@ -166,14 +135,6 @@ app.get("/success", (req, res) => {
     );
 
 });
-
-//  Payment QR
-
-app.post("/qr", (req, res) => {
-    res.render("pqr.ejs");
-});
-
-
 
 // ======================
 // SERVER

@@ -12,7 +12,7 @@
         </div>
 
         <div class="search">
-            <input  type="search" placeholder="Search For Product And More">
+            <input type="search" placeholder="Search For Product And More">
             <i class="fa-solid fa-magnifying-glass"></i>
         </div>
     </header>
@@ -32,7 +32,7 @@
 
   <!-- Banner -->
 
-<div class="banner">
+<div class="banner" aria-label="Featured offers">
   <% data.banner.forEach(banner => { %>
     <img src="/photoes/<%= banner.image %>" alt="Banner">
   <% }) %>
@@ -45,39 +45,36 @@
             <h3>Deals Of The Day</h3>
             <h2 id="timer">20:00</h2>
         </div>
-        <button>Sale is Live </button>
+        <button type="button">Sale is Live</button>
     </div>
 
     <!-- Product Listing -->
      
+<section class="products-section">
+<div class="section-heading"><h2>Trending products</h2><span>View all</span></div>
 <div class="product_list">
   <% data.product_list.forEach(product_list => { %>
-    <div>
-
-      <!-- CLICKABLE PRODUCT -->
-      <a href="/product/<%= product_list.id %>">
-        <img class="p_items"
-             src="/photoes/<%= product_list.image %>"
-             alt="">
+    <% const discountPercent = parseInt(product_list.discount, 10); %>
+    <% const originalPrice = product_list.originalPrice || (discountPercent > 0 && discountPercent < 100 ? Math.round(product_list.price / (1 - discountPercent / 100)) : null); %>
+    <article class="product-card">
+      <a class="product-image-link" href="/product/<%= product_list.id %>">
+        <img class="p_items" src="<%= product_list.image.startsWith('http') ? product_list.image : '/photoes/' + product_list.image %>" alt="<%= product_list.tittle %>">
+        <span class="image-heart" aria-hidden="true"><i class="fa-regular fa-heart"></i></span>
       </a>
-
-      <span class="details">
-        <h5 id="title"><%= product_list.tittle %></h5>
-        <p><%= product_list.Delivery %></p>
-        <h6><%= product_list.discount %></h6>
-
-        <h5 class="price">
-          ₹<%= product_list.price %>
-           <img
-                    src="/photoes/Assured-removebg-preview.png"
-                    alt="Assured"
-                >
-        </h5>
-      </span>
-
-    </div>
+      <div class="details">
+        <h3 class="product-title"><%= product_list.tittle %></h3>
+        <p class="product-subtitle"><%= product_list.contrnt || 'Everyday comfort and style' %></p>
+        <div class="product-prices">
+          <span class="discount"><%= product_list.discount %></span>
+          <% if (originalPrice) { %><span class="old-price">&#8377;<%= originalPrice.toLocaleString('en-IN') %></span><% } %>
+          <strong class="current-price">&#8377;<%= Number(product_list.price).toLocaleString('en-IN') %></strong>
+        </div>
+        <p class="delivery"><%= product_list.Delivery || 'Free delivery' %></p>
+      </div>
+    </article>
   <% }) %>
 </div>
+</section>
 
 <script src="/js/script.js"></script>
 </body>

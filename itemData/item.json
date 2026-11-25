@@ -20,7 +20,7 @@
       "name": "Cameras",
       "image": "mobile.jpg"
     }
-  ], 
+  ],
   "banner": [
     {
       "image": "banner.webp"
@@ -40,24 +40,23 @@
   ],
 
   "product_list":[
-    {  
+    {
       "id":1,
-       "image":"shoes2.webp",
+       "image":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90",
         "tittle": "blue TAPE",
         "contrnt": "Reds TApew contain",
         "Delivery": "Free Delivery in Two Day",
         "discount": "90% off",
-        "price": 99,
-        "badge": "assured-removebg-preview.png"
+        "price": 99
+
     },
 
      {  "id":2,
-       "image":"shoes3.webp",
+       "image":"https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/o/b/v/-original-imahmgphzgb8wbv5.jpeg?q=90",
         "tittle": "RED TAPE",
         "Delivery": "Free Delivery in Two Day",
         "discount": "90% off",
-        "price": 2,
-        "badge": "assured-removebg-preview.png"
+        "price": 2
     },
 
      {  "id":3,
@@ -65,8 +64,7 @@
         "tittle": "RED TAPE",
         "Delivery": "Free Delivery in Two Day",
         "discount": "90% off",
-        "price": 999,
-        "badge": "assured-removebg-preview.png"
+        "price": 999
     },
 
      {  "id":4,
@@ -74,8 +72,7 @@
         "tittle": "RED TAPE",
         "Delivery": "Free Delivery in Two Day",
         "discount": "90% off",
-        "price": 999,
-        "badge": "assured-removebg-preview.png"
+        "price": 999
     },
 
      {  "id":5,
@@ -83,8 +80,7 @@
         "tittle": "RED TAPE",
         "Delivery": "Free Delivery in Two Day",
         "discount": "90% off",
-        "price": 999,
-        "badge": "assured-removebg-preview.png"
+        "price": 999
     },
 
      {  "id":6,
@@ -92,8 +88,7 @@
         "tittle": "RED TAPE",
         "Delivery": "Free Delivery in Two Day",
         "discount": "90% off",
-        "price": 999,
-        "badge": "assured-removebg-preview.png"
+        "price": 999
     },
 
      {  "id":7,
@@ -101,8 +96,7 @@
         "tittle": "RED TAPE",
         "Delivery": "Free Delivery in Two Day",
         "discount": "90% off",
-        "price": 999,
-        "badge": "assured-removebg-preview.png"
+        "price": 999
     },
 
 
@@ -111,8 +105,7 @@
         "tittle": "RED TAPE",
         "Delivery": "Free Delivery in Two Day",
         "discount": "90% off",
-        "price": 999,
-        "badge": "assured-removebg-preview.png"
+        "price": 999
     },
 
      {  "id":9,
@@ -120,9 +113,16 @@
         "tittle": "RED TAPE",
         "Delivery": "Free Delivery in Two Day",
         "discount": "90% off",
-        "price": 999,
-        "badge": "assured-removebg-preview.png"
+        "price": 999
+    },
+
+     {  "id":9,
+       "image":"shoes4.webp",
+        "tittle": "RED TAPE",
+        "Delivery": "Free Delivery in Two Day",
+        "discount": "90% off",
+        "price": 999
     }
-    
+
   ]
 }

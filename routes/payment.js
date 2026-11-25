@@ -7,7 +7,7 @@ require("dotenv").config();
 const Razorpay = require("razorpay");
 
 const crypto = require("crypto");
-const products = require("../itemData/p_details.json").AllDeta;
+const productStore = require("../lib/product-store");
 
 const router = express.Router();
 
@@ -49,7 +49,7 @@ router.post(
         try {
 
             // Resolve the price on the server; never trust a browser-supplied amount.
-            const product = products.find(item => item.id === Number.parseInt(req.body.productId, 10));
+            const product = productStore.readProducts().find(item => item.id === Number.parseInt(req.body.productId, 10));
             const amount = product && Number(product.price);
 
 

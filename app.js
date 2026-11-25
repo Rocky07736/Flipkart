@@ -6,8 +6,12 @@ const path = require("path");
 require("dotenv").config();
 
 const paymentRoutes = require("./routes/payment");
+const adminRoutes = require("./routes/admin");
+const productStore = require("./lib/product-store");
 
 const port = process.env.PORT || 8080;
+
+app.use("/admin", adminRoutes);
 
 
 // ======================
@@ -55,8 +59,10 @@ app.get("/", (req, res) => {
     const pCategory =
         require("./itemData/item.json");
 
+    const products = productStore.readProducts().map(productStore.toListingProduct);
+
     res.render("home.ejs", {
-        data: pCategory
+        data: { ...pCategory, product_list: products }
     });
 
 });
@@ -68,17 +74,11 @@ app.get("/", (req, res) => {
 // ======================
 app.get("/product/:id", (req, res) => {
 
-    const pdetails =
-        require("./itemData/p_details.json");
-
-    const pCategory =
-        require("./itemData/item.json");
-
     const id =
         parseInt(req.params.id);
 
     const product =
-        pdetails.AllDeta.find(
+        productStore.readProducts().find(
             item => item.id === id
         );
 
@@ -90,9 +90,11 @@ app.get("/product/:id", (req, res) => {
 
     }
 
+    const relatedProducts = productStore.readProducts().map(productStore.toListingProduct);
+
     res.render("p_details", {
         product,
-        relatedProducts: pCategory.product_list
+        relatedProducts
     });
 
 });
@@ -103,7 +105,7 @@ app.get("/product/:id", (req, res) => {
 // ======================
 app.get("/address", (req, res) => {
     const id = Number.parseInt(req.query.productId, 10);
-    const product = require("./itemData/p_details.json").AllDeta.find(item => item.id === id);
+    const product = productStore.readProducts().find(item => item.id === id);
     if (!product) return res.status(404).send("Product not found");
     res.render("address.ejs", { product });
 
@@ -116,7 +118,7 @@ app.get("/address", (req, res) => {
 // ======================
 app.get("/address/payment", (req, res) => {
     const id = Number.parseInt(req.query.productId, 10);
-    const product = require("./itemData/p_details.json").AllDeta.find(item => item.id === id);
+    const product = productStore.readProducts().find(item => item.id === id);
     if (!product) return res.status(404).send("Product not found");
     res.render("payment.ejs", { key_id: process.env.RAZORPAY_KEY_ID, product });
 

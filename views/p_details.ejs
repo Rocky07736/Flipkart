@@ -50,8 +50,8 @@
   </section>
 
   <section class="product-info">
-    <p class="brand-line">Everyday footwear <a href="#similar-products">Visit store</a></p>
-    <h1><%= product.description %></h1>
+    <p class="brand-line"><%= product.brand || 'Everyday footwear' %> <a href="#similar-products">Similar products</a></p>
+    <h1><%= product.title || product.description %></h1>
     <div class="deal-badge">Hot Deal</div>
     <div class="price-line">
       <span class="discount"><%= product.discount %></span>

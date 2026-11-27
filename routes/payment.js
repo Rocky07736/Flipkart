@@ -29,13 +29,6 @@ const razorpay = new Razorpay({
 
 
 
-console.log(
-    "RAZORPAY KEY:",
-    process.env.RAZORPAY_KEY_ID
-);
-
-
-
 // ======================
 // CREATE ORDER
 // ======================
@@ -50,7 +43,11 @@ router.post(
 
             // Resolve the price on the server; never trust a browser-supplied amount.
             const product = productStore.readProducts().find(item => item.id === Number.parseInt(req.body.productId, 10));
-            const amount = product && Number(product.price);
+            const quantity = req.body.quantity === undefined ? 1 : Number(req.body.quantity);
+            if (!Number.isInteger(quantity) || quantity < 1 || quantity > 999) {
+                return res.status(400).json({ success: false, message: "Invalid quantity" });
+            }
+            const amount = product && Number(product.price) * quantity;
 
 
 
@@ -134,10 +131,8 @@ router.post(
 
         } catch (error) {
 
-            console.log(
-                "CREATE ORDER ERROR:",
-                error
-            );
+            const providerMessage = error && (error.error?.description || error.description);
+            console.error("CREATE ORDER ERROR:", providerMessage || error.message || "Unknown Razorpay error");
 
 
 
@@ -145,8 +140,8 @@ router.post(
 
                 success: false,
 
-                message:
-                "Order creation failed",
+                    message:
+                    providerMessage || "Razorpay could not create the order. Check API key mode and connectivity.",
 
             });
 

@@ -17,16 +17,6 @@
         </div>
     </header>
 
-    <div class="sticky-shop-tools">
-        <div class="search-row">
-            <label class="search">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="search" placeholder="Search for products, brands and more">
-            </label>
-            <button class="scan-button" type="button" aria-label="Search by image"><i class="fa-solid fa-qrcode"></i></button>
-        </div>
-    </div>
-
     <% const categoryIcons = [
         '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 17h28l3 25H7l3-25Z"/><path d="M15 18c0 7 4 11 9 11s9-4 9-11"/></svg>',
         '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="m16 8-10 7 5 12 6-3v17h20V24l6 3 5-12-10-7-5 7H21l-5-7Z"/><path d="M18 15h12"/></svg>',
@@ -37,14 +27,25 @@
         '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="27" rx="2"/><path d="M2 41h44M20 35v6m8-6v6"/></svg>'
     ]; %>
     <% const categoryNames = ['For You','Fashion','Mobiles','Electronics','Beauty','Home','Appliances']; %>
+
+    <div class="sticky-shop-tools">
+        <div class="search-row">
+            <label class="search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" placeholder="Search for products, brands and more">
+            </label>
+            <button class="scan-button" type="button" aria-label="Search by image"><i class="fa-solid fa-qrcode"></i></button>
+        </div>
+    </div>
+
     <nav class="home-categories" aria-label="Shop category icons">
         <% categoryNames.forEach((name, index) => { %>
-            <a class="home-category <%= index === 0 ? 'active' : '' %>" href="#" aria-label="<%= name %>"><%- categoryIcons[index] %></a>
+            <a class="home-category <%= index === 0 ? 'active' : '' %>" href="#" aria-label="<%= name %>" data-category-index="<%= index %>"><%- categoryIcons[index] %></a>
         <% }) %>
     </nav>
     <nav class="sticky-category-names" aria-label="Shop categories">
         <% categoryNames.forEach((name, index) => { %>
-            <a class="sticky-category-name <%= index === 0 ? 'active' : '' %>" href="#"><%= name %></a>
+            <a class="sticky-category-name <%= index === 0 ? 'active' : '' %>" href="#" data-category-index="<%= index %>"><%= name %></a>
         <% }) %>
     </nav>
     <!-- Product details -->

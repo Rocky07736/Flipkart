@@ -1,0 +1,15 @@
+<div class="similar-products">
+  <% relatedProducts.forEach(product => { %>
+    <% const discountPercent = parseInt(product.discount, 10); %>
+    <% const originalPrice = product.originalPrice || (discountPercent > 0 && discountPercent < 100 ? Math.round(product.price / (1 - discountPercent / 100)) : null); %>
+    <a class="similar-card" href="/product/<%= product.id %>">
+      <div class="similar-image-wrap">
+        <img src="<%= product.image.startsWith('http') ? product.image : '/photoes/' + product.image %>" alt="<%= product.tittle %>">
+      </div>
+      <strong class="similar-name"><%= product.tittle %></strong>
+      <span class="similar-discount"><%= product.discount %></span>
+      <span class="similar-prices"><% if (originalPrice) { %><del>&#8377;<%= Number(originalPrice).toLocaleString('en-IN') %></del><% } %><b>&#8377;<%= Number(product.price).toLocaleString('en-IN') %></b></span>
+      <span class="similar-delivery"><%= product.Delivery || 'Free delivery' %></span>
+    </a>
+  <% }) %>
+</div>

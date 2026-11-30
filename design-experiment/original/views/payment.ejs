@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Order Summary</title>
+
+    <!-- FONT AWESOME -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- RAZORPAY -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      :root { font-family: Arial, sans-serif; color: #212121; background: #f1f3f6; }
+      body { margin: 0; padding-bottom: 82px; background: #f1f3f6; }
+      .container { width: 100%; max-width: 640px; min-height: 100vh; margin: auto; padding-bottom: 12px; }
+      .navbar { height: 72px; display: flex; align-items: center; gap: 28px; padding: 0 24px; background: #fff; }
+      .navbar i { font-size: 24px; cursor: pointer; }
+      .navbar p { font-size: 22px; font-weight: 500; }
+      .product-card { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 22px 24px 24px; background: #fff; }
+      .product-image { grid-column: 1; grid-row: 2; }
+      .product-image img { display: block; width: 116px; height: 116px; object-fit: contain; }
+      .product-left { grid-column: 2; grid-row: 2; min-width: 0; }
+      .hot-deal { grid-column: 1 / -1; width: fit-content; padding: 4px 7px; color: #388e3c; background: #e8f5e9; font-size: 14px; }
+      .product-name { overflow: hidden; margin: 0 0 7px; font-size: 20px; font-weight: 400; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+      .product-desc { overflow: hidden; margin: 0 0 9px; color: #878787; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+      .seller { overflow: hidden; margin: 0 0 13px; color: #878787; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+      .price-box { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+      .old-price { color: #878787; font-size: 18px; text-decoration: line-through; }
+      .new-price { color: #212121; font-size: 22px; font-weight: 700; }
+      .discount { color: #388e3c; font-size: 20px; font-weight: 700; }
+      .quantity { grid-column: 1; grid-row: 3; display:flex; align-items:center; gap:6px; width:fit-content; margin-top:2px; padding:7px 10px; border:1px solid #ddd; background:#fff; font-size:15px; }
+      .quantity select, .quantity input { border:0; outline:0; background:transparent; color:inherit; font:inherit; }
+      .quantity select { min-width:48px; cursor:pointer; }
+      .quantity input { width:64px; text-align:center; }
+      .quantity input[hidden] { display:none; }
+      .delivery { grid-column: 1 / -1; margin: 22px 0 0; font-size: 16px; }
+      .email-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 20px 24px; background: #fff; }
+      .email-label { display: flex; align-items: center; gap: 18px; font-size: 18px; }
+      .email-label i { color: #878787; font-size: 27px; }
+      .email-row button { border: 0; background: transparent; color: #2874f0; font-size: 17px; font-weight: 600; white-space: nowrap; }
+      .donation { margin-top: 10px; padding: 20px 24px; background: #fff; }
+      .donation-title { margin-bottom: 5px; font-size: 18px; }
+      .donation-copy { color: #878787; font-size: 15px; }
+      .donation-options { display: flex; justify-content: space-between; gap: 8px; margin-top: 18px; }
+      .donation-options button { min-width: 0; flex: 1; padding: 11px 5px; border: 1px solid #ddd; border-radius: 24px; background: #fff; font-size: 16px; }
+      .fee-note { margin: 10px 0 0; padding: 16px 24px; color: #878787; background: #fff; font-size: 15px; }
+      .price-details { margin-top: 10px; padding: 24px; border-radius: 12px 12px 0 0; background: #fff; }
+      .price-details h2 { display: none; }
+      .row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 0; padding: 15px 0; border-bottom: 1px dashed #e0e0e0; font-size: 17px; }
+      .row p { margin: 0; }
+      .row p:last-child { font-weight: 500; }
+      .green { color: #388e3c !important; }
+      .price-details hr { margin: 0; border: 0; border-top: 1px solid #eee; }
+      .row.total { padding-bottom: 5px; border: 0; font-size: 19px; font-weight: 700; }
+      .row.total p:last-child { font-size: 20px; font-weight: 700; }
+      .save { margin: 8px 0 0; padding: 12px; border-radius: 4px; color: #16803c; background: #e8f5e9; text-align: center; font-size: 14px; font-weight: 600; }
+      .bottom-bar { position: fixed; z-index: 2; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; max-width: 640px; margin: auto; padding: 8px 12px; border-top: 1px solid #eee; background: #fff; box-shadow: 0 -2px 8px rgba(0,0,0,.08); }
+      .bottom-price { font-size: 25px; font-weight: 700; }
+      .view { margin-top: 2px; color: #878787; font-size: 12px; }
+      .continue-btn { min-width: 48%; padding: 16px 20px; border: 0; border-radius: 6px; color: #212121; background: #FEC200 !important; font-size: 19px; font-weight: 700; cursor: pointer; }
+      @media (min-width: 700px) { .bottom-bar { border-right: 1px solid #eee; border-left: 1px solid #eee; } }
+      @media (max-width: 480px) {
+        .navbar { height: 70px; gap: 24px; padding: 0 20px; }
+        .product-card { grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 18px 20px 22px; }
+        .product-image img { width: 104px; height: 112px; }
+        .product-name { font-size: 18px; }
+        .product-desc { font-size: 15px; }
+        .seller { font-size: 13px; }
+        .old-price { font-size: 16px; }
+        .new-price { font-size: 20px; }
+        .discount { font-size: 18px; }
+        .email-row, .donation, .fee-note { padding-right: 20px; padding-left: 20px; }
+        .email-label { gap: 13px; font-size: 16px; }
+        .email-row button { font-size: 16px; }
+        .donation-options button { font-size: 15px; }
+        .price-details { padding: 20px; }
+        .bottom-price { font-size: 23px; }
+        .continue-btn { min-width: 48%; padding: 15px 12px; font-size: 18px; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <!-- NAVBAR -->
+      <div class="navbar">
+        <i class="fa-solid fa-arrow-left" onclick="history.back()"></i>
+
+        <p>Order Summary</p>
+      </div>
+
+      <!-- PRODUCT CARD -->
+      <div class="product-card">
+        <div class="hot-deal">Hot Deal</div>
+        <div class="product-left">
+          <h2 class="product-name"><%= product.title || product.description %></h2>
+
+          <p class="product-desc"><%= product.description %></p>
+
+          <div class="price-box">
+            <span class="old-price"> &#8377;<%= Number(product.price) + 1000 %> </span>
+
+            <span class="new-price"> &#8377;<%= product.price %> </span>
+
+            <span class="discount"> 59% off </span>
+          </div>
+
+          <p class="delivery">
+            Delivery within 7 days |
+
+            <span> Free Delivery </span>
+          </p>
+        </div>
+
+        <div class="product-image">
+          <img src="<%= product.image1.startsWith('http') ? product.image1 : '/photoes/' + product.image1 %>" alt="<%= product.description %>" />
+        </div>
+        <div class="quantity">
+          <label for="order-quantity-select">Qty:</label>
+          <select id="order-quantity-select" aria-label="Choose quantity">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="more">More</option>
+          </select>
+          <input id="custom-quantity" type="number" min="6" max="999" step="1" inputmode="numeric" aria-label="Enter quantity" placeholder="Qty" hidden>
+        </div>
+      </div>
+
+      <div class="email-row">
+        <div class="email-label"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>Email ID required for delivery</span></div>
+        <button type="button">Add Email</button>
+      </div>
+
+      <section class="donation">
+        <p class="donation-title">Donate to Flipkart Foundation</p>
+        <p class="donation-copy">Support transformative social work in India</p>
+        <div class="donation-options" aria-label="Donation amount">
+          <button type="button">&#8377;10</button>
+          <button type="button">&#8377;20</button>
+          <button type="button">&#8377;50</button>
+          <button type="button">&#8377;100</button>
+        </div>
+      </section>
+      <p class="fee-note">Note: GST and No cost EMI will not be applicable</p>
+
+      <!-- PRICE DETAILS -->
+      <div class="price-details">
+        <h2>Price Details</h2>
+
+        <div class="row"><p>MRP</p><p id="summary-mrp-total">&#8377;<%= Number(product.price) + 1000 %></p></div>
+
+        <div class="row"><p>Fees</p><p class="green">Free</p></div>
+
+        <div class="row"><p>Discounts</p><p class="green" id="summary-discount">- &#8377;1000</p></div>
+
+        <hr />
+
+        <div class="row total">
+          <p>Total Amount</p>
+
+          <p id="summary-total">&#8377;<%= product.price %></p>
+        </div>
+
+        <p class="save" id="summary-saved">You will save &#8377;1000 on this order</p>
+      </div>
+    </div>
+
+    <!-- BOTTOM BAR -->
+    <div class="bottom-bar">
+      <div>
+        <div class="bottom-price" id="bottom-price">&#8377;<%= product.price %></div>
+
+        <div class="view">View price details</div>
+      </div>
+
+      <button type="button" class="continue-btn" id="continue-btn">Continue</button>
+    </div>
+
+    <!-- PAYMENT SCRIPT -->
+    <script>
+
+    const cartStorageKey = "flipkartCartItemsV2";
+    const currentProductId = String("<%= product.id %>");
+    const unitPrice = Number("<%= product.price %>");
+    const unitMrp = unitPrice + 1000;
+    const quantitySelect = document.getElementById("order-quantity-select");
+    const customQuantityInput = document.getElementById("custom-quantity");
+    const cartCountBadge = document.querySelector(".details-cart-count");
+
+    const readCartItems = () => {
+        try {
+            const items = JSON.parse(localStorage.getItem(cartStorageKey) || "{}");
+            return items && typeof items === "object" && !Array.isArray(items) ? items : {};
+        } catch {
+            return {};
+        }
+    };
+
+    let cartItems = readCartItems();
+    let currentQuantity = Number.parseInt(cartItems[currentProductId], 10);
+    if (!Number.isFinite(currentQuantity) || currentQuantity < 1) currentQuantity = 1;
+    if (currentQuantity <= 5) {
+        quantitySelect.value = String(currentQuantity);
+    } else {
+        quantitySelect.value = "more";
+        customQuantityInput.hidden = false;
+        customQuantityInput.value = String(currentQuantity);
+    }
+
+    const saveCartAndRenderTotals = (updateCart = true) => {
+        if (updateCart) {
+            cartItems[currentProductId] = currentQuantity;
+            localStorage.setItem(cartStorageKey, JSON.stringify(cartItems));
+        }
+
+        const cartCount = Object.values(cartItems).reduce((sum, value) => {
+            const quantity = Number.parseInt(value, 10);
+            return sum + (Number.isFinite(quantity) && quantity > 0 ? quantity : 0);
+        }, 0);
+        if (cartCountBadge) cartCountBadge.textContent = String(cartCount);
+
+        const total = unitPrice * currentQuantity;
+        document.getElementById("summary-mrp-total").textContent = `₹${(unitMrp * currentQuantity).toLocaleString("en-IN")}`;
+        document.getElementById("summary-discount").textContent = `- ₹${(1000 * currentQuantity).toLocaleString("en-IN")}`;
+        document.getElementById("summary-total").textContent = `₹${total.toLocaleString("en-IN")}`;
+        document.getElementById("summary-saved").textContent = `You will save ₹${(1000 * currentQuantity).toLocaleString("en-IN")} on this order`;
+        document.getElementById("bottom-price").textContent = `₹${total.toLocaleString("en-IN")}`;
+    };
+
+    saveCartAndRenderTotals(false);
+
+    const setOrderQuantity = requestedValue => {
+        const requestedQuantity = Number.parseInt(requestedValue, 10);
+        currentQuantity = Number.isFinite(requestedQuantity) ? Math.min(999, Math.max(1, requestedQuantity)) : currentQuantity;
+        saveCartAndRenderTotals();
+    };
+
+    quantitySelect.addEventListener("change", () => {
+        if (quantitySelect.value === "more") {
+            customQuantityInput.hidden = false;
+            customQuantityInput.value = String(currentQuantity > 5 ? currentQuantity : 6);
+            setOrderQuantity(customQuantityInput.value);
+            customQuantityInput.focus();
+        } else {
+            customQuantityInput.hidden = true;
+            setOrderQuantity(quantitySelect.value);
+        }
+    });
+    customQuantityInput.addEventListener("input", () => {
+        if (customQuantityInput.value !== "") setOrderQuantity(customQuantityInput.value);
+    });
+    customQuantityInput.addEventListener("change", () => {
+        if (customQuantityInput.value === "") customQuantityInput.value = String(currentQuantity);
+        setOrderQuantity(customQuantityInput.value);
+    });
+
+    const paymentButtons =
+        document.querySelectorAll(".payment-option, #continue-btn");
+
+
+
+    paymentButtons.forEach(paymentButton => paymentButton.addEventListener(
+
+        "click",
+
+        async () => {
+
+            try{
+
+                console.log(
+                    "PRICE FROM EJS:",
+                    Number("<%= product.price %>")
+                );
+
+
+
+                // CREATE ORDER
+                const response =
+                    await fetch(
+
+                        "/api/create-order",
+
+                        {
+
+                            method: "POST",
+
+                            headers: {
+
+                                "Content-Type":
+                                "application/json"
+
+                            },
+
+                            body: JSON.stringify({
+
+                                productId: Number("<%= product.id %>"),
+                                quantity: currentQuantity
+
+                            })
+
+                        }
+
+                    );
+
+
+
+                const order =
+                    await response.json();
+
+                console.log(order);
+
+                if (!response.ok || !order.success || !order.order_id || !order.amount) {
+                    throw new Error(order.message || `Could not create payment order (${response.status}).`);
+                }
+
+                if (typeof window.Razorpay !== "function") {
+                    throw new Error("Razorpay Checkout did not load. Check your internet connection and try again.");
+                }
+
+
+
+                // RAZORPAY OPTIONS
+                const options = {
+
+                    key:
+                    "<%= key_id %>",
+
+                    amount:
+                    order.amount,
+
+                    currency:
+                    order.currency,
+
+                    order_id:
+                    order.order_id,
+
+                    name:
+                    "Flipkart",
+
+                    description:
+                    "<%= product.description %> - " +
+                    (paymentButton.dataset.method || "UPI"),
+
+                    image:
+                    "<%= product.image1.startsWith('http') ? product.image1 : '/photoes/' + product.image1 %>",
+
+                    // Keep UPI visible in the Razorpay checkout.
+                    config: {
+                        display: {
+                            blocks: {
+                                upi: {
+                                    name: "Pay with UPI",
+                                    instruments: [
+                                        { method: "upi" }
+                                    ]
+                                }
+                            },
+                            sequence: ["block.upi"],
+                            preferences: {
+                                show_default_blocks: true
+                            }
+                        }
+                    },
+
+
+
+                    handler:
+                    async function (response){
+
+                        const verifyResponse =
+                            await fetch(
+
+                                "/api/verify-payment",
+
+                                {
+
+                                    method: "POST",
+
+                                    headers: {
+
+                                        "Content-Type":
+                                        "application/json"
+
+                                    },
+
+                                    body:
+                                    JSON.stringify(response)
+
+                                }
+
+                            );
+
+
+
+                        const result =
+                            await verifyResponse.json();
+
+
+
+                        if(result.success){
+
+                            alert(
+                                "Payment Successful âœ…"
+                            );
+
+
+
+                            window.location.href =
+                                "/success";
+
+                        }else{
+
+                            alert(
+                                "Payment Verification Failed âŒ"
+                            );
+
+                        }
+
+                    },
+
+
+
+                    modal: {
+
+                        ondismiss: function () {
+
+                            alert(
+                                "Payment Cancelled"
+                            );
+
+                        }
+
+                    },
+
+
+
+                    theme: {
+
+                        color: "#2874f0"
+
+                    }
+
+                };
+
+
+
+                const rzp =
+                    new Razorpay(options);
+
+
+
+                rzp.on(
+
+                    "payment.failed",
+
+                    function (response){
+
+                        console.error("Razorpay payment failed:", response.error);
+
+                        alert(
+                            "Payment Failed âŒ"
+                        );
+
+                    }
+
+                );
+
+
+
+                rzp.open();
+
+            }catch(error){
+
+                console.error("Checkout start failed:", error);
+                alert(error.message || "Could not start checkout. Please try again.");
+
+            }
+
+        }
+
+    ));
+
+</script>
+  </body>
+</html>

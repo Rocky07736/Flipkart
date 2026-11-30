@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <header class="admin-header">
+    <div><span class="admin-mark"><i class="fa-solid fa-boxes-stacked"></i></span><div><h1>Product Admin</h1><p>Manage your storefront catalog</p></div></div>
+    <a href="/" class="store-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> View store</a>
+  </header>
+
+  <main class="admin-layout">
+    <section class="editor-panel">
+      <div class="panel-heading"><div><p class="eyebrow">CATALOG</p><h2 id="form-heading">Add a product</h2></div><button type="button" id="reset-form" class="text-button">Clear form</button></div>
+      <p class="panel-copy">Add product details, pricing, stock, and up to three product images.</p>
+
+      <form id="product-form">
+        <input type="hidden" name="productId">
+        <div class="form-grid">
+          <label class="wide">Product title <span>*</span><input name="title" maxlength="160" required placeholder="Example: Everyday running shoes"></label>
+          <label>Brand<input name="brand" maxlength="100" placeholder="Brand name"></label>
+          <label>Category<input name="category" maxlength="100" placeholder="Shoes"></label>
+          <label>Price (₹) <span>*</span><input name="price" type="number" min="0" step="0.01" required placeholder="999"></label>
+          <label>Original price (₹)<input name="originalPrice" type="number" min="0" step="0.01" required placeholder="1499"></label>
+          <label>Discount label<input name="discount" maxlength="60" placeholder="33% off"></label>
+          <label>Stock quantity<input name="stock" type="number" min="0" step="1" placeholder="0"></label>
+          <label>SKU<input name="sku" maxlength="100" placeholder="Optional product code"></label>
+          <label class="wide">Delivery text<input name="delivery" maxlength="120" placeholder="Free delivery"></label>
+          <label class="wide">Product description <span>*</span><textarea name="description" rows="4" maxlength="2000" required placeholder="Describe the product"></textarea></label>
+        </div>
+
+        <div class="images-heading"><h3>Product images</h3><span>JPG, PNG, or WebP · up to 4 MB each</span></div>
+        <div class="image-fields">
+          <% [1, 2, 3].forEach(number => { %>
+            <div class="image-field">
+              <label>Image <%= number %> <%= number === 1 ? '(main)' : '(optional angle)' %>
+                <input name="image<%= number %>" type="text" placeholder="Paste image URL or filename">
+              </label>
+              <label class="upload-control"><i class="fa-solid fa-upload"></i> Upload image<input name="image<%= number %>Upload" type="file" accept="image/jpeg,image/png,image/webp"></label>
+              <img class="image-preview" alt="Image <%= number %> preview" hidden>
+            </div>
+          <% }) %>
+        </div>
+
+        <div class="form-actions"><button class="save-product" type="submit"><i class="fa-solid fa-check"></i> <span>Save product</span></button><p id="form-message" role="status"></p></div>
+      </form>
+    </section>
+
+    <section class="catalog-panel">
+      <div class="panel-heading"><div><p class="eyebrow">INVENTORY</p><h2>Your products <span class="count"><%= products.length %></span></h2></div></div>
+      <div class="catalog-list" id="catalog-list">
+        <% products.forEach(product => { %>
+          <% const image = product.image1 && product.image1.startsWith('http') ? product.image1 : '/photoes/' + (product.image1 || ''); %>
+          <article class="catalog-item" data-product-id="<%= product.id %>">
+            <img src="<%= image %>" alt="" class="catalog-image">
+            <div class="catalog-info"><strong><%= product.title || product.description %></strong><span><%= product.brand || 'Unbranded' %> · ₹<%= Number(product.price).toLocaleString('en-IN') %></span><small>ID <%= product.id %> · Stock <%= product.stock ?? '—' %></small></div>
+            <div class="catalog-actions"><button type="button" class="edit-product" data-id="<%= product.id %>" aria-label="Edit product"><i class="fa-solid fa-pen"></i></button><button type="button" class="delete-product" data-id="<%= product.id %>" aria-label="Delete product"><i class="fa-solid fa-trash"></i></button></div>
+          </article>
+        <% }) %>
+        <% if (!products.length) { %><p class="empty-state">No products yet. Add your first product using the form.</p><% } %>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('product-form');
+    const message = document.getElementById('form-message');
+    const formHeading = document.getElementById('form-heading');
+    const fileToDataUrl = file => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Could not read selected image.'));
+      reader.readAsDataURL(file);
+    });
+    const setMessage = (text, isError = false) => {
+      message.textContent = text;
+      message.classList.toggle('error', isError);
+    };
+
+    document.querySelectorAll('input[type="file"]').forEach(input => input.addEventListener('change', () => {
+      const preview = input.closest('.image-field').querySelector('.image-preview');
+      const file = input.files[0];
+      if (!file) { preview.hidden = true; return; }
+      preview.src = URL.createObjectURL(file);
+      preview.hidden = false;
+    }));
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const payload = Object.fromEntries(new FormData(form).entries());
+      const productId = payload.productId;
+      delete payload.productId;
+      try {
+        for (const number of [1, 2, 3]) {
+          const fileInput = form.elements[`image${number}Upload`];
+          const file = fileInput.files[0];
+          delete payload[`image${number}Upload`];
+          if (file) payload[`image${number}File`] = await fileToDataUrl(file);
+        }
+        const response = await fetch(productId ? `/admin/api/products/${productId}` : '/admin/api/products', {
+          method: productId ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not save product.');
+        setMessage('Product saved. Refreshing catalog…');
+        window.location.reload();
+      } catch (error) {
+        setMessage(error.message, true);
+      }
+    });
+
+    document.querySelectorAll('.edit-product').forEach(button => button.addEventListener('click', async () => {
+      try {
+        const response = await fetch(`/admin/api/products/${button.dataset.id}`);
+        const product = await response.json();
+        if (!response.ok) throw new Error(product.error || 'Could not load product.');
+        for (const key of ['title', 'brand', 'category', 'sku', 'stock', 'price', 'originalPrice', 'discount', 'delivery', 'description', 'image1', 'image2', 'image3']) {
+          form.elements[key].value = key === 'title' ? (product.title || product.description || '') : (product[key] ?? '');
+        }
+        form.elements.productId.value = product.id;
+        document.querySelectorAll('input[type="file"]').forEach(input => { input.value = ''; input.closest('.image-field').querySelector('.image-preview').hidden = true; });
+        formHeading.textContent = `Edit product #${product.id}`;
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setMessage('Editing product. Upload a new image only if you want to replace the current one.');
+      } catch (error) { setMessage(error.message, true); }
+    }));
+
+    document.querySelectorAll('.delete-product').forEach(button => button.addEventListener('click', async () => {
+      if (!window.confirm('Delete this product from the catalog?')) return;
+      try {
+        const response = await fetch(`/admin/api/products/${button.dataset.id}`, { method: 'DELETE' });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not delete product.');
+        button.closest('.catalog-item').remove();
+      } catch (error) { setMessage(error.message, true); }
+    }));
+
+    document.getElementById('reset-form').addEventListener('click', () => {
+      form.reset();
+      form.elements.productId.value = '';
+      document.querySelectorAll('.image-preview').forEach(preview => { preview.hidden = true; });
+      formHeading.textContent = 'Add a product';
+      setMessage('');
+    });
+  </script>
+</body>
+</html>

@@ -35,7 +35,7 @@ function requireAdmin(req, res, next) {
 
   const expectedUsername = process.env.ADMIN_USERNAME || "admin";
   if (!matchesSecret(username, expectedUsername) || !matchesSecret(providedPassword, password)) {
-    res.set("WWW-Authenticate", 'Basic realm="Fynora Admin", charset="UTF-8"');
+    res.set("WWW-Authenticate", 'Basic realm="Flipkart Admin", charset="UTF-8"');
     return res.status(401).send("Admin sign-in required.");
   }
   next();

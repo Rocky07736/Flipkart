@@ -9,12 +9,11 @@
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/p_details.css">
-    <link rel="stylesheet" href="/css/experiment.css">
     <title> Product Details  </title>
 
 </head>
 
-<body class="product-detail-page">
+<body>
 <% const galleryImages = [product.image1, product.image2, product.image3].filter(Boolean).map(image => image.startsWith('http') ? image : '/photoes/' + image); %>
 <header class="details-header">
   <button type="button" onclick="history.back()" aria-label="Go back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></button>

@@ -11,9 +11,9 @@
 
 ## Existing UI conventions
 
-- The storefront brand is Fynora. Its active visual system is premium monochrome: near-black mastheads and actions, white content surfaces, charcoal text, subtle gray borders, square/circular controls, and grayscale promotional/product imagery. Keep black and white as the primary palette.
-- Keep the storefront responsive. The home page has a black utility masthead, sticky white search, synchronized category icon/name rows, grayscale swipeable banners, deal timer, and image-led product cards in a three-column desktop / two-column mobile grid. Product detail has a swipeable image gallery, size choices, offer pricing, horizontally scrolling similar items, accordions, and fixed bottom purchase actions.
-- Address and payment use white checkout surfaces on a light gray background; payment uses a product/order summary and fixed bottom action. Admin is a high-contrast catalog workspace with black header/actions and white editor/catalog panels, collapsing to one column on smaller screens.
+- The restored storefront brand is Flipkart. Its original interface uses Arial, blue `#2874f0`, pale blue-gray backgrounds (`#f3f6fb` / `#f1f3f6`), dark text (`#17202f` / `#212121`), green sale accents, and yellow purchase actions (`#ffd500` / `#FEC200`). See `DESIGN_CHANGELOG.md` and `design-experiment/ORIGINAL_DESIGN.md` for the full baseline reference.
+- Keep the storefront responsive. The home page has a dark radial service masthead, sticky search, synchronized category icon/name rows, swipeable banners, deal timer, and image-led product cards in a two-column mobile / four-column desktop grid. Product detail has a swipeable image gallery, size choices, offer pricing, horizontally scrolling similar items, accordions, and fixed bottom purchase actions.
+- Address and payment use narrow white checkout surfaces on pale backgrounds; payment uses a product/order summary and fixed bottom action. Admin uses a pale blue header and white catalog panels with blue focus/link and yellow save states, collapsing to one column on smaller screens.
 - Preserve established page-specific stylesheets and class naming patterns. Reuse existing Font Awesome CDN usage and the current page layout conventions unless the task calls for a broader redesign. Keep accessible labels/alt text for controls and images.
 
 ## Data and behavior conventions

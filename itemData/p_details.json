@@ -1,26 +1,6 @@
 {
   "AllDeta": [
     {
-      "id": 1,
-      "image1": "https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90",
-      "image2": "https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90",
-      "image3": "https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90",
-      "price": 799,
-      "originalPrice": 1999,
-      "discount": "60% off",
-      "description": "Red Tape Men's casual sneakers with cushioned insoles and a clean low-top design for everyday comfort."
-    },
-    {
-      "id": 3,
-      "image1": "https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90",
-      "image2": "https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90",
-      "image3": "https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/r/e/c/8-rso404-red-tape-blue-original-imah22dxcfwbzvdh.jpeg?q=90",
-      "price": 1199,
-      "originalPrice": 2999,
-      "discount": "60% off",
-      "description": "Men's colour-block sports shoes made for active daily wear and weekend outings."
-    },
-    {
       "id": 4,
       "image1": "https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/o/b/v/-original-imahmgphzgb8wbv5.jpeg?q=90",
       "image2": "https://rukminim2.flixcart.com/image/1536/1536/xif0q/shoe/o/b/v/-original-imahmgphzgb8wbv5.jpeg?q=90",
@@ -42,19 +22,20 @@
     },
     {
       "id": 6,
-      "title": "abc",
-      "brand": "ggg",
-      "category": "yyyyyy",
-      "sku": "yyu",
-      "stock": 6,
-      "image1": "product-00e7d5bf-5e4e-493e-b032-4d0693252bb8.jpg",
-      "image2": "product-1c790e51-ff4e-4c0d-94f8-6c5537fbb130.png",
-      "image3": "product-b4f25663-27f4-4a87-aa62-c0b4ca67c7aa.png",
-      "price": 555,
-      "originalPrice": 555554,
-      "discount": "50",
-      "delivery": "yyyyyyyyyyyy",
-      "description": "gjgjgut hfkjbjg yugygjguy ytuggiu gbjg"
+      "title": "Men's Black, White & Teal Blue Casual Sneakers | Stylish Lace-Up Sports Shoes for Men",
+      "brand": "Nike",
+      "category": "Shoes",
+      "listingType": "minutes",
+      "sku": "",
+      "stock": 100,
+      "image1": "product-1d46e828-c1a4-4e82-a0f8-f6db31f4c570.jpg",
+      "image2": "product-60277f2b-dd3a-4ab3-af56-07582eae1020.png",
+      "image3": "product-041ce99f-09f5-4bd8-a444-cdd002140930.jpg",
+      "price": 250,
+      "originalPrice": 500,
+      "discount": "50%",
+      "delivery": "Free delivery",
+      "description": "Upgrade your everyday style with these trendy and stylish sneakers. Designed with an attractive black, white and teal blue colour combination, these shoes offer a modern sporty look that matches perfectly with casual and streetwear outfits."
     }
   ]
 }

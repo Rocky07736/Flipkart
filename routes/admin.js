@@ -98,7 +98,10 @@ function makeProduct(body, existing = {}) {
   if (!Number.isFinite(price) || price < 0 || !Number.isFinite(originalPrice) || originalPrice < 0) {
     throw new Error("Enter valid product and original prices.");
   }
-
+  const listingType = text(body.listingType ?? existing.listingType ?? "normal", 20).toLowerCase();
+  if (!["normal", "minutes"].includes(listingType)) {
+    throw new Error("Choose Normal Shopping or Minutes for this product.");
+  }
   const image1 = saveUploadedImage(body.image1File) || imageReference(body.image1 || existing.image1);
   const image2 = saveUploadedImage(body.image2File) || imageReference(body.image2 || existing.image2) || image1;
   const image3 = saveUploadedImage(body.image3File) || imageReference(body.image3 || existing.image3) || image2;
@@ -109,6 +112,7 @@ function makeProduct(body, existing = {}) {
     title,
     brand: text(body.brand, 100),
     category: text(body.category, 100),
+    listingType,
     sku: text(body.sku, 100),
     stock: Math.max(0, Number.parseInt(body.stock, 10) || 0),
     image1,

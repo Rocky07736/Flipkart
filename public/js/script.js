@@ -36,7 +36,6 @@ if (categoryIconsRow && categoryNamesRow) {
 
     categoryIconsRow.addEventListener('scroll', () => syncCategoryRows(categoryIconsRow, categoryNamesRow), { passive: true });
     categoryNamesRow.addEventListener('scroll', () => syncCategoryRows(categoryNamesRow, categoryIconsRow), { passive: true });
-
     [...categoryIconsRow.querySelectorAll('.home-category'), ...categoryNamesRow.querySelectorAll('.sticky-category-name')]
         .forEach(link => link.addEventListener('click', event => {
             event.preventDefault();
@@ -45,4 +44,21 @@ if (categoryIconsRow && categoryNamesRow) {
                 category.classList.toggle('active', category.dataset.categoryIndex === selectedIndex);
             });
         }));
+}
+
+const productSearch = document.querySelector('.search input');
+if (productSearch) {
+    const productCards = [...document.querySelectorAll('.product-card')];
+    const productSections = [...document.querySelectorAll('.products-section')];
+    productSearch.addEventListener('input', () => {
+        const query = productSearch.value.trim().toLocaleLowerCase();
+        productCards.forEach(card => {
+            const searchableText = `${card.querySelector('.product-title')?.textContent || ''} ${card.querySelector('.product-subtitle')?.textContent || ''}`.toLocaleLowerCase();
+            card.hidden = query !== '' && !searchableText.includes(query);
+        });
+        productSections.forEach(section => {
+            const cards = [...section.querySelectorAll('.product-card')];
+            if (cards.length) section.hidden = cards.every(card => card.hidden);
+        });
+    });
 }

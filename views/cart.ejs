@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Cart | Flipkart</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/cart.css">
+</head>
+<body>
+  <header class="cart-header"><a class="back" href="/" aria-label="Back to home"><i class="fa-solid fa-arrow-left"></i></a><h1>My Cart</h1><a class="home-link" href="/">Continue shopping</a></header>
+  <nav class="cart-tabs" aria-label="Cart category"><a class="active" href="#flipkart-items">Flipkart <span id="tab-count">(0)</span></a><span class="inactive">Minutes/Grocery (0)</span></nav>
+  <main class="cart-layout">
+    <section class="items-column" id="flipkart-items" aria-label="Cart items">
+      <div id="active-items"></div>
+      <div class="empty-cart" id="empty-cart" hidden><i class="fa-solid fa-cart-shopping"></i><h2>Your cart is empty</h2><p>Add items you love and they will show up here.</p><a href="/">Shop now</a></div>
+      <section class="saved-section" id="saved-section" hidden><h2>Saved for later <span id="saved-count"></span></h2><div id="saved-items"></div></section>
+    </section>
+    <aside class="price-card" id="price-card"><h2>Price Details</h2><div class="price-row"><span>Price (<b id="item-count">0 items</b>)</span><span id="list-price">₹0</span></div><div class="price-row discount-row"><span>Discount</span><span id="discount">− ₹0</span></div><div class="price-row"><span>Delivery Charges</span><span class="free">FREE</span></div><div class="price-total"><strong>Total Amount</strong><strong id="total-price">₹0</strong></div><p class="savings" id="savings">You save ₹0 on this order</p></aside>
+  </main>
+  <div class="order-bar" id="order-bar"><div class="bar-price"><span id="bar-total">₹0</span><small>Price details</small></div><button id="place-order" type="button">Place Order</button></div>
+  <footer class="bottom-nav"><a href="/"><i class="fa-solid fa-house"></i><span>Home</span></a><a href="/"><i class="fa-solid fa-border-all"></i><span>Categories</span></a><a href="/"><i class="fa-regular fa-user"></i><span>Account</span></a><a class="selected" href="/cart"><i class="fa-solid fa-cart-shopping"></i><span>Cart</span><b id="nav-count">0</b></a></footer>
+  <script id="catalog-data" type="application/json"><%- JSON.stringify(products).replace(/</g, '\\u003c') %></script>
+  <script>
+    (() => {
+      const KEY = 'flipkartCartItemsV2', SAVED_KEY = 'flipkartSavedItemsV1', VARIANT_KEY = 'flipkartCartVariantsV1';
+      const catalog = JSON.parse(document.getElementById('catalog-data').textContent);
+      const byId = new Map(catalog.map(p => [String(p.id), p]));
+      const read = key => { try { const value = JSON.parse(localStorage.getItem(key) || '{}'); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; } catch { return {}; } };
+      let cart = read(KEY), saved = read(SAVED_KEY);
+      let variants = read(VARIANT_KEY);
+      const qty = value => { const n = Number.parseInt(value, 10); return Number.isFinite(n) ? Math.max(1, Math.min(99, n)) : 1; };
+      const money = value => '₹' + Number(value || 0).toLocaleString('en-IN');
+      const shortName = product => {
+        const titleWords = String(product.title || '').trim().split(/\s+/).filter(Boolean);
+        const descriptionWords = String(product.description || '').trim().split(/\s+/).filter(Boolean);
+        const words = [...titleWords, ...descriptionWords.filter(word => !titleWords.includes(word))];
+        return words.slice(0, Math.min(4, Math.max(2, words.length))).join(' ') || 'Product';
+      };
+      const imageUrl = value => /^https?:\/\//i.test(value || '') ? value : '/photoes/' + String(value || '').split('/').map(encodeURIComponent).join('/');
+      const save = () => { localStorage.setItem(KEY, JSON.stringify(cart)); localStorage.setItem(SAVED_KEY, JSON.stringify(saved)); localStorage.setItem(VARIANT_KEY, JSON.stringify(variants)); };
+      const renderRow = (id, product, amount, isSaved) => {
+        const title = shortName(product);
+        const q = qty(amount);
+        const row = document.createElement('article'); row.className = 'cart-item';
+        row.innerHTML = `<a class="item-image" href="/product/${encodeURIComponent(id)}"><img src="${imageUrl(product.image1)}" alt=""></a><div class="item-content"><a class="item-title" href="/product/${encodeURIComponent(id)}"></a><div class="product-rating" aria-label="Rated 4 out of 5"><span aria-hidden="true"><i class="filled">★</i><i class="filled">★</i><i class="filled">★</i><i class="filled">★</i><i>★</i></span><b>4.0</b></div><p class="item-meta"><span class="item-brand"></span><span class="item-variant"></span><span class="delivery">${product.delivery || 'Delivery by 7 days'}</span></p><div class="item-price"><strong>${money(product.price)}</strong> <del>${money(product.originalPrice || product.price)}</del> <b>${product.discount || ''}</b></div><div class="item-controls"><label>Qty <select aria-label="Quantity">${Array.from({length:Math.max(10,q)},(_,i)=>`<option value="${i+1}" ${q===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label><div class="item-actions"><button type="button" data-action="remove">Remove</button><button type="button" data-action="${isSaved?'move':'save'}">${isSaved?'Move to cart':'Save for later'}</button><a href="/address?productId=${encodeURIComponent(id)}">Buy this now</a></div></div></div>`;
+        row.querySelector('.item-title').textContent = `${title}....`;
+        row.querySelector('.item-brand').textContent = product.brand || '';
+        const variant = variants[id];
+        row.querySelector('.item-variant').textContent = variant ? `Size / variant: ${variant}` : '';
+        row.querySelector('img').alt = title;
+        row.querySelector('select').addEventListener('change', event => { (isSaved ? saved : cart)[id] = qty(event.target.value); save(); render(); });
+        row.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => {
+          const action = button.dataset.action;
+          if (action === 'remove') { delete (isSaved ? saved : cart)[id]; if (!isSaved) delete variants[id]; }
+          if (action === 'save') { saved[id] = cart[id]; delete cart[id]; }
+          if (action === 'move') { cart[id] = saved[id]; delete saved[id]; }
+          save(); render();
+        }));
+        return row;
+      };
+      const render = () => {
+        const active = document.getElementById('active-items'), savedRoot = document.getElementById('saved-items'); active.replaceChildren(); savedRoot.replaceChildren();
+        let count = 0, total = 0, original = 0;
+        Object.entries(cart).forEach(([id, amount]) => { const p = byId.get(id); if (!p) { delete cart[id]; return; } const n=qty(amount); count+=n; total+=Number(p.price)*n; original+=Number(p.originalPrice || p.price)*n; active.append(renderRow(id,p,n,false)); });
+        const savedEntries = Object.entries(saved).filter(([id]) => byId.has(id));
+        savedEntries.forEach(([id,amount]) => savedRoot.append(renderRow(id,byId.get(id),amount,true)));
+        const empty = count === 0; document.getElementById('empty-cart').hidden = !empty;
+        document.getElementById('price-card').hidden = empty; document.getElementById('order-bar').hidden = empty;
+        document.getElementById('saved-section').hidden = savedEntries.length === 0;
+        document.getElementById('tab-count').textContent = `(${count})`; document.getElementById('nav-count').textContent = count;
+        document.getElementById('item-count').textContent = `${count} ${count===1?'item':'items'}`;
+        document.getElementById('list-price').textContent = money(original); document.getElementById('discount').textContent = '− ' + money(original-total);
+        document.getElementById('total-price').textContent = money(total); document.getElementById('bar-total').textContent = money(total);
+        document.getElementById('savings').textContent = `You save ${money(original-total)} on this order!`;
+        document.getElementById('saved-count').textContent = `(${savedEntries.length})`;
+      };
+      document.getElementById('place-order').addEventListener('click', () => {
+        const items = Object.entries(cart).filter(([id]) => byId.has(id)).map(([productId, amount]) => ({ productId: Number(productId), quantity: qty(amount), variant: String(variants[productId] || '') }));
+        if (!items.length) return;
+        const form = document.createElement('form'); form.method = 'post'; form.action = '/cart/checkout';
+        const input = document.createElement('input'); input.type = 'hidden'; input.name = 'items'; input.value = JSON.stringify(items);
+        form.append(input); document.body.append(form); form.submit();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

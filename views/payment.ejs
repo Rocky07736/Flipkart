@@ -37,6 +37,10 @@
       .hot-deal { grid-column: 1 / -1; width: fit-content; padding: 4px 7px; color: #388e3c; background: #e8f5e9; font-size: 14px; }
       .product-name { overflow: hidden; margin: 0 0 7px; font-size: 20px; font-weight: 400; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
       .product-desc { overflow: hidden; margin: 0 0 9px; color: #878787; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+      .product-variant { margin: 0 0 9px; color: #555; font-size: 14px; }
+      .summary-rating { display:flex; align-items:center; gap:7px; margin:0 0 7px; color:#388e3c; font-size:14px; }
+      .summary-rating .stars { letter-spacing:1px; font-size:17px; }
+      .summary-rating .empty-star { color:#c9c9c9; }
       .seller { overflow: hidden; margin: 0 0 13px; color: #878787; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
       .price-box { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
       .old-price { color: #878787; font-size: 18px; text-decoration: line-through; }
@@ -107,9 +111,10 @@
       <div class="product-card">
         <div class="hot-deal">Hot Deal</div>
         <div class="product-left">
-          <h2 class="product-name"><%= product.title || product.description %></h2>
+          <h2 class="product-name"><%= [...String(product.title || '').trim().split(/\s+/).filter(Boolean), ...String(product.description || '').trim().split(/\s+/).filter(Boolean)].filter((word, index, words) => words.indexOf(word) === index).slice(0, 4).join(' ') || 'Product' %>....</h2>
 
-          <p class="product-desc"><%= product.description %></p>
+          <p class="summary-rating" aria-label="Rated 4 out of 5"><span class="stars" aria-hidden="true">★★★★<span class="empty-star">★</span></span><span>4.0</span></p>
+          <p class="product-variant" id="product-variant" hidden></p>
 
           <div class="price-box">
             <span class="old-price"> &#8377;<%= Number(product.price) + 1000 %> </span>
@@ -198,6 +203,16 @@
 
     const cartStorageKey = "flipkartCartItemsV2";
     const currentProductId = String("<%= product.id %>");
+    const variantStorageKey = "flipkartCartVariantsV1";
+    try {
+        const variants = JSON.parse(localStorage.getItem(variantStorageKey) || "{}");
+        const selectedVariant = variants && variants[currentProductId];
+        if (selectedVariant) {
+            const variantElement = document.getElementById("product-variant");
+            variantElement.textContent = `Selected size / variant: ${selectedVariant}`;
+            variantElement.hidden = false;
+        }
+    } catch {}
     const unitPrice = Number("<%= product.price %>");
     const unitMrp = unitPrice + 1000;
     const quantitySelect = document.getElementById("order-quantity-select");
@@ -311,7 +326,8 @@
                             body: JSON.stringify({
 
                                 productId: Number("<%= product.id %>"),
-                                quantity: currentQuantity
+                                quantity: currentQuantity,
+                                variant: (() => { try { return JSON.parse(localStorage.getItem(variantStorageKey) || "{}")[currentProductId] || ""; } catch { return ""; } })()
 
                             })
 
@@ -416,6 +432,14 @@
 
                         if(result.success){
 
+                            const currentCart = readCartItems();
+                            const remainingQuantity = (Number.parseInt(currentCart[currentProductId], 10) || 0) - currentQuantity;
+                            const currentVariants = (() => { try { return JSON.parse(localStorage.getItem(variantStorageKey) || "{}"); } catch { return {}; } })();
+                            if (remainingQuantity > 0) currentCart[currentProductId] = remainingQuantity;
+                            else { delete currentCart[currentProductId]; delete currentVariants[currentProductId]; }
+                            localStorage.setItem(cartStorageKey, JSON.stringify(currentCart));
+                            localStorage.setItem(variantStorageKey, JSON.stringify(currentVariants));
+
                             alert(
                                 "Payment Successful âœ…"
                             );
@@ -423,7 +447,7 @@
 
 
                             window.location.href =
-                                "/success";
+                                `/success?orderId=${encodeURIComponent(result.order_id)}`;
 
                         }else{
 

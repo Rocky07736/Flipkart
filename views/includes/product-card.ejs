@@ -1,0 +1,18 @@
+<% const discountPercent = parseInt(product_list.discount, 10); %>
+<% const originalPrice = product_list.originalPrice || (discountPercent > 0 && discountPercent < 100 ? Math.round(product_list.price / (1 - discountPercent / 100)) : null); %>
+<article class="product-card">
+  <a class="product-image-link" href="/product/<%= product_list.id %>">
+    <img class="p_items" src="<%= product_list.image.startsWith('http') ? product_list.image : '/photoes/' + product_list.image %>" alt="<%= product_list.tittle %>">
+    <% if (!isMinutes) { %><span class="image-heart" aria-hidden="true"><i class="fa-regular fa-heart"></i></span><% } %>
+  </a>
+  <div class="details">
+    <h3 class="product-title"><%= product_list.tittle %></h3>
+    <p class="product-subtitle"><%= product_list.contrnt || 'Everyday comfort and style' %></p>
+    <div class="product-prices">
+      <span class="discount"><%= product_list.discount %></span>
+      <% if (originalPrice) { %><span class="old-price">&#8377;<%= originalPrice.toLocaleString('en-IN') %></span><% } %>
+      <strong class="current-price">&#8377;<%= Number(product_list.price).toLocaleString('en-IN') %></strong>
+    </div>
+    <p class="delivery"><%= product_list.Delivery || 'Free delivery' %></p>
+  </div>
+</article>

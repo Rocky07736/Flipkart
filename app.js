@@ -8,6 +8,8 @@ require("dotenv").config();
 const paymentRoutes = require("./routes/payment");
 const adminRoutes = require("./routes/admin");
 const productStore = require("./lib/product-store");
+const { normalizeItems } = require("./lib/cart-checkout");
+const orderStore = require("./lib/order-store");
 
 const port = process.env.PORT || 8080;
 
@@ -59,12 +61,38 @@ app.get("/", (req, res) => {
     const pCategory =
         require("./itemData/item.json");
 
-    const products = productStore.readProducts().map(productStore.toListingProduct);
+    const products = productStore.readProducts()
+        .filter(product => product.listingType !== "minutes")
+        .map(productStore.toListingProduct);
 
     res.render("home.ejs", {
-        data: { ...pCategory, product_list: products }
+        data: { ...pCategory, product_list: products },
+        isMinutes: false
     });
 
+});
+
+app.get("/minutes", (req, res) => {
+    const products = productStore.readProducts().filter(product => product.listingType === "minutes");
+    const sectionsByCategory = new Map();
+    products.forEach(sourceProduct => {
+        const product = {
+            ...productStore.toListingProduct(sourceProduct),
+            Delivery: sourceProduct.delivery || "Delivery in minutes"
+        };
+        const title = sourceProduct.category || "Minutes essentials";
+        if (!sectionsByCategory.has(title)) sectionsByCategory.set(title, []);
+        sectionsByCategory.get(title).push(product);
+    });
+    const minutesProducts = [...sectionsByCategory.values()].flat();
+    res.render("home.ejs", {
+        isMinutes: true,
+        data: {
+            banner: [{ image: "minutes-banner.jpg" }],
+            product_list: minutesProducts,
+            sections: [...sectionsByCategory].map(([title, sectionProducts]) => ({ title, products: sectionProducts }))
+        }
+    });
 });
 
 
@@ -90,13 +118,41 @@ app.get("/product/:id", (req, res) => {
 
     }
 
-    const relatedProducts = productStore.readProducts().map(productStore.toListingProduct);
+    const isMinutesProduct = product.listingType === "minutes";
+    const relatedProducts = productStore.readProducts()
+        .filter(item => (item.listingType === "minutes") === isMinutesProduct)
+        .map(productStore.toListingProduct);
 
     res.render("p_details", {
         product,
         relatedProducts
     });
 
+});
+
+// ======================
+// BROWSER CART PAGE
+// ======================
+app.get("/cart", (req, res) => {
+    // Cart lines are keyed by catalog id; return canonical records so the UI has
+    // the original image URLs, description, price and optional variant fields.
+    const products = productStore.readProducts();
+    res.render("cart.ejs", { products });
+});
+
+app.post("/cart/checkout", (req, res) => {
+    try {
+        const submittedItems = JSON.parse(req.body.items || "[]");
+        const checkout = normalizeItems(submittedItems, productStore.readProducts());
+        res.render("cart-checkout.ejs", {
+            key_id: process.env.RAZORPAY_KEY_ID,
+            items: checkout.items,
+            amount: checkout.amount,
+            mrp: checkout.mrp
+        });
+    } catch (error) {
+        res.status(400).send(error.message || "Your cart could not be checked out.");
+    }
 });
 
 
@@ -129,6 +185,12 @@ app.get("/address/payment", (req, res) => {
 // ======================
 // SUCCESS PAGE
 // ======================
+
+app.get("/success", (req, res) => {
+    const order = orderStore.readOrders().find(item => item.id === req.query.orderId && item.status === "paid");
+    if (!order) return res.status(404).send("Payment confirmation could not be found.");
+    res.send(`Payment confirmed. Order ${order.id}`);
+});
 
 app.get("/success", (req, res) => {
 

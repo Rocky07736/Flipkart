@@ -475,6 +475,9 @@ header {
 .service-tile { display:flex; min-width:0; height:100px; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:1px solid #e7e7e7; border-radius:24px; background:#fff; color:#111; text-decoration:none; font-size:clamp(13px,3.2vw,22px); font-style:italic; }
 .service-tile > i { color:#f05e48; font-size:36px; }
 .service-main { border:2px solid #ffda00; background:#ffe500; }
+.service-tile[aria-current="page"] { border-color:#ffda00; }
+.minutes-empty { max-width:1200px; margin:14px auto; padding:18px 22px; border-radius:10px; background:#fff; color:#666; }
+.minutes-empty p { margin:0; padding:0 4px 12px; }
 .service-mark { color:#2874f0; font-size:48px; font-weight:900; line-height:1; }
 .minutes-mark { display:grid; place-items:center; width:44px; height:44px; border-radius:12px; background:#bd164b; color:#fff; font-size:26px; font-style:normal; font-weight:800; }
 .value-mark { color:#fa2e5e; font-weight:900; font-size:40px; line-height:1; }

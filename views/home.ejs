@@ -4,9 +4,9 @@
 <!-- Header -->
      <header>
         <div class="service-shortcuts" aria-label="Flipkart services">
-            <a class="service-tile service-main" href="/" aria-label="Flipkart"><span class="service-mark">f</span><b>Flipkart</b></a>
-            <a class="service-tile" href="/" aria-label="18 Minutes"><span class="minutes-mark">18</span><b>Minutes</b></a>
-            <a class="service-tile" href="/" aria-label="Travel"><i class="fa-solid fa-plane"></i><b>Travel</b></a>
+            <a class="service-tile <%= isMinutes ? '' : 'service-main' %>" href="/" aria-label="Flipkart" <%= isMinutes ? '' : 'aria-current="page"' %>><span class="service-mark">f</span><b>Flipkart</b></a>
+            <a class="service-tile <%= isMinutes ? 'service-main' : '' %>" href="/minutes" aria-label="18 Minutes" <%= isMinutes ? 'aria-current="page"' : '' %>><span class="minutes-mark">18</span><b>Minutes</b></a>
+            <a class="service-tile" href="https://www.skyscanner.co.in/?gclsrc=aw.ds&amp;utm_source=google&amp;utm_medium=cpc&amp;utm_campaign=IN-Flights-Search-EN-Generics-New&amp;utm_term=flight+ticket&amp;associateID=SEM_FLI_19465_00000&amp;campaign_id=19347634260&amp;adgroupid=147703716474&amp;keyword_id=kwd-18709300&amp;gad_source=1&amp;gad_campaignid=19347634260&amp;gbraid=0AAAAAD3oWFjTx25UtQESbNUrJTHHYt5wI&amp;gclid=CjwKCAiAoL_YBhAnEiwADSU8EptkgAFD58_F5SyfPYPAevCcCUQNPVmSGyq7d_Y1xH4n-jV8kZL9OhoCYp4QAvD_BwE" aria-label="Travel" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-plane"></i><b>Travel</b></a>
             <a class="service-tile" href="/" aria-label="Value 365"><span class="value-mark">%</span><b>Value 365</b></a>
         </div>
 
@@ -53,7 +53,7 @@
 
 <div class="banner" aria-label="Featured offers">
   <% data.banner.forEach(banner => { %>
-    <img src="/photoes/<%= banner.image %>" alt="Banner">
+    <img src="/photoes/<%= banner.image %>" alt="<%= isMinutes ? 'Flipkart Minutes promotional banner' : 'Featured offer' %>">
   <% }) %>
 </div>
 
@@ -69,31 +69,26 @@
 
     <!-- Product Listing -->
      
-<section class="products-section">
-<div class="section-heading"><h2>Trending products</h2><span>View all</span></div>
-<div class="product_list">
-  <% data.product_list.forEach(product_list => { %>
-    <% const discountPercent = parseInt(product_list.discount, 10); %>
-    <% const originalPrice = product_list.originalPrice || (discountPercent > 0 && discountPercent < 100 ? Math.round(product_list.price / (1 - discountPercent / 100)) : null); %>
-    <article class="product-card">
-      <a class="product-image-link" href="/product/<%= product_list.id %>">
-        <img class="p_items" src="<%= product_list.image.startsWith('http') ? product_list.image : '/photoes/' + product_list.image %>" alt="<%= product_list.tittle %>">
-        <span class="image-heart" aria-hidden="true"><i class="fa-regular fa-heart"></i></span>
-      </a>
-      <div class="details">
-        <h3 class="product-title"><%= product_list.tittle %></h3>
-        <p class="product-subtitle"><%= product_list.contrnt || 'Everyday comfort and style' %></p>
-        <div class="product-prices">
-          <span class="discount"><%= product_list.discount %></span>
-          <% if (originalPrice) { %><span class="old-price">&#8377;<%= originalPrice.toLocaleString('en-IN') %></span><% } %>
-          <strong class="current-price">&#8377;<%= Number(product_list.price).toLocaleString('en-IN') %></strong>
-        </div>
-        <p class="delivery"><%= product_list.Delivery || 'Free delivery' %></p>
-      </div>
-    </article>
-  <% }) %>
-</div>
-</section>
+<% if (isMinutes) { %>
+  <% if (data.sections.length) { %>
+    <% data.sections.forEach(section => { %>
+      <section class="products-section minutes-products-section">
+        <div class="section-heading"><h2><%= section.title %></h2><span>View all</span></div>
+        <div class="product_list"><% section.products.forEach(product_list => { %><%- include('includes/product-card', { product_list, isMinutes }) %><% }) %></div>
+      </section>
+    <% }) %>
+  <% } else { %>
+    <section class="products-section minutes-empty" aria-live="polite">
+      <div class="section-heading"><h2>Shop in Minutes</h2></div>
+      <p>Minutes products will appear here as they become available.</p>
+    </section>
+  <% } %>
+<% } else { %>
+  <section class="products-section">
+    <div class="section-heading"><h2>Trending products</h2><span>View all</span></div>
+    <div class="product_list"><% data.product_list.forEach(product_list => { %><%- include('includes/product-card', { product_list, isMinutes }) %><% }) %></div>
+  </section>
+<% } %>
 
 <script src="/js/script.js"></script>
 </body>

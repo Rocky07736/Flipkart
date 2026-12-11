@@ -1,0 +1,1747 @@
+﻿<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Payment Options | Flipkart</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: #f3f6fb;
+      color: #111827;
+      font-family: Arial, sans-serif;
+      padding-bottom: 96px
+    }
+
+    .top {
+      height: 94px;
+      background: #2874f0;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      padding: 0 max(24px, calc((100% - 640px)/2));
+      gap: 16px
+    }
+
+    .back,
+    .account {
+      color: #fff;
+      text-decoration: none;
+      display: grid;
+      place-items: center
+    }
+
+    .back {
+      font-size: 22px;
+      width: 24px
+    }
+
+    .account {
+      margin-left: auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: #5b95f5;
+      font-size: 18px
+    }
+
+    .thumb {
+      width: 60px;
+      height: 60px;
+      border-radius: 15px;
+      background: #fff;
+      object-fit: contain;
+      padding: 5px
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 700
+    }
+
+    .wrap {
+      width: min(100%, 640px);
+      margin: auto;
+      background: white;
+      min-height: calc(100vh - 94px);
+      padding: 26px 24px 24px;
+      border-radius: 0 0 12px 12px
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 3px 0 22px
+    }
+
+    .qr-card {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      padding: 16px;
+      border-radius: 17px;
+      background: #f3f7ff;
+      min-height: 168px
+    }
+
+    .qr-img {
+      width: 148px;
+      height: 148px;
+      object-fit: contain;
+      background: #fff;
+      padding: 4px
+    }
+
+    .qr-copy {
+      color: #65758d;
+      font-size: 18px;
+      line-height: 1.35
+    }
+
+    .apps {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 14px;
+      color: #2874f0
+    }
+
+    .apps i {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      background: white;
+      border: 1px solid #e6ebf2;
+      border-radius: 50%;
+      font-size: 11px
+    }
+
+    .section-label {
+      margin: 23px 0 13px;
+      color: #334155;
+      font-size: 17px
+    }
+
+    .option {
+      border: 1px solid #e0e3e8;
+      border-radius: 13px;
+      overflow: hidden;
+      margin-bottom: 18px
+    }
+
+    .option-head {
+      width: 100%;
+      height: 61px;
+      border: 0;
+      border-bottom: 1px solid #e4e7eb;
+      padding: 0 17px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      text-align: left;
+      font: 18px Arial;
+      color: #111827;
+      cursor: pointer
+    }
+
+    .option:last-child .option-head {
+      border-bottom: 0
+    }
+
+    .option-icon {
+      color: #1765df;
+      width: 24px;
+      font-size: 21px
+    }
+
+    .option-head .chevron {
+      margin-left: auto;
+      color: #111827;
+      font-size: 15px
+    }
+
+    .providers {
+      display: flex;
+      gap: 3px;
+      margin-left: -8px
+    }
+
+    .providers {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-left: -7px;
+      flex: none
+    }
+
+    .providers img {
+      position: relative;
+      display: block;
+      width: 27px;
+      height: 27px;
+      object-fit: contain;
+      flex: none;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: #fff;
+      padding: 3px;
+      box-shadow: 0 0 0 1px #e8edf3
+    }
+
+    .providers img+img {
+      margin-left: -4px
+    }
+
+    .providers img[alt="Paytm"] {
+      width: 27px;
+      height: 27px
+    }
+
+    .providers img[alt="POP"] {
+      width: 27px;
+      height: 27px
+    }
+
+    .providers img[alt="Visa"],
+    .providers img[alt="Mastercard"],
+    .providers img[alt="RuPay"],
+    .providers img[alt="American Express"],
+    .providers img[alt="SBI"],
+    .providers img[alt="Bank"],
+    .providers img[alt="Axis"],
+    .providers img[alt="Kotak"],
+    .providers img[alt="Wallet"] {
+      width: 24px;
+      height: 24px;
+      padding: 2px
+    }
+
+    .providers img[alt="PhonePe"] {
+      padding: 2px
+    }
+
+    .apps {
+      gap: 9px
+    }
+
+    .apps img {
+      display: block;
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      flex: none;
+      border: 1px solid #e7ebf1;
+      border-radius: 50%;
+      background: #fff;
+      padding: 3px
+    }
+
+    .apps img[alt="Paytm"] {
+      width: 43px;
+      height: 25px;
+      border-radius: 7px;
+      padding: 3px
+    }
+
+    .apps img[alt="POP"] {
+      width: 30px;
+      height: 24px;
+      border-radius: 7px
+    }
+
+    .option-head {
+      gap: 12px
+    }
+
+    .option-head>span:nth-child(2) {
+      white-space: nowrap
+    }
+
+    .providers img[alt="BHIM"] {
+      border-radius: 7px
+    }
+
+    .option-body {
+      display: none;
+      padding: 14px 18px;
+      color: #657083;
+      font-size: 14px;
+      line-height: 1.5;
+      background: #fbfcfe;
+      border-top: 1px solid #edf0f4
+    }
+
+    .option.open .option-body {
+      display: block
+    }
+
+    .small-products {
+      margin-top: 18px;
+      color: #738095;
+      font-size: 13px
+    }
+
+    .small-product {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 8px;
+      color: #334155
+    }
+
+    .small-product img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      border: 1px solid #eee;
+      border-radius: 5px
+    }
+
+    .bottom {
+      position: fixed;
+      z-index: 3;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(100%, 640px);
+      min-height: 84px;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: #fff;
+      border-top: 1px solid #e4e7eb;
+      box-shadow: 0 -5px 18px #14213d12
+    }
+
+    .pay-info {
+      min-width: 100px
+    }
+
+    .amount {
+      font-size: 21px;
+      font-weight: 700
+    }
+
+    .details-toggle {
+      margin-top: 4px;
+      border: 0;
+      background: none;
+      color: #667085;
+      font-size: 13px;
+      padding: 0;
+      cursor: pointer
+    }
+
+    .details-toggle i {
+      margin-left: 5px
+    }
+
+    .continue {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 54px;
+      flex: 1;
+      border: 0;
+      border-radius: 11px;
+      background: #020b1a;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer
+    }
+
+    .continue:disabled {
+      opacity: .6
+    }
+
+    .breakdown {
+      display: none;
+      padding: 12px 24px 100px;
+      background: #fff
+    }
+
+    .breakdown.open {
+      display: block
+    }
+
+    .breakdown {
+      position: fixed;
+      z-index: 4;
+      left: 50%;
+      bottom: 83px;
+      transform: translateX(-50%);
+      width: min(100%, 640px);
+      max-height: 60vh;
+      overflow: auto;
+      padding: 18px 24px 14px;
+      border: 1px solid #e7e9ed;
+      border-bottom: 0;
+      border-radius: 14px 14px 0 0;
+      box-shadow: 0 -5px 20px #14213d18
+    }
+
+    .breakdown h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: #667085;
+      text-transform: uppercase;
+      letter-spacing: .04em
+    }
+
+    .break-row {
+      padding: 11px 0;
+      border-bottom: 1px dashed #e2e5e9;
+      font-size: 15px
+    }
+
+    .break-row small {
+      color: #818b9a
+    }
+
+    .break-row.discount {
+      color: #328b4c
+    }
+
+    .break-row .free,
+    .saving {
+      color: #328b4c
+    }
+
+    .break-row.total {
+      font-size: 17px;
+      border: 0;
+      padding-bottom: 4px
+    }
+
+    .saving {
+      margin: 6px 0 0;
+      padding: 11px;
+      border-radius: 5px;
+      background: #eaf6ec;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600
+    }
+
+    .break-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      color: #5e6673;
+      font-size: 14px
+    }
+
+    .break-row.total {
+      border-top: 1px dashed #ddd;
+      margin-top: 4px;
+      padding-top: 12px;
+      color: #111;
+      font-weight: 700
+    }
+
+    .notice {
+      margin: 16px 0 0;
+      color: #a32929;
+      font-size: 14px
+    }
+
+    .secure {
+      text-align: center;
+      color: #8290a4;
+      font-size: 13px;
+      margin: 24px 0 4px
+    }
+
+    .no-qr {
+      padding: 24px;
+      color: #8b5700;
+      background: #fff5df;
+      border-radius: 12px;
+      line-height: 1.45
+    }
+
+    @media(max-width:480px) {
+      .top {
+        height: 94px;
+        padding: 0 22px
+      }
+
+      .wrap {
+        padding: 25px 24px
+      }
+
+      .qr-card {
+        gap: 22px;
+        padding: 15px;
+        min-height: 168px
+      }
+
+      .qr-img {
+        width: 148px;
+        height: 148px
+      }
+
+      .qr-copy {
+        font-size: 17px
+      }
+
+      .option-head {
+        height: 60px
+      }
+
+      .bottom {
+        padding: 9px 24px;
+        gap: 14px
+      }
+
+      .continue {
+        height: 55px
+      }
+    }
+
+    .option-head {
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      gap: 9px
+    }
+
+    .option-head>span:nth-child(2) {
+      flex: 0 0 auto
+    }
+
+    .providers {
+      min-width: 0;
+      max-width: clamp(72px, 36vw, 130px);
+      overflow: hidden;
+      gap: 0;
+      margin-left: -4px
+    }
+
+    .providers img,
+    .providers img[alt="Visa"],
+    .providers img[alt="Mastercard"],
+    .providers img[alt="RuPay"],
+    .providers img[alt="American Express"],
+    .providers img[alt="SBI"],
+    .providers img[alt="Bank"],
+    .providers img[alt="Axis"],
+    .providers img[alt="Kotak"],
+    .providers img[alt="Wallet"] {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 22px;
+      padding: 2px
+    }
+
+    .providers img[alt="Paytm"] {
+      width: 22px;
+      height: 22px;
+      flex-basis: 22px;
+      padding: 2px
+    }
+
+    .providers img+img {
+      margin-left: -3px
+    }
+
+    .option-head .chevron {
+      flex: 0 0 16px
+    }
+
+    .qr-card {
+      min-width: 0;
+      overflow: hidden
+    }
+
+    .qr-copy {
+      min-width: 0;
+      flex: 1
+    }
+
+    .apps {
+      gap: 4px;
+      max-width: 100%;
+      flex-wrap: wrap;
+      overflow: hidden
+    }
+
+    .apps img,
+    .apps img[alt="Paytm"],
+    .apps img[alt="POP"] {
+      width: 21px;
+      height: 21px;
+      flex: 0 0 21px;
+      padding: 2px
+    }
+
+    .apps img[alt="Paytm"] {
+      width: 28px;
+      flex-basis: 28px
+    }
+
+    .apps img[alt="POP"] {
+      width: 21px;
+      flex-basis: 21px
+    }
+
+    @media(max-width:380px) {
+      .wrap {
+        padding-left: 16px;
+        padding-right: 16px
+      }
+
+      .qr-card {
+        gap: 12px;
+        padding: 12px
+      }
+
+      .qr-img {
+        width: 42vw;
+        height: 42vw;
+        max-width: 148px;
+        max-height: 148px
+      }
+
+      .option-head {
+        padding: 0 12px;
+        gap: 7px
+      }
+
+      .providers {
+        max-width: clamp(60px, 29vw, 105px)
+      }
+    }
+
+    \n body {
+      background: #fff;
+      padding-bottom: 84px
+    }
+
+    .wrap {
+      padding: 25px 24px 18px
+    }
+
+    .title {
+      font-size: 22px;
+      margin: 3px 0 22px
+    }
+
+    .qr-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 10px;
+      color: #334155;
+      font-size: 15px
+    }
+
+    .qr-timer {
+      padding: 8px 13px;
+      background: #f3f7fb;
+      border-radius: 22px;
+      color: #63748b;
+      font-size: 13px
+    }
+
+    .qr-timer i {
+      margin-right: 4px
+    }
+
+    .qr-card {
+      min-height: 176px;
+      padding: 14px;
+      border-radius: 16px;
+      gap: 28px
+    }
+
+    .qr-img {
+      width: 150px;
+      height: 150px;
+      padding: 4px
+    }
+
+    .qr-copy {
+      font-size: 18px;
+      line-height: 1.28
+    }
+
+    .apps {
+      margin-top: 12px;
+      gap: 4px;
+      flex-wrap: nowrap;
+      overflow: hidden
+    }
+
+    .apps img,
+    .apps img[alt="Paytm"],
+    .apps img[alt="POP"] {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      padding: 1px
+    }
+
+    .apps img[alt="Paytm"] {
+      width: 27px;
+      flex-basis: 27px
+    }
+
+    .section-label {
+      margin: 22px 0 12px;
+      font-size: 17px
+    }
+
+    .option {
+      margin-bottom: 0;
+      border-radius: 13px
+    }
+
+    .option-list {
+      border: 1px solid #e0e3e8;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 16px
+    }
+
+    .option-list .option {
+      border: 0;
+      border-radius: 0;
+      margin: 0
+    }
+
+    .option-list .option+.option {
+      border-top: 1px solid #e0e3e8
+    }
+
+    .option-list .option-head {
+      height: 60px;
+      border: 0;
+      padding: 0 16px;
+      gap: 12px
+    }
+
+    .option-list .option-body {
+      border-top: 1px solid #edf0f4
+    }
+
+    .option-list .option:last-child .option-head {
+      border-bottom: 0
+    }
+
+    .bottom {
+      min-height: 83px;
+      padding: 9px 24px;
+      gap: 15px
+    }
+
+    .pay-info {
+      min-width: 104px
+    }
+
+    .amount {
+      font-size: 21px
+    }
+
+    .continue {
+      height: 55px;
+      border-radius: 11px;
+      font-size: 18px
+    }
+
+    .secure {
+      margin: 25px 0 2px
+    }
+
+    .small-products {
+      margin-top: 16px
+    }
+
+    @media(max-width:420px) {
+      .top {
+        height: 94px
+      }
+
+      .wrap {
+        padding: 25px 24px 18px
+      }
+
+      .qr-card {
+        gap: 25px;
+        padding: 13px;
+        min-height: 176px
+      }
+
+      .qr-img {
+        width: 150px;
+        height: 150px
+      }
+
+      .qr-copy {
+        font-size: 17px
+      }
+
+      .bottom {
+        padding: 9px 24px;
+        gap: 14px
+      }
+
+      .continue {
+        height: 55px
+      }
+    }
+
+    @media(max-width:370px) {
+      .wrap {
+        padding-left: 16px;
+        padding-right: 16px
+      }
+
+      .qr-card {
+        gap: 12px;
+        padding: 12px
+      }
+
+      .qr-img {
+        width: 42vw;
+        height: 42vw;
+        max-width: 148px;
+        max-height: 148px
+      }
+
+      .qr-copy {
+        font-size: 15px
+      }
+
+      .bottom {
+        padding-left: 16px;
+        padding-right: 16px
+      }
+
+      .providers {
+        max-width: clamp(58px, 28vw, 100px)
+      }
+    }
+
+    .top,
+    .bottom {
+      width: 100%
+    }
+
+    .top {
+      padding-left: max(24px, calc((100% - 960px)/2));
+      padding-right: max(24px, calc((100% - 960px)/2))
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      min-height: calc(100vh - 94px);
+      padding: 26px clamp(20px, 4vw, 40px) 120px
+    }
+
+    .bottom {
+      left: 0;
+      transform: none;
+      max-width: none;
+      padding-left: max(24px, calc((100% - 880px)/2));
+      padding-right: max(24px, calc((100% - 880px)/2))
+    }
+
+    .breakdown {
+      width: min(100%, 960px)
+    }
+
+    .order-products {
+      margin: 24px auto 0;
+      max-width: 880px;
+      border: 1px solid #e6e9ef;
+      border-radius: 12px;
+      background: #fff;
+      overflow: hidden
+    }
+
+    .product-line {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px;
+      border-bottom: 1px solid #edf0f4
+    }
+
+    .product-line:last-child {
+      border-bottom: 0
+    }
+
+    .product-line-image {
+      width: 88px;
+      height: 96px;
+      object-fit: contain;
+      border: 1px solid #eef0f3;
+      border-radius: 8px
+    }
+
+    .product-line-copy {
+      min-width: 0;
+      overflow-wrap: anywhere
+    }
+
+    .product-line-copy h2 {
+      font-size: 16px;
+      line-height: 1.35;
+      margin: 1px 0 5px
+    }
+
+    .product-description {
+      color: #707989;
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 0 0 7px;
+      overflow-wrap: anywhere
+    }
+
+    .product-meta {
+      color: #6a7280;
+      font-size: 13px;
+      margin: 4px 0
+    }
+
+    .product-price {
+      display: block;
+      margin-top: 7px;
+      font-size: 16px
+    }
+
+    .secure {
+      margin: 22px 0;
+      text-align: center;
+      color: #8290a4;
+      font-size: 13px
+    }
+
+    .notice {
+      max-width: 880px;
+      margin: 12px auto
+    }
+
+    .qr-card {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto
+    }
+
+    .option-list,
+    .option#upi-option {
+      max-width: 760px;
+      margin-left: auto;
+      margin-right: auto
+    }
+
+    .wrap>.section-label,
+    .qr-label {
+      max-width: 760px;
+      margin-left: auto;
+      margin-right: auto
+    }
+
+    @media(max-width:600px) {
+      body {
+        padding-bottom: 84px
+      }
+
+      .wrap {
+        max-width: none;
+        padding: 24px 24px 100px
+      }
+
+      .top {
+        height: 94px;
+        padding: 0 22px
+      }
+
+      .bottom {
+        left: 0;
+        right: 0;
+        width: 100%;
+        padding: 9px 24px
+      }
+
+      .order-products {
+        margin-top: 20px
+      }
+
+      .product-line {
+        grid-template-columns: 76px minmax(0, 1fr);
+        gap: 12px;
+        padding: 13px
+      }
+
+      .product-line-image {
+        width: 76px;
+        height: 84px
+      }
+
+      .product-description {
+        font-size: 13px
+      }
+
+      .qr-card,
+      .option-list,
+      .option#upi-option,
+      .wrap>.section-label,
+      .qr-label {
+        max-width: none
+      }
+
+      .breakdown {
+        width: 100%;
+        bottom: 83px;
+        padding: 16px 20px 12px
+      }
+    }
+
+    @media(max-width:380px) {
+      .wrap {
+        padding-left: 16px;
+        padding-right: 16px
+      }
+
+      .qr-card {
+        gap: 12px
+      }
+
+      .qr-img {
+        width: min(42vw, 148px);
+        height: min(42vw, 148px)
+      }
+
+      .product-line {
+        grid-template-columns: 68px minmax(0, 1fr);
+        gap: 10px
+      }
+
+      .product-line-image {
+        width: 68px;
+        height: 76px
+      }
+
+      .bottom {
+        padding-left: 16px;
+        padding-right: 16px
+      }
+
+      .pay-info {
+        min-width: 92px
+      }
+
+      .continue {
+        font-size: 16px
+      }
+    }
+
+    @media(min-width:960px) {
+      .wrap {
+        padding-top: 32px
+      }
+
+      .title {
+        font-size: 24px
+      }
+    }
+
+    /* =====================================================
+       FINAL RESPONSIVE ALIGNMENT LAYER
+       Keeps the existing Flipkart-inspired design intact.
+    ===================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: #fff;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    .top {
+      width: 100%;
+      height: 76px;
+      padding: 0 16px;
+      gap: 12px;
+      display: flex;
+      align-items: center;
+    }
+
+    .back {
+      flex: 0 0 24px;
+    }
+
+    .thumb {
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      border-radius: 9px;
+    }
+
+    .brand {
+      font-size: 21px;
+      line-height: 1;
+    }
+
+    .account {
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
+      margin-left: auto;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 960px;
+      min-height: calc(100vh - 76px);
+      margin: 0 auto;
+      padding: 24px clamp(16px, 4vw, 40px) 110px;
+    }
+
+    .title {
+      font-size: 22px;
+      line-height: 1.3;
+      margin: 3px 0 20px;
+    }
+
+    .qr-label {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qr-timer {
+      white-space: nowrap;
+      padding: 7px 11px;
+    }
+
+    .qr-card {
+      width: 100%;
+      max-width: 760px;
+      min-width: 0;
+      min-height: 0;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: clamp(12px, 3vw, 24px);
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    .qr-img {
+      width: clamp(108px, 36vw, 150px);
+      height: auto;
+      aspect-ratio: 1;
+      flex: 0 0 auto;
+      object-fit: contain;
+    }
+
+    .qr-copy {
+      min-width: 0;
+      flex: 1;
+      font-size: clamp(14px, 2vw, 17px);
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .apps {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-width: 100%;
+      margin-top: 10px;
+      overflow: visible;
+    }
+
+    .apps img,
+    .apps img[alt="Paytm"],
+    .apps img[alt="POP"] {
+      width: 23px;
+      height: 23px;
+      flex: 0 0 23px;
+      object-fit: contain;
+    }
+
+    .section-label {
+      width: 100%;
+      max-width: 760px;
+      margin: 22px auto 12px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .option,
+    .option-list {
+      width: 100%;
+      max-width: 760px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .option {
+      margin-bottom: 0;
+    }
+
+    .option-list {
+      border: 1px solid #e0e3e8;
+      border-radius: 13px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .option-list .option {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .option-list .option+.option {
+      border-top: 1px solid #e0e3e8;
+    }
+
+    .option-list .option-head,
+    #upi-option .option-head {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      height: 60px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+      border: 0;
+      text-align: left;
+    }
+
+    .option-icon {
+      width: 22px;
+      flex: 0 0 22px;
+      font-size: 19px;
+      text-align: center;
+    }
+
+    .option-head>span:nth-child(2) {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      font-size: 15px;
+    }
+
+    .providers {
+      min-width: 0;
+      max-width: none;
+      flex: 1 1 auto;
+      margin: 0 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+      overflow: hidden;
+    }
+
+    .providers img,
+    .providers img[alt="Visa"],
+    .providers img[alt="Mastercard"],
+    .providers img[alt="RuPay"],
+    .providers img[alt="American Express"],
+    .providers img[alt="SBI"],
+    .providers img[alt="Bank"],
+    .providers img[alt="Axis"],
+    .providers img[alt="Kotak"],
+    .providers img[alt="Wallet"] {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 22px;
+      padding: 2px;
+      margin: 0;
+      object-fit: contain;
+    }
+
+    .providers img+img {
+      margin-left: 0;
+    }
+
+    .option-head .chevron {
+      width: 16px;
+      flex: 0 0 16px;
+      margin-left: 2px;
+      text-align: center;
+    }
+
+    .option-body {
+      padding: 13px 15px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .order-products {
+      width: 100%;
+      max-width: 880px;
+      margin: 22px auto 0;
+      border: 1px solid #e6e9ef;
+      border-radius: 11px;
+      overflow: hidden;
+    }
+
+    .product-line {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      padding: 13px;
+    }
+
+    .product-line-image {
+      width: 76px;
+      height: 84px;
+      object-fit: contain;
+    }
+
+    .product-line-copy {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .product-line-copy h2 {
+      margin: 0 0 5px;
+      font-size: 14px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .product-description {
+      margin: 0 0 6px;
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .product-meta {
+      margin: 4px 0;
+      font-size: 12px;
+    }
+
+    .product-price {
+      display: block;
+      margin-top: 6px;
+      font-size: 16px;
+    }
+
+    .bottom {
+      position: fixed;
+      z-index: 10;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      transform: none;
+      width: 100%;
+      max-width: none;
+      min-height: 76px;
+      padding: 9px 16px calc(9px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fff;
+      border-top: 1px solid #e4e7eb;
+    }
+
+    .pay-info {
+      min-width: 94px;
+      flex: 0 0 auto;
+    }
+
+    .amount {
+      font-size: 19px;
+      line-height: 1.3;
+    }
+
+    .details-toggle {
+      margin-top: 3px;
+      font-size: 12px;
+    }
+
+    .continue {
+      height: 49px;
+      min-width: 0;
+      max-width: 420px;
+      flex: 1 1 auto;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+
+    .breakdown {
+      left: 0;
+      right: 0;
+      bottom: calc(76px + env(safe-area-inset-bottom));
+      transform: none;
+      width: 100%;
+      max-width: 960px;
+      padding: 16px 20px 12px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .secure {
+      margin: 22px 0;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .notice {
+      width: 100%;
+      max-width: 880px;
+      margin: 12px auto;
+    }
+
+    @media (max-width: 380px) {
+      .top {
+        padding-left: 12px;
+        padding-right: 12px;
+        gap: 9px;
+      }
+
+      .wrap {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .qr-card {
+        gap: 10px;
+        padding: 10px;
+      }
+
+      .qr-img {
+        width: min(40vw, 140px);
+      }
+
+      .qr-copy {
+        font-size: 13px;
+      }
+
+      .apps {
+        gap: 4px;
+      }
+
+      .apps img,
+      .apps img[alt="Paytm"],
+      .apps img[alt="POP"] {
+        width: 20px;
+        height: 20px;
+        flex-basis: 20px;
+      }
+
+      .apps img[alt="Paytm"] {
+        width: 25px;
+        flex-basis: 25px;
+      }
+
+      .option-list .option-head,
+      #upi-option .option-head {
+        padding-left: 9px;
+        padding-right: 9px;
+        gap: 7px;
+      }
+
+      .option-head>span:nth-child(2) {
+        font-size: 14px;
+      }
+
+      .providers {
+        gap: 2px;
+      }
+
+      .providers img,
+      .providers img[alt="Visa"],
+      .providers img[alt="Mastercard"],
+      .providers img[alt="RuPay"],
+      .providers img[alt="American Express"],
+      .providers img[alt="SBI"],
+      .providers img[alt="Bank"],
+      .providers img[alt="Axis"],
+      .providers img[alt="Kotak"],
+      .providers img[alt="Wallet"] {
+        width: 18px;
+        height: 18px;
+        flex-basis: 18px;
+      }
+
+      .product-line {
+        grid-template-columns: 66px minmax(0, 1fr);
+        gap: 10px;
+        padding: 11px;
+      }
+
+      .product-line-image {
+        width: 66px;
+        height: 74px;
+      }
+
+      .bottom {
+        padding-left: 12px;
+        padding-right: 12px;
+        gap: 9px;
+      }
+
+      .pay-info {
+        min-width: 86px;
+      }
+
+      .continue {
+        font-size: 15px;
+      }
+
+      .breakdown {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .top {
+        height: 94px;
+        padding-left: max(24px, calc((100% - 960px) / 2));
+        padding-right: max(24px, calc((100% - 960px) / 2));
+      }
+
+      .thumb {
+        width: 60px;
+        height: 60px;
+        flex-basis: 60px;
+        border-radius: 15px;
+      }
+
+      .brand {
+        font-size: 23px;
+      }
+
+      .wrap {
+        min-height: calc(100vh - 94px);
+        padding-top: 32px;
+      }
+
+      .title {
+        font-size: 24px;
+      }
+
+      .qr-card {
+        gap: 24px;
+        padding: 16px;
+      }
+
+      .qr-img {
+        width: 150px;
+      }
+
+      .qr-copy {
+        font-size: 17px;
+      }
+
+      .bottom {
+        padding-left: max(24px, calc((100% - 880px) / 2));
+        padding-right: max(24px, calc((100% - 880px) / 2));
+      }
+
+      .continue {
+        height: 55px;
+        font-size: 18px;
+      }
+
+      .breakdown {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: min(100%, 960px);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <% const first=checkout.items[0]; const productImage=product ? product.image1 : first.image; const productName=product
+    ? (product.title || product.description) : first.name; %>
+    <header class="top"><a class="back" href="javascript:history.back()" aria-label="Go back"><i
+          class="fa-solid fa-arrow-left"></i></a><img class="thumb"
+        src="<%= /^https?:\/\//i.test(productImage) ? productImage : '/photoes/' + encodeURIComponent(productImage || '') %>"
+        alt=""><span class="brand">Flipkart</span><a class="account" href="/" aria-label="Account"><i
+          class="fa-solid fa-user"></i></a></header>
+    <main class="wrap">
+      <h1 class="title">Payment Options</h1>
+      <div class="qr-label"><span>UPI QR</span><span class="qr-timer"><i class="fa-regular fa-clock"></i> <span
+            id="qr-countdown">10:00</span></span></div>
+      <section class="qr-card" aria-label="UPI QR payment"><img class="qr-img" src="<%= qrDataUrl %>" alt="UPI QR code">
+        <div class="qr-copy">Scan the QR<br>using any UPI<br>App<div class="apps" aria-label="Supported UPI apps"><img
+              src="/photoes/payment-logos/upi-1.png" alt="Google Pay"><img src="/photoes/payment-logos/upi-2.png"
+              alt="PhonePe"><img src="/photoes/payment-logos/upi-3.png" alt="POP"><img
+              src="/photoes/payment-logos/upi-4.png" alt="Paytm"><img src="/photoes/payment-logos/bhim.svg" alt="BHIM">
+          </div>
+        </div>
+      </section>
+      <p class="section-label">Pay with UPI</p>
+      <div class="option" id="upi-option"><button class="option-head" type="button" aria-expanded="false"><i
+            class="option-icon fa-solid fa-paper-plane"></i><span>UPI</span><span class="chevron"><i
+              class="fa-solid fa-chevron-right"></i></span></button>
+        <div class="option-body">Scan the QR code with a UPI app. Complete payment in your app, then continue to the
+          secure payment verification step.</div>
+      </div>
+      <p class="section-label">All Payment Options</p>
+      <div class="option-list">
+        <div class="option"><button class="option-head" type="button" aria-expanded="false"><i
+              class="option-icon fa-regular fa-paper-plane"></i><span>UPI</span><span class="providers"><img
+                src="/photoes/payment-logos/upi-1.png" alt="Google Pay"><img src="/photoes/payment-logos/upi-2.png"
+                alt="PhonePe"><img src="/photoes/payment-logos/upi-3.png" alt="POP"><img
+                src="/photoes/payment-logos/upi-4.png" alt="Paytm"></span><span class="chevron"><i
+                class="fa-solid fa-chevron-right"></i></span></button>
+          <div class="option-body">UPI payment is available through the secure checkout after continuing.</div>
+        </div>
+        <div class="option"><button class="option-head" type="button" aria-expanded="false"><i
+              class="option-icon fa-regular fa-credit-card"></i><span>Cards</span><span class="providers"><img
+                src="/photoes/payment-logos/card-visa.png" alt="Visa"><img
+                src="/photoes/payment-logos/card-mastercard.png" alt="Mastercard"><img
+                src="/photoes/payment-logos/card-rupay.png" alt="RuPay"><img src="/photoes/payment-logos/card-amex.png"
+                alt="American Express"></span><span class="chevron"><i
+                class="fa-solid fa-chevron-right"></i></span></button>
+          <div class="option-body">Credit and debit cards are supported in secure checkout.</div>
+        </div>
+        <div class="option"><button class="option-head" type="button" aria-expanded="false"><i
+              class="option-icon fa-solid fa-landmark"></i><span>Netbanking</span><span class="providers"><img
+                src="/photoes/payment-logos/bank-sbi.png" alt="SBI"><img src="/photoes/payment-logos/bank-net.png"
+                alt="Bank"><img src="/photoes/payment-logos/bank-axis.png" alt="Bank"><img
+                src="/photoes/payment-logos/bank-kotak.png" alt="Bank"></span><span class="chevron"><i
+                class="fa-solid fa-chevron-down"></i></span></button>
+          <div class="option-body">Choose your bank in the secure payment window.</div>
+        </div>
+        <div class="option"><button class="option-head" type="button" aria-expanded="false"><i
+              class="option-icon fa-regular fa-wallet"></i><span>Wallet</span><span class="providers"><img
+                src="/photoes/payment-logos/wallet-1.png" alt="Wallet"><img src="/photoes/payment-logos/wallet-2.png"
+                alt="Wallet"><img src="/photoes/payment-logos/wallet-3.png" alt="Wallet"></span><span class="chevron"><i
+                class="fa-solid fa-chevron-down"></i></span></button>
+          <div class="option-body">Supported wallets are shown in the secure payment window.</div>
+        </div>
+      </div>
+      <section class="order-products" aria-label="Products in this order">
+        <% checkout.items.forEach(item=> { const record = (products || []).find(entry => Number(entry.id) ===
+          Number(item.productId)) || {}; const imageUrl = /^https?:\/\//i.test(item.image || '') ? item.image :
+          '/photoes/' + String(item.image || '').split('/').map(encodeURIComponent).join('/'); %>
+          <article class="product-line"><img class="product-line-image" src="<%= imageUrl %>"
+              alt="<%= record.title || item.name %>">
+            <div class="product-line-copy">
+              <h2>
+                <%= record.title || item.name %>
+              </h2>
+              <p class="product-description">
+                <%= record.description || '' %>
+              </p>
+              <% if (item.variant) { %>
+                <p class="product-meta">Size / variant: <%= item.variant %>
+                </p>
+                <% } %>
+                  <p class="product-meta">Quantity: <%= item.quantity %>
+                  </p><strong class="product-price">&#8377;<%= (item.lineTotal / 100).toLocaleString('en-IN') %>
+                  </strong>
+            </div>
+          </article>
+          <% }) %>
+      </section>
+      <p class="secure">Secure payment &middot; Flipkart</p>
+      <p class="notice" id="payment-notice" role="status"></p>
+    </main>
+    <section class="breakdown" id="breakdown" aria-label="Price details">
+      <h2>Price details</h2>
+      <% checkout.items.forEach(item=> { %><div class="break-row"><span>
+            <%= item.name %>
+              <% if (item.variant) { %><small>Size: <%= item.variant %> · <% } %><small>&times; <%= item.quantity %>
+                      </small>
+          </span><span>&#8377;<%= (item.lineTotal / 100).toLocaleString('en-IN') %></span></div>
+        <% }) %>
+          <div class="break-row"><span>Price (<%= checkout.items.reduce((sum, item)=> sum + item.quantity, 0) %>
+                items)</span><span>&#8377;<%= (checkout.mrp / 100).toLocaleString('en-IN') %></span></div>
+          <div class="break-row discount"><span>Discount</span><span>&minus; &#8377;<%= ((checkout.mrp -
+                checkout.amount) / 100).toLocaleString('en-IN') %></span></div>
+          <div class="break-row"><span>Delivery charges</span><span class="free">FREE</span></div>
+          <div class="break-row total"><span>Total payable</span><span>&#8377;<%= (checkout.amount /
+                100).toLocaleString('en-IN') %></span></div>
+          <p class="saving">You save &#8377;<%= ((checkout.mrp - checkout.amount) / 100).toLocaleString('en-IN') %> on
+              this order</p>
+    </section>
+    <footer class="bottom">
+      <div class="pay-info">
+        <div class="amount">&#8377;<%= (checkout.amount / 100).toLocaleString('en-IN') %>
+        </div><button id="details-toggle" class="details-toggle" type="button" aria-expanded="false"
+          aria-controls="breakdown">View Details <i class="fa-solid fa-chevron-up"></i></button>
+      </div><a class="continue" id="continue-button" href="<%= upiPaymentUri %>">Continue</a>
+    </footer>
+    <script>
+      const countdown = document.getElementById('qr-countdown');
+      let remainingSeconds = 10 * 60;
+      window.setInterval(() => {
+        if (remainingSeconds > 0) remainingSeconds -= 1;
+        countdown.textContent = `${String(Math.floor(remainingSeconds / 60)).padStart(2, '0')}:${String(remainingSeconds % 60).padStart(2, '0')}`;
+      }, 1000);
+
+      document.querySelectorAll('.option-head').forEach(button => button.addEventListener('click', () => {
+        const row = button.closest('.option'); const open = row.classList.toggle('open'); button.setAttribute('aria-expanded', String(open));
+        const icon = button.querySelector('.chevron i'); if (icon) icon.className = `fa-solid ${open ? 'fa-chevron-down' : 'fa-chevron-right'}`;
+      }));
+      const details = document.getElementById('details-toggle'); const breakdown = document.getElementById('breakdown');
+      details.addEventListener('click', () => { const open = breakdown.classList.toggle('open'); details.setAttribute('aria-expanded', String(open)); details.innerHTML = `View Details <i class="fa-solid ${open ? 'fa-chevron-down' : 'fa-chevron-up'}"></i>`; });
+      const continueButton = document.getElementById('continue-button');
+      const paymentNotice = document.getElementById('payment-notice');
+      let paymentAppLaunchAttempted = false;
+      let returnedFromPaymentApp = false;
+      let launchFallbackTimer;
+      continueButton.addEventListener('click', event => {
+        // Leave the native UPI link navigation untouched so Android Chrome can
+        // dispatch this trusted click to the system's available UPI handlers.
+        paymentAppLaunchAttempted = true;
+        returnedFromPaymentApp = false;
+        window.clearTimeout(launchFallbackTimer);
+        paymentNotice.textContent = 'Opening an available UPI app. If no app opens, scan the QR code using another device. Payment remains pending until verified.';
+        launchFallbackTimer = window.setTimeout(() => {
+          if (document.visibilityState === 'visible' && !returnedFromPaymentApp) {
+            paymentNotice.textContent = 'No UPI app opened. Check that a compatible UPI app is installed, or scan the QR code using another device. Payment remains pending until verified.';
+          }
+        }, 1500);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (paymentAppLaunchAttempted && document.visibilityState === 'hidden') returnedFromPaymentApp = true;
+        if (returnedFromPaymentApp && document.visibilityState === 'visible') {
+          paymentNotice.textContent = 'Returned from the UPI app. Payment is not confirmed here and the order remains pending until independently verified.';
+        }
+      });
+    </script>
+</body>
+
+</html>

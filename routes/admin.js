@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const { randomUUID, timingSafeEqual } = require("crypto");
 const store = require("../lib/product-store");
+const { normalizeSizeConfig } = require("../lib/product-sizing");
 
 const router = express.Router();
 const imageDirectory = path.join(__dirname, "..", "public", "photoes");
@@ -107,11 +108,14 @@ function makeProduct(body, existing = {}) {
   const image3 = saveUploadedImage(body.image3File) || imageReference(body.image3 || existing.image3) || image2;
   if (!image1) throw new Error("Add a main product image URL or upload an image.");
 
+  const category = text(body.category, 100);
+  const sizing = normalizeSizeConfig(body, category, existing);
   return {
     ...existing,
     title,
     brand: text(body.brand, 100),
-    category: text(body.category, 100),
+    category,
+    ...sizing,
     listingType,
     sku: text(body.sku, 100),
     stock: Math.max(0, Number.parseInt(body.stock, 10) || 0),

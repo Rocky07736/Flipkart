@@ -33,7 +33,14 @@ body { margin: 0; background: #f3f6fb; }
 .listing-choice > span small { color:#667085; font-size:11px; font-weight:400; }
 .listing-choice input:checked + span { border-color:#2874f0; background:#f5f9ff; box-shadow:0 0 0 2px rgba(40,116,240,.12); }
 .listing-choice input:focus-visible + span { outline:3px solid rgba(40,116,240,.28); outline-offset:2px; }
-.form-grid input, .form-grid textarea, .image-field input[type="text"] { width: 100%; min-height: 42px; padding: 10px 11px; border: 1px solid #d0d5dd; border-radius: 7px; background: #fff; color: #17202f; font: inherit; font-size: 14px; outline: none; }
+.form-grid input, .form-grid textarea, .form-grid select, .image-field input[type="text"] { width: 100%; min-height: 42px; padding: 10px 11px; border: 1px solid #d0d5dd; border-radius: 7px; background: #fff; color: #17202f; font: inherit; font-size: 14px; outline: none; }
+.form-grid .size-config { min-width:0; margin:0; padding:12px; border:1px solid #eaecf0; border-radius:8px; }
+.size-config legend { padding:0 5px; color:#344054; font-size:13px; font-weight:700; }
+.size-options { display:flex; flex-wrap:wrap; gap:8px; }
+.form-grid .size-choice { display:flex; min-width:54px; flex-direction:row; align-items:center; gap:6px; padding:8px 10px; border:1px solid #d0d5dd; border-radius:7px; cursor:pointer; }
+.form-grid .size-choice input { width:16px; min-height:16px; margin:0; padding:0; }
+.form-grid .size-config .custom-size-field { display:flex; max-width:420px; flex-direction:column; margin-top:12px; }
+.size-help { color:#667085; font-size:11px; font-weight:400; }
 .form-grid textarea { resize: vertical; line-height: 1.45; }
 .form-grid input:focus, .form-grid textarea:focus, .image-field input[type="text"]:focus { border-color: #2874f0; box-shadow: 0 0 0 3px rgba(40,116,240,.12); }
 .images-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 22px 0 11px; }

@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,71 +8,133 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/css/admin.css">
 </head>
+
 <body>
   <header class="admin-header">
-    <div><span class="admin-mark"><i class="fa-solid fa-boxes-stacked"></i></span><div><h1>Product Admin</h1><p>Manage your storefront catalog</p></div></div>
+    <div><span class="admin-mark"><i class="fa-solid fa-boxes-stacked"></i></span>
+      <div>
+        <h1>Product Admin</h1>
+        <p>Manage your storefront catalog</p>
+      </div>
+    </div>
     <a href="/" class="store-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> View store</a>
   </header>
 
   <main class="admin-layout">
     <section class="editor-panel">
-      <div class="panel-heading"><div><p class="eyebrow">CATALOG</p><h2 id="form-heading">Add a product</h2></div><button type="button" id="reset-form" class="text-button">Clear form</button></div>
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">CATALOG</p>
+          <h2 id="form-heading">Add a product</h2>
+        </div><button type="button" id="reset-form" class="text-button">Clear form</button>
+      </div>
       <p class="panel-copy">Add product details, pricing, stock, and up to three product images.</p>
 
       <form id="product-form">
         <input type="hidden" name="productId">
         <div class="form-grid">
-          <label class="wide">Product title <span>*</span><input name="title" maxlength="160" required placeholder="Example: Everyday running shoes"></label>
+          <label class="wide">Product title <span>*</span><input name="title" maxlength="160" required
+              placeholder="Example: Everyday running shoes"></label>
           <fieldset class="listing-type-field wide">
             <legend>List product in <span>*</span></legend>
             <div class="listing-type-options">
-              <label class="listing-choice"><input type="radio" name="listingType" value="normal" required checked><span><i class="fa-solid fa-store"></i><strong>Normal Shopping</strong><small>Main Store home page and listings</small></span></label>
-              <label class="listing-choice"><input type="radio" name="listingType" value="minutes" required><span><i class="fa-solid fa-basket-shopping"></i><strong>Minutes</strong><small>Quick Shopping sections only</small></span></label>
+              <label class="listing-choice"><input type="radio" name="listingType" value="normal" required
+                  checked><span><i class="fa-solid fa-store"></i><strong>Normal Shopping</strong><small>Main Store home
+                    page and listings</small></span></label>
+              <label class="listing-choice"><input type="radio" name="listingType" value="minutes" required><span><i
+                    class="fa-solid fa-basket-shopping"></i><strong>Minutes</strong><small>Quick Shopping sections
+                    only</small></span></label>
             </div>
           </fieldset>
           <label>Brand<input name="brand" maxlength="100" placeholder="Brand name"></label>
           <label>Category<input name="category" maxlength="100" placeholder="Shoes"></label>
-          <label>Price (₹) <span>*</span><input name="price" type="number" min="0" step="0.01" required placeholder="999"></label>
-          <label>Original price (₹)<input name="originalPrice" type="number" min="0" step="0.01" required placeholder="1499"></label>
+          <label>Size type<select name="sizeType">
+              <option value="na">Not applicable (NA)</option>
+              <option value="shoes">Shoe sizes</option>
+              <option value="clothing">Clothing sizes</option>
+              <option value="free">Free Size</option>
+              <option value="custom">Custom sizes</option>
+            </select><small class="size-help">Suggested from category</small></label>
+          <fieldset class="size-config wide" id="size-config" hidden>
+            <legend>Available sizes</legend>
+            <div class="size-options" id="size-options"></div><label class="custom-size-field" hidden>Custom sizes<input
+                name="customSizes" placeholder="e.g. 28, 30, 32"></label>
+          </fieldset>
+          <label>Price (&#8377;) <span>*</span><input name="price" type="number" min="0" step="0.01" required
+              placeholder="999"></label>
+          <label>Original price (&#8377;)<input name="originalPrice" type="number" min="0" step="0.01" required
+              placeholder="1499"></label>
           <label>Discount label<input name="discount" maxlength="60" placeholder="33% off"></label>
           <label>Stock quantity<input name="stock" type="number" min="0" step="1" placeholder="0"></label>
           <label>SKU<input name="sku" maxlength="100" placeholder="Optional product code"></label>
           <label class="wide">Delivery text<input name="delivery" maxlength="120" placeholder="Free delivery"></label>
-          <label class="wide">Product description <span>*</span><textarea name="description" rows="4" maxlength="2000" required placeholder="Describe the product"></textarea></label>
+          <label class="wide">Product description <span>*</span><textarea name="description" rows="4" maxlength="2000"
+              required placeholder="Describe the product"></textarea></label>
         </div>
 
-        <div class="images-heading"><h3>Product images</h3><span>JPG, PNG, or WebP · up to 4 MB each</span></div>
+        <div class="images-heading">
+          <h3>Product images</h3><span>JPG, PNG, or WebP · up to 4 MB each</span>
+        </div>
         <div class="image-fields">
-          <% [1, 2, 3].forEach(number => { %>
+          <% [1, 2, 3].forEach(number=> { %>
             <div class="image-field">
-              <label>Image <%= number %> <%= number === 1 ? '(main)' : '(optional angle)' %>
-                <input name="image<%= number %>" type="text" placeholder="Paste image URL or filename">
+              <label>Image <%= number %>
+                  <%= number===1 ? '(main)' : '(optional angle)' %>
+                    <input name="image<%= number %>" type="text" placeholder="Paste image URL or filename">
               </label>
-              <label class="upload-control"><i class="fa-solid fa-upload"></i> Upload image<input name="image<%= number %>Upload" type="file" accept="image/jpeg,image/png,image/webp"></label>
+              <label class="upload-control"><i class="fa-solid fa-upload"></i> Upload image<input
+                  name="image<%= number %>Upload" type="file" accept="image/jpeg,image/png,image/webp"></label>
               <img class="image-preview" alt="Image <%= number %> preview" hidden>
             </div>
-          <% }) %>
+            <% }) %>
         </div>
 
-        <div class="form-actions"><button class="save-product" type="submit"><i class="fa-solid fa-check"></i> <span>Save product</span></button><p id="form-message" role="status"></p></div>
+        <div class="form-actions"><button class="save-product" type="submit"><i class="fa-solid fa-check"></i>
+            <span>Save product</span></button>
+          <p id="form-message" role="status"></p>
+        </div>
       </form>
     </section>
 
     <section class="catalog-panel">
-      <div class="panel-heading"><div><p class="eyebrow">INVENTORY</p><h2>Your products <span class="count"><%= products.length %></span></h2></div></div>
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">INVENTORY</p>
+          <h2>Your products <span class="count">
+              <%= products.length %>
+            </span></h2>
+        </div>
+      </div>
       <label class="catalog-filter-label" for="listing-filter">Filter products</label>
-      <select id="listing-filter" class="catalog-filter"><option value="all">All listings</option><option value="normal">Normal Shopping</option><option value="minutes">Minutes</option></select>
+      <select id="listing-filter" class="catalog-filter">
+        <option value="all">All listings</option>
+        <option value="normal">Normal Shopping</option>
+        <option value="minutes">Minutes</option>
+      </select>
       <div class="catalog-list" id="catalog-list">
-        <% products.forEach(product => { %>
-          <% const image = product.image1 && product.image1.startsWith('http') ? product.image1 : '/photoes/' + (product.image1 || ''); %>
-          <% const listingType = product.listingType === 'minutes' ? 'minutes' : 'normal'; %>
-          <article class="catalog-item" data-product-id="<%= product.id %>" data-listing-type="<%= listingType %>">
-            <img src="<%= image %>" alt="" class="catalog-image">
-            <div class="catalog-info"><strong><%= product.title || product.description %></strong><span><%= product.brand || 'Unbranded' %> · ₹<%= Number(product.price).toLocaleString('en-IN') %></span><small>ID <%= product.id %> · Stock <%= product.stock ?? '—' %></small><em class="listing-badge <%= listingType %>"><%= listingType === 'minutes' ? 'Minutes' : 'Normal Shopping' %></em></div>
-            <div class="catalog-actions"><button type="button" class="edit-product" data-id="<%= product.id %>" aria-label="Edit product"><i class="fa-solid fa-pen"></i></button><button type="button" class="delete-product" data-id="<%= product.id %>" aria-label="Delete product"><i class="fa-solid fa-trash"></i></button></div>
-          </article>
-        <% }) %>
-        <% if (!products.length) { %><p class="empty-state">No products yet. Add your first product using the form.</p><% } %>
+        <% products.forEach(product=> { %>
+          <% const image=product.image1 && product.image1.startsWith('http') ? product.image1 : '/photoes/' +
+            (product.image1 || '' ); %>
+            <% const listingType=product.listingType==='minutes' ? 'minutes' : 'normal' ; %>
+              <article class="catalog-item" data-product-id="<%= product.id %>" data-listing-type="<%= listingType %>">
+                <img src="<%= image %>" alt="" class="catalog-image">
+                <div class="catalog-info"><strong>
+                    <%= product.title || product.description %>
+                  </strong><span>
+                    <%= product.brand || 'Unbranded' %> · &#8377;<%= Number(product.price).toLocaleString('en-IN') %>
+                  </span><small>ID <%= product.id %> · Stock <%= product.stock ?? '—' %></small><em
+                    class="listing-badge <%= listingType %>">
+                    <%= listingType==='minutes' ? 'Minutes' : 'Normal Shopping' %>
+                  </em></div>
+                <div class="catalog-actions"><button type="button" class="edit-product" data-id="<%= product.id %>"
+                    aria-label="Edit product"><i class="fa-solid fa-pen"></i></button><button type="button"
+                    class="delete-product" data-id="<%= product.id %>" aria-label="Delete product"><i
+                      class="fa-solid fa-trash"></i></button></div>
+              </article>
+              <% }) %>
+                <% if (!products.length) { %>
+                  <p class="empty-state">No products yet. Add your first product using the form.</p>
+                  <% } %>
       </div>
     </section>
   </main>
@@ -80,6 +143,14 @@
     const form = document.getElementById('product-form');
     const message = document.getElementById('form-message');
     const formHeading = document.getElementById('form-heading');
+    const sizeTypeSelect = form.elements.sizeType, categoryInput = form.elements.category;
+    const sizeOptions = document.getElementById('size-options'), sizeConfig = document.getElementById('size-config');
+    const customSizeField = document.querySelector('.custom-size-field');
+    const shoeSizes = ['5', '6', '7', '8', '9', '10', '11', '12'], clothingSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+    const suggestSizeType = category => /shoe|footwear|sneaker|boot|sandal/i.test(category) ? 'shoes' : /cloth|apparel|fashion|wear|shirt|dress|jean|trouser|jacket|top/i.test(category) ? 'clothing' : 'na';
+    const renderSizeOptions = (selected = []) => { const type = sizeTypeSelect.value, choices = type === 'shoes' ? shoeSizes : type === 'clothing' ? clothingSizes : []; sizeConfig.hidden = !['shoes', 'clothing', 'custom'].includes(type); customSizeField.hidden = type !== 'custom'; sizeOptions.replaceChildren(); choices.forEach(size => { const label = document.createElement('label'); label.className = 'size-choice'; const input = document.createElement('input'); input.type = 'checkbox'; input.name = 'availableSizes'; input.value = size; input.checked = selected.includes(size); label.append(input, document.createTextNode(size)); sizeOptions.append(label); }); };
+    categoryInput.addEventListener('input', () => { sizeTypeSelect.value = suggestSizeType(categoryInput.value); renderSizeOptions(); });
+    sizeTypeSelect.addEventListener('change', () => renderSizeOptions()); renderSizeOptions();
     const fileToDataUrl = file => new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);
@@ -102,6 +173,9 @@
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const payload = Object.fromEntries(new FormData(form).entries());
+      payload.availableSizes = [...form.querySelectorAll('input[name="availableSizes"]:checked')].map(input => input.value);
+      if (payload.sizeType === 'custom') payload.availableSizes = String(form.elements.customSizes.value || '').split(',').map(value => value.trim()).filter(Boolean);
+      delete payload.customSizes;
       const productId = payload.productId;
       delete payload.productId;
       try {
@@ -134,6 +208,9 @@
           form.elements[key].value = key === 'title' ? (product.title || product.description || '') : (product[key] ?? '');
         }
         form.elements.listingType.value = product.listingType === 'minutes' ? 'minutes' : 'normal';
+        sizeTypeSelect.value = product.sizeType || suggestSizeType([product.category, product.title, product.description].filter(Boolean).join(' '));
+        renderSizeOptions(product.availableSizes || (sizeTypeSelect.value === 'shoes' ? shoeSizes : sizeTypeSelect.value === 'clothing' ? clothingSizes : []));
+        if (sizeTypeSelect.value === 'custom') form.elements.customSizes.value = (product.availableSizes || []).join(', ');
         form.elements.productId.value = product.id;
         document.querySelectorAll('input[type="file"]').forEach(input => { input.value = ''; input.closest('.image-field').querySelector('.image-preview').hidden = true; });
         formHeading.textContent = `Edit product #${product.id}`;
@@ -156,6 +233,7 @@
       form.reset();
       form.elements.productId.value = '';
       form.elements.listingType.value = 'normal';
+      sizeTypeSelect.value = 'na'; form.elements.customSizes.value = ''; renderSizeOptions();
       document.querySelectorAll('.image-preview').forEach(preview => { preview.hidden = true; });
       formHeading.textContent = 'Add a product';
       setMessage('');
@@ -169,4 +247,5 @@
     });
   </script>
 </body>
+
 </html>

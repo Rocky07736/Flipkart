@@ -365,6 +365,12 @@
       opacity: .6
     }
 
+    .continue.is-expired {
+      background: #8590a0;
+      cursor: not-allowed;
+      box-shadow: none
+    }
+
     .breakdown {
       display: none;
       padding: 12px 24px 100px;
@@ -1586,6 +1592,31 @@
         width: min(100%, 960px);
       }
     }
+
+    .security-card {
+      width: 100%;
+      max-width: 760px;
+      margin: 20px auto 0;
+      padding: 13px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      border: 1px solid #d9eadf;
+      border-radius: 11px;
+      background: #f4faf6;
+      color: #355b45;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .security-card i { margin-top: 2px; color: #328b59; }
+    .security-card strong { display: block; margin-bottom: 2px; color: #24583b; }
+    .policy-links { width: 100%; max-width: 760px; margin: 14px auto 0; display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; }
+    .policy-links a { color: #2874f0; text-decoration: underline; text-underline-offset: 2px; }
+
+    @media (max-width: 480px) {
+      .security-card { margin-top: 16px; padding: 12px; }
+    }
   </style>
 </head>
 
@@ -1599,10 +1630,9 @@
           class="fa-solid fa-user"></i></a></header>
     <main class="wrap">
       <h1 class="title">Payment Options</h1>
-      <div class="qr-label"><span>UPI QR</span><span class="qr-timer"><i class="fa-regular fa-clock"></i> <span
-            id="qr-countdown">10:00</span></span></div>
+      <div class="qr-label"><span>UPI QR</span><span class="qr-timer"><i class="fa-regular fa-clock" aria-hidden="true"></i> <time id="qr-countdown">10:00</time></span></div>
       <section class="qr-card" aria-label="UPI QR payment"><img class="qr-img" src="<%= qrDataUrl %>" alt="UPI QR code">
-        <div class="qr-copy">Scan the QR<br>using any UPI<br>App<div class="apps" aria-label="Supported UPI apps"><img
+        <div class="qr-copy">Scan with any compatible UPI app<div class="apps" aria-label="Example UPI apps"><img
               src="/photoes/payment-logos/upi-1.png" alt="Google Pay"><img src="/photoes/payment-logos/upi-2.png"
               alt="PhonePe"><img src="/photoes/payment-logos/upi-3.png" alt="POP"><img
               src="/photoes/payment-logos/upi-4.png" alt="Paytm"><img src="/photoes/payment-logos/bhim.svg" alt="BHIM">
@@ -1613,43 +1643,7 @@
       <div class="option" id="upi-option"><button class="option-head" type="button" aria-expanded="false"><i
             class="option-icon fa-solid fa-paper-plane"></i><span>UPI</span><span class="chevron"><i
               class="fa-solid fa-chevron-right"></i></span></button>
-        <div class="option-body">Scan the QR code with a UPI app. Complete payment in your app, then continue to the
-          secure payment verification step.</div>
-      </div>
-      <p class="section-label">All Payment Options</p>
-      <div class="option-list">
-        <div class="option"><button class="option-head" type="button" aria-expanded="false"><i
-              class="option-icon fa-regular fa-paper-plane"></i><span>UPI</span><span class="providers"><img
-                src="/photoes/payment-logos/upi-1.png" alt="Google Pay"><img src="/photoes/payment-logos/upi-2.png"
-                alt="PhonePe"><img src="/photoes/payment-logos/upi-3.png" alt="POP"><img
-                src="/photoes/payment-logos/upi-4.png" alt="Paytm"></span><span class="chevron"><i
-                class="fa-solid fa-chevron-right"></i></span></button>
-          <div class="option-body">UPI payment is available through the secure checkout after continuing.</div>
-        </div>
-        <div class="option"><button class="option-head" type="button" aria-expanded="false"><i
-              class="option-icon fa-regular fa-credit-card"></i><span>Cards</span><span class="providers"><img
-                src="/photoes/payment-logos/card-visa.png" alt="Visa"><img
-                src="/photoes/payment-logos/card-mastercard.png" alt="Mastercard"><img
-                src="/photoes/payment-logos/card-rupay.png" alt="RuPay"><img src="/photoes/payment-logos/card-amex.png"
-                alt="American Express"></span><span class="chevron"><i
-                class="fa-solid fa-chevron-right"></i></span></button>
-          <div class="option-body">Credit and debit cards are supported in secure checkout.</div>
-        </div>
-        <div class="option"><button class="option-head" type="button" aria-expanded="false"><i
-              class="option-icon fa-solid fa-landmark"></i><span>Netbanking</span><span class="providers"><img
-                src="/photoes/payment-logos/bank-sbi.png" alt="SBI"><img src="/photoes/payment-logos/bank-net.png"
-                alt="Bank"><img src="/photoes/payment-logos/bank-axis.png" alt="Bank"><img
-                src="/photoes/payment-logos/bank-kotak.png" alt="Bank"></span><span class="chevron"><i
-                class="fa-solid fa-chevron-down"></i></span></button>
-          <div class="option-body">Choose your bank in the secure payment window.</div>
-        </div>
-        <div class="option"><button class="option-head" type="button" aria-expanded="false"><i
-              class="option-icon fa-regular fa-wallet"></i><span>Wallet</span><span class="providers"><img
-                src="/photoes/payment-logos/wallet-1.png" alt="Wallet"><img src="/photoes/payment-logos/wallet-2.png"
-                alt="Wallet"><img src="/photoes/payment-logos/wallet-3.png" alt="Wallet"></span><span class="chevron"><i
-                class="fa-solid fa-chevron-down"></i></span></button>
-          <div class="option-body">Supported wallets are shown in the secure payment window.</div>
-        </div>
+        <div class="option-body">Continue opens the compatible UPI apps available on your device. Review the payee and exact amount in the app before authorizing.</div>
       </div>
       <section class="order-products" aria-label="Products in this order">
         <% checkout.items.forEach(item=> { const record = (products || []).find(entry => Number(entry.id) ===
@@ -1675,8 +1669,19 @@
           </article>
           <% }) %>
       </section>
-      <p class="secure">Secure payment &middot; Flipkart</p>
-      <p class="notice" id="payment-notice" role="status"></p>
+      <section class="security-card" aria-label="Payment security information">
+        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+        <div><strong>Your payment information is protected</strong>Payment authentication happens in your UPI app. This website never asks for or stores your UPI PIN, OTP, or banking password.</div>
+      </section>
+      <p class="notice" id="payment-notice" role="status">This direct UPI payment cannot be confirmed automatically. The order stays pending until the payment is independently checked. Check your UPI app or bank activity before retrying to avoid a duplicate debit.</p>
+      <% if (checkoutLinks && (checkoutLinks.privacyUrl || checkoutLinks.termsUrl || checkoutLinks.refundUrl || checkoutLinks.supportUrl)) { %>
+        <nav class="policy-links" aria-label="Policies and customer support">
+          <% if (checkoutLinks.privacyUrl) { %><a href="<%= checkoutLinks.privacyUrl %>" rel="noopener">Privacy</a><% } %>
+          <% if (checkoutLinks.termsUrl) { %><a href="<%= checkoutLinks.termsUrl %>" rel="noopener">Terms</a><% } %>
+          <% if (checkoutLinks.refundUrl) { %><a href="<%= checkoutLinks.refundUrl %>" rel="noopener">Refunds</a><% } %>
+          <% if (checkoutLinks.supportUrl) { %><a href="<%= checkoutLinks.supportUrl %>" rel="noopener">Contact support</a><% } %>
+        </nav>
+      <% } %>
     </main>
     <section class="breakdown" id="breakdown" aria-label="Price details">
       <h2>Price details</h2>
@@ -1701,16 +1706,9 @@
         <div class="amount">&#8377;<%= (checkout.amount / 100).toLocaleString('en-IN') %>
         </div><button id="details-toggle" class="details-toggle" type="button" aria-expanded="false"
           aria-controls="breakdown">View Details <i class="fa-solid fa-chevron-up"></i></button>
-      </div><a class="continue" id="continue-button" href="<%= upiPaymentUri %>">Continue</a>
+      </div><a class="continue" id="continue-button" href="<%= upiPaymentUri %>"><i class="fa-solid fa-lock" aria-hidden="true"></i> Continue</a>
     </footer>
     <script>
-      const countdown = document.getElementById('qr-countdown');
-      let remainingSeconds = 10 * 60;
-      window.setInterval(() => {
-        if (remainingSeconds > 0) remainingSeconds -= 1;
-        countdown.textContent = `${String(Math.floor(remainingSeconds / 60)).padStart(2, '0')}:${String(remainingSeconds % 60).padStart(2, '0')}`;
-      }, 1000);
-
       document.querySelectorAll('.option-head').forEach(button => button.addEventListener('click', () => {
         const row = button.closest('.option'); const open = row.classList.toggle('open'); button.setAttribute('aria-expanded', String(open));
         const icon = button.querySelector('.chevron i'); if (icon) icon.className = `fa-solid ${open ? 'fa-chevron-down' : 'fa-chevron-right'}`;
@@ -1719,10 +1717,42 @@
       details.addEventListener('click', () => { const open = breakdown.classList.toggle('open'); details.setAttribute('aria-expanded', String(open)); details.innerHTML = `View Details <i class="fa-solid ${open ? 'fa-chevron-down' : 'fa-chevron-up'}"></i>`; });
       const continueButton = document.getElementById('continue-button');
       const paymentNotice = document.getElementById('payment-notice');
+      const countdown = document.getElementById('qr-countdown');
+      const qrImage = document.querySelector('.qr-img');
+      const qrCard = document.querySelector('.qr-card');
+      const expiresAt = Number('<%= Date.parse(expiresAt) %>');
+      let checkoutExpired = false;
       let paymentAppLaunchAttempted = false;
       let returnedFromPaymentApp = false;
       let launchFallbackTimer;
+      function expireCheckout() {
+        if (checkoutExpired) return;
+        checkoutExpired = true;
+        countdown.textContent = 'Expired';
+        qrImage.style.display = 'none';
+        qrImage.removeAttribute('src');
+        qrImage.alt = 'This checkout window has expired';
+        qrCard.querySelector('.qr-copy').textContent = 'Checkout timed out. Go back and start checkout again for a new request.';
+        continueButton.removeAttribute('href');
+        continueButton.setAttribute('aria-disabled', 'true');
+        continueButton.classList.add('is-expired');
+        paymentNotice.textContent = 'This page timed out. A UPI QR or request already saved or opened may still be payable. Check your UPI app or bank activity before paying again.';
+      }
+      function updateCountdown() {
+        const secondsLeft = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+        if (secondsLeft === 0) return expireCheckout();
+        countdown.textContent = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`;
+      }
+      updateCountdown();
+      const countdownTimer = window.setInterval(() => {
+        updateCountdown();
+        if (checkoutExpired) window.clearInterval(countdownTimer);
+      }, 1000);
       continueButton.addEventListener('click', event => {
+        if (checkoutExpired) {
+          event.preventDefault();
+          return;
+        }
         // Leave the native UPI link navigation untouched so Android Chrome can
         // dispatch this trusted click to the system's available UPI handlers.
         paymentAppLaunchAttempted = true;
@@ -1736,6 +1766,7 @@
         }, 1500);
       });
       document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') updateCountdown();
         if (paymentAppLaunchAttempted && document.visibilityState === 'hidden') returnedFromPaymentApp = true;
         if (returnedFromPaymentApp && document.visibilityState === 'visible') {
           paymentNotice.textContent = 'Returned from the UPI app. Payment is not confirmed here and the order remains pending until independently verified.';

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Order Summary | Flipkart</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f1f3f6;color:#212121;font-family:Arial,sans-serif;padding-bottom:92px}.page{max-width:720px;margin:auto;background:#fff;min-height:100vh}.header{height:68px;display:flex;align-items:center;padding:0 32px;background:#fff;font-size:20px;border-bottom:1px solid #eee}.header a{color:#212121;margin-right:25px}.steps{height:112px;display:flex;align-items:center;justify-content:center;padding:14px 20px 10px;border-bottom:4px solid #f1f3f6;color:#878787}.step{display:flex;flex-direction:column;align-items:center;gap:7px;white-space:nowrap}.step b{width:30px;height:30px;border:2px solid #2874f0;color:#2874f0;background:#fff;border-radius:50%;display:grid;place-items:center;font-weight:400}.step.active{color:#212121;font-weight:bold}.step.active b{background:#2874f0;color:#fff}.line{height:2px;background:#2874f0;width:min(24vw,145px);margin:0 12px 25px}.section{padding:20px 32px;background:#fff;margin-bottom:0;border-bottom:1px solid #eee}.deliver-head{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:bold}.change{border:1px solid #d5d5d5;border-radius:5px;padding:12px 22px;color:#2874f0;text-decoration:none;font-size:16px}.recipient{font-size:18px;font-weight:bold;margin:12px 0 8px}.tag{display:inline-block;background:#f1f3f6;color:#717171;padding:5px 10px;border-radius:4px;font-size:13px;margin-left:8px}.address{font-size:16px;line-height:1.45}.mobile{margin-top:8px;font-size:16px}.item{display:grid;grid-template-columns:108px 1fr;gap:18px;min-height:130px}.item img{width:108px;height:130px;object-fit:contain}.name{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:4px 0 8px}.muted{color:#878787;font-size:15px}.price{margin-top:10px;font-size:19px;font-weight:bold}.discount{color:#388e3c}.delivery{margin:16px 0 0;font-size:15px}.donation{background:#fff;padding:18px 32px;border-top:1px solid #eee;border-bottom:1px solid #eee}.donation-top{display:flex;align-items:center;min-height:64px}.donation-title{font-size:17px}.donation-subtitle{color:#777;font-size:14px;margin-top:5px}.donation-amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px -10px 8px}.donation-amounts span{height:48px;border:1.5px solid #d8d8d8;border-radius:28px;display:grid;place-items:center;font-size:17px;color:#212121;background:#fff}.donation-note{color:#777;font-size:12px;margin-top:10px}.details{padding-top:16px;padding-bottom:14px}.details h2{font-size:20px;margin:0 0 16px}.row{display:flex;justify-content:space-between;font-size:16px;padding:6px 0}.row.discount{color:#388e3c}.row-info{margin-left:5px;color:#999;font-size:14px}.total{border-top:1px dashed #ddd;margin-top:12px;padding-top:14px;font-weight:bold;font-size:18px}.saving{background:#e6f7ec;color:#28833b;text-align:center;padding:10px;font-size:17px}.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -2px 8px #00000012;padding:9px max(16px,calc((100% - 720px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:78px}.bottom-total{display:flex;flex-direction:column;gap:2px}.bottom-mrp{font-size:14px;color:#888;text-decoration:line-through}.bottom-price{font-size:22px;font-weight:bold}.bottom-info{color:#999;font-size:14px;margin-left:5px}.bottom button{border:0;border-radius:5px;background:#ffd500;color:#111;font-weight:bold;font-size:19px;padding:15px 35px;min-width:48%;cursor:pointer}@media(max-width:480px){.section{padding:16px 20px}.header{padding:0 20px}.steps{font-size:14px}.line{width:17vw;margin-left:7px;margin-right:7px}.bottom button{min-width:52%;padding:15px 12px}.name{font-size:16px}.item{grid-template-columns:92px 1fr;gap:14px}.item img{width:92px;height:118px}.donation{padding:16px 20px}.donation-amounts{gap:7px;margin-left:-4px;margin-right:-4px}.donation-amounts span{height:42px;font-size:15px}}
+    .address{font-size:14px;line-height:1.4}
+    .rating-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px}.rating-stars{display:flex;gap:2px;color:#168b45}.rating-stars .muted-star{color:#d7dce2}.rating-label{color:#168b45}
+    .quantity-control{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;color:#555;font-size:13px}.quantity-stepper{display:flex;align-items:center;border:1px solid #d6d6d6;border-radius:5px;overflow:hidden}.quantity-stepper button{width:36px;height:36px;border:0;background:#fff;color:#2874f0;font-size:20px;cursor:pointer}.quantity-stepper button:disabled{color:#aaa}.quantity-stepper input{width:40px;height:36px;border:0;border-left:1px solid #eee;border-right:1px solid #eee;text-align:center;font:inherit;color:#212121;appearance:textfield}.quantity-stepper input::-webkit-inner-spin-button,.quantity-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+    .steps{height:86px;padding-top:8px;padding-bottom:6px}
+    .recipient{margin-top:4px}
+    .recipient{display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}.tag{margin-left:0}.address,.mobile{overflow-wrap:anywhere}
+    .steps{justify-content:center;gap:5px;padding-left:8px;padding-right:8px}.steps .step{flex:0 0 auto}.steps .line{flex:0 1 60px;width:60px;max-width:60px;min-width:18px;margin-left:3px;margin-right:3px}
+    @media(max-width:480px){.steps{height:74px;padding:5px 8px}.step{font-size:12px;gap:5px}.step b{width:26px;height:26px}.steps .line{flex-basis:36px;width:36px;max-width:36px;min-width:18px;margin:0 2px 19px}}
+    @media(max-width:360px){.header{padding:0 14px;font-size:18px}.header a{margin-right:16px}.steps{padding-left:4px;padding-right:4px;font-size:11px}.step{font-size:11px}.line{width:9vw;min-width:18px;margin-left:3px;margin-right:3px}.section{padding-left:14px;padding-right:14px}.deliver-head{font-size:17px}.change{font-size:14px;padding:9px 12px}.recipient{font-size:16px}.tag{font-size:12px;padding:4px 8px}.address,.mobile{font-size:13px}.item{grid-template-columns:76px minmax(0,1fr);gap:12px}.item img{width:76px;height:104px}.name{font-size:15px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.muted{font-size:13px}.price{font-size:16px}.delivery{font-size:13px;margin-top:12px}.donation{padding:14px}.donation-title{font-size:15px}.donation-subtitle{font-size:12px}.donation-amounts{gap:5px;margin:12px 0 6px}.donation-amounts span{height:40px;font-size:14px}.details{padding:14px}.details h2{font-size:18px;margin-bottom:12px}.row{font-size:14px}.total{font-size:16px}.saving{font-size:14px}.bottom{min-height:72px;gap:8px;padding-left:12px;padding-right:12px}.bottom-price{font-size:19px}.bottom button{min-width:52%;font-size:16px;padding:14px 10px;min-height:48px}}
+    body{overflow-x:hidden}.item>div{min-width:0}
+    @media(max-width:480px){body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}.bottom{padding-bottom:calc(9px + env(safe-area-inset-bottom))}.quantity-stepper button,.quantity-stepper input{height:36px;min-height:36px}.quantity-stepper button{width:36px}.quantity-stepper input{width:40px}.change{min-height:44px;display:inline-flex;align-items:center;justify-content:center}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header"><a href="javascript:history.back()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></a>Order Summary</header>
+    <nav class="steps" aria-label="Checkout progress"><div class="step"><b><i class="fa-solid fa-check"></i></b><span>Address</span></div><span class="line"></span><div class="step active"><b>2</b><span>Order Summary</span></div><span class="line" style="background:#ddd"></span><div class="step"><b style="border-color:#ddd;color:#999">3</b><span>Payment</span></div></nav>
+    <section class="section">
+      <div class="deliver-head"><span>Deliver to:</span><a class="change" href="/address?productId=<%= product.id %>&variant=<%= encodeURIComponent(checkout.items[0].variant || '') %>">Change</a></div>
+      <div class="recipient"><%= address.fullname %><span class="tag"><%= address.addressType %></span></div>
+      <div class="address"><%= [address.house,address.road,address.city,address.state,address.pincode].filter(Boolean).join(', ') %></div>
+      <% if(address.mobile){ %><div class="mobile"><%= address.mobile %></div><% } %>
+    </section>
+    <article class="section">
+      <% const item=checkout.items[0]; const image=/^https?:\/\//i.test(item.image || '') ? item.image : '/photoes/' + encodeURIComponent(item.image || ''); %>
+      <div class="item" id="summary-item" data-unit-price="<%= Math.round(item.price*100) %>" data-unit-mrp="<%= Math.round(item.originalPrice*100) %>"><img src="<%= image %>" alt="<%= item.name %>"><div><div class="name"><%= item.name %></div><div class="muted"><%= item.variant ? 'Size: ' + item.variant : '' %></div><div class="rating-row" aria-label="Default display rating: 4 out of 5 stars"><span class="rating-stars" aria-hidden="true"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star muted-star"></i></span><span class="rating-label">4.0</span></div><div class="price"><span class="discount"><%= item.originalPrice > item.price ? Math.round((1-item.price/item.originalPrice)*100) + '% off ' : '' %></span><% if(item.originalPrice > item.price){ %><del class="muted" id="summary-item-mrp">&#8377;<%= (item.originalPrice * item.quantity).toLocaleString('en-IN') %></del> <% } %><span id="summary-item-price">&#8377;<%= (item.price * item.quantity).toLocaleString('en-IN') %></span></div><div class="delivery"><%= product.delivery || 'Delivery estimate will be confirmed after order placement.' %></div></div></div>
+      <div class="quantity-control"><label for="summary-quantity">Quantity</label><div class="quantity-stepper"><button type="button" id="quantity-decrease" aria-label="Decrease quantity">&minus;</button><input id="summary-quantity" name="quantity" type="number" min="1" max="999" step="1" value="<%= item.quantity %>" inputmode="numeric" form="continue-order"><button type="button" id="quantity-increase" aria-label="Increase quantity">+</button></div></div>
+    </article>
+    <section class="donation" aria-label="Foundation donation information">
+      <div class="donation-top"><div class="donation-copy">
+        <div class="donation-title">Donate to Flipkart Foundation</div>
+        <div class="donation-subtitle">Support transformative social work in India</div>
+      </div></div>
+      <div class="donation-amounts" aria-label="Example donation amounts"><span>&#8377;10</span><span>&#8377;20</span><span>&#8377;50</span><span>&#8377;100</span></div>
+    </section>
+    <section class="section details">
+      <h2>Price Details</h2>
+      <div class="row"><span>Price (<span id="summary-item-count"><%= item.quantity %></span> <span id="summary-item-label"><%= item.quantity===1?'item':'items' %></span>)</span><span id="summary-price-total">&#8377;<%= (checkout.mrp/100).toLocaleString('en-IN') %></span></div>
+      <div class="row discount"><span>Discount</span><span id="summary-discount">- &#8377;<%= ((checkout.mrp-checkout.amount)/100).toLocaleString('en-IN') %></span></div>
+      <div class="row"><span>Coupons for you <i class="fa-regular fa-circle-question row-info" aria-label="No coupon is applied to this order"></i></span><span class="muted">- &#8377;0</span></div>
+      <div class="row"><span>Platform Fee <i class="fa-regular fa-circle-question row-info" aria-label="No platform fee is charged"></i></span><span>&#8377;0</span></div>
+      <div class="row total"><span>Total Amount</span><span id="summary-total">&#8377;<%= (checkout.amount/100).toLocaleString('en-IN') %></span></div>
+    </section>
+    <div class="saving" id="summary-savings" <%= checkout.mrp<=checkout.amount?'hidden':'' %>>You save <span id="summary-savings-value">&#8377;<%= ((checkout.mrp-checkout.amount)/100).toLocaleString('en-IN') %></span> on this order!</div>
+    <form action="/address/payment" method="post" id="continue-order">
+      <input type="hidden" name="productId" value="<%= product.id %>"><input type="hidden" name="variant" value="<%= item.variant %>">
+      <% Object.entries(address).forEach(([key,value])=>{ %><input type="hidden" name="<%= key %>" value="<%= value %>"><% }) %>
+      <div class="bottom"><div class="bottom-total"><span class="bottom-mrp" id="summary-bottom-mrp" <%= checkout.mrp<=checkout.amount?'hidden':'' %>>&#8377;<%= (checkout.mrp/100).toLocaleString('en-IN') %></span><span class="bottom-price" id="summary-bottom-total">&#8377;<%= (checkout.amount/100).toLocaleString('en-IN') %><i class="fa-regular fa-circle-question bottom-info" aria-label="Final payable amount"></i></span></div><button type="submit">Continue</button></div>
+    </form>
+  </main>
+  <script>
+    (() => {
+      const quantityInput = document.getElementById('summary-quantity');
+      const item = document.getElementById('summary-item');
+      const decrease = document.getElementById('quantity-decrease');
+      const increase = document.getElementById('quantity-increase');
+      const unitPrice = Number(item.dataset.unitPrice);
+      const unitMrp = Number(item.dataset.unitMrp);
+      const money = (paise) => `${String.fromCharCode(0x20b9)}${(paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+      const updateSummary = () => {
+        const quantity = Math.max(1, Math.min(999, Math.trunc(Number(quantityInput.value) || 1)));
+        quantityInput.value = quantity;
+        const totalPrice = unitPrice * quantity;
+        const totalMrp = unitMrp * quantity;
+        const savings = Math.max(0, totalMrp - totalPrice);
+        document.getElementById('summary-item-count').textContent = quantity;
+        document.getElementById('summary-item-label').textContent = quantity === 1 ? 'item' : 'items';
+        document.getElementById('summary-item-price').textContent = money(totalPrice);
+        document.getElementById('summary-price-total').textContent = money(totalMrp);
+        document.getElementById('summary-discount').textContent = `- ${money(savings)}`;
+        document.getElementById('summary-total').textContent = money(totalPrice);
+        document.getElementById('summary-savings-value').textContent = money(savings);
+        document.getElementById('summary-savings').hidden = savings === 0;
+        document.getElementById('summary-bottom-mrp').textContent = money(totalMrp);
+        document.getElementById('summary-bottom-mrp').hidden = savings === 0;
+        document.getElementById('summary-bottom-total').firstChild.textContent = money(totalPrice);
+        const oldPrice = document.getElementById('summary-item-mrp');
+        if (oldPrice) oldPrice.textContent = money(totalMrp);
+        decrease.disabled = quantity <= 1;
+        increase.disabled = quantity >= 999;
+      };
+      decrease.addEventListener('click', () => { quantityInput.value = Number(quantityInput.value) - 1; updateSummary(); });
+      increase.addEventListener('click', () => { quantityInput.value = Number(quantityInput.value) + 1; updateSummary(); });
+      quantityInput.addEventListener('input', updateSummary);
+      quantityInput.addEventListener('change', updateSummary);
+      updateSummary();
+    })();
+  </script>
+</body>
+</html>

@@ -48,11 +48,17 @@
 
 
     <!-- FORM -->
-    <form action="/address/payment" method="get">
+    <form action="/address/summary" method="post">
+
+      <% if (validationMessage) { %>
+      <p role="alert" class="address-validation-error" style="margin:12px 16px;padding:12px;background:#fff0f0;color:#b3261e;border-radius:4px"><%= validationMessage %></p>
+      <% } %>
 
       <!-- HIDDEN PRODUCT DATA -->
       <input type="hidden" name="productId" value="<%= product.id %>">
       <input type="hidden" name="variant" value="<%= typeof variant === 'string' ? variant : '' %>">
+      <input type="hidden" name="quantity" value="<%= quantity || 1 %>">
+      <input type="hidden" name="addressType" id="address-type-value" value="<%= addressInput && addressInput.addressType === 'Work' ? 'Work' : 'Home' %>">
 
 
 
@@ -63,7 +69,7 @@
           Full Name (Required) *
         </label>
 
-        <input type="text" name="fullname" placeholder="Enter your full name" required>
+        <input type="text" name="fullname" placeholder="Enter your full name" value="<%= addressInput && addressInput.fullname ? addressInput.fullname : '' %>" required>
 
       </div>
 
@@ -76,7 +82,7 @@
           Mobile Number
         </label>
 
-        <input type="text" name="mobile" placeholder="8080808080" required>
+        <input type="text" name="mobile" placeholder="8080808080" autocomplete="tel" value="<%= addressInput && addressInput.mobile ? addressInput.mobile : '' %>">
 
       </div>
 
@@ -90,7 +96,7 @@
             Pincode (Required) *
           </label>
 
-          <input type="text" name="pincode" placeholder="841236" required>
+          <input type="text" name="pincode" placeholder="841236" inputmode="numeric" autocomplete="postal-code" value="<%= addressInput && addressInput.pincode ? addressInput.pincode : '' %>" required>
 
         </div>
 
@@ -121,7 +127,7 @@
             State (Optional)
           </label>
 
-          <input type="text" name="state" placeholder="Delhi">
+          <input type="text" name="state" placeholder="Delhi" value="<%= addressInput && addressInput.state ? addressInput.state : '' %>">
 
         </div>
 
@@ -133,7 +139,7 @@
             City (Optional)
           </label>
 
-          <input type="text" name="city" placeholder="New Delhi">
+          <input type="text" name="city" placeholder="New Delhi" value="<%= addressInput && addressInput.city ? addressInput.city : '' %>">
 
         </div>
 
@@ -148,7 +154,7 @@
           House No., Building Name (Required) *
         </label>
 
-        <input type="text" name="house" placeholder="58, Azad Society">
+        <input type="text" name="house" placeholder="58, Azad Society" autocomplete="address-line1" value="<%= addressInput && addressInput.house ? addressInput.house : '' %>" required>
 
       </div>
 
@@ -161,7 +167,7 @@
           Road name, Area, Colony (Optional)
         </label>
 
-        <input type="text" name="road" placeholder="M.H. Nagar Hasanpura">
+        <input type="text" name="road" placeholder="M.H. Nagar Hasanpura" value="<%= addressInput && addressInput.road ? addressInput.road : '' %>">
 
       </div>
 
@@ -182,7 +188,7 @@
 
         <div class="type-box">
 
-          <button type="button" class="type-btn active">
+          <button type="button" class="type-btn <%= addressInput && addressInput.addressType === 'Work' ? '' : 'active' %>">
 
             <i class="fa-solid fa-house"></i>
 
@@ -192,7 +198,7 @@
 
 
 
-          <button type="button" class="type-btn">
+          <button type="button" class="type-btn <%= addressInput && addressInput.addressType === 'Work' ? 'active' : '' %>">
 
             <i class="fa-solid fa-building"></i>
 
@@ -216,6 +222,33 @@
     </form>
 
   </div>
+
+  <script>
+    const addressForm = document.querySelector('form');
+    addressForm.addEventListener('submit', (event) => {
+      const pincode = addressForm.elements.pincode.value.trim();
+      if (!/^\d{6}$/.test(pincode)) {
+        event.preventDefault();
+        let error = addressForm.querySelector('.address-validation-error');
+        if (!error) {
+          error = document.createElement('p');
+          error.className = 'address-validation-error';
+          error.setAttribute('role', 'alert');
+          error.style.cssText = 'margin:12px 16px;padding:12px;background:#fff0f0;color:#b3261e;border-radius:4px';
+          addressForm.prepend(error);
+        }
+        error.textContent = 'Please enter a valid 6-digit pincode.';
+        addressForm.elements.pincode.focus();
+      }
+    });
+    document.querySelectorAll('.type-btn').forEach((button) => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('.type-btn').forEach((entry) => entry.classList.remove('active'));
+        button.classList.add('active');
+        document.getElementById('address-type-value').value = button.textContent.trim();
+      });
+    });
+  </script>
 
 </body>
 

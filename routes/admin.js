@@ -1,7 +1,7 @@
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
-const { randomUUID, timingSafeEqual } = require("crypto");
+const { randomUUID } = require("crypto");
 const store = require("../lib/product-store");
 const { normalizeSizeConfig } = require("../lib/product-sizing");
 
@@ -9,40 +9,9 @@ const router = express.Router();
 const imageDirectory = path.join(__dirname, "..", "public", "photoes");
 const allowedExtensions = new Set(["jpg", "jpeg", "png", "webp"]);
 
-function matchesSecret(actual, expected) {
-  const actualBuffer = Buffer.from(actual);
-  const expectedBuffer = Buffer.from(expected);
-  return actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
-}
-
-function requireAdmin(req, res, next) {
-  const password = process.env.ADMIN_PASSWORD;
-  if (!password) {
-    return res.status(503).send("Admin is disabled. Set ADMIN_USERNAME and ADMIN_PASSWORD in the server environment, then restart the app.");
-  }
-
-  const authorization = req.get("authorization") || "";
-  const [scheme, encodedCredentials] = authorization.split(" ");
-  let username = "";
-  let providedPassword = "";
-  if (scheme === "Basic" && encodedCredentials) {
-    const credentials = Buffer.from(encodedCredentials, "base64").toString("utf8");
-    const separator = credentials.indexOf(":");
-    if (separator >= 0) {
-      username = credentials.slice(0, separator);
-      providedPassword = credentials.slice(separator + 1);
-    }
-  }
-
-  const expectedUsername = process.env.ADMIN_USERNAME || "admin";
-  if (!matchesSecret(username, expectedUsername) || !matchesSecret(providedPassword, password)) {
-    res.set("WWW-Authenticate", 'Basic realm="Flipkart Admin", charset="UTF-8"');
-    return res.status(401).send("Admin sign-in required.");
-  }
-  next();
-}
-
+const requireAdmin = require("../lib/require-admin");
 router.use(requireAdmin);
+router.use("/payments", require("./youpi").admin);
 router.use(express.json({ limit: "18mb" }));
 
 function text(value, maxLength) {
@@ -90,6 +59,58 @@ function imageReference(value) {
   return filename;
 }
 
+function normalizeCustomerFeedback(body, existing = {}) {
+  const rawReviews = body.reviews ?? existing.reviews ?? [];
+  let reviews = [];
+  if (typeof rawReviews === "string") {
+    const lines = rawReviews.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    if (lines.length > 30) throw new Error("Add no more than 30 customer reviews.");
+    reviews = lines.map(line => {
+      const bracketFormat = /^(.+?)\s*\[(\d(?:\.\d)?)\]\s+(.+)$/.exec(line);
+      if (bracketFormat) {
+        return { name: bracketFormat[1].trim(), rating: Number(bracketFormat[2]), text: bracketFormat[3].trim() };
+      }
+      const [name, rawRating, ...reviewParts] = line.split("|").map(part => part.trim());
+      return { name, rating: Number(rawRating), text: reviewParts.join(" | ").trim() };
+    });
+  } else if (Array.isArray(rawReviews)) {
+    if (rawReviews.length > 30) throw new Error("Add no more than 30 customer reviews.");
+    reviews = rawReviews.map(review => ({
+      name: text(review?.name, 60),
+      rating: Number(review?.rating),
+      text: text(review?.text, 500)
+    }));
+  } else {
+    throw new Error("Enter reviews using one review per line.");
+  }
+
+  reviews = reviews.map(review => {
+    if (!review.name || review.name.length > 60 || !review.text || review.text.length > 500 ||
+      !Number.isFinite(review.rating) || review.rating < 1 || review.rating > 5 || Math.round(review.rating * 2) !== review.rating * 2) {
+      throw new Error("Each review needs a name, a 1–5 star rating in half-star increments, and review text (up to 500 characters).");
+    }
+    return { name: review.name, rating: Math.round(review.rating * 10) / 10, text: review.text };
+  });
+
+  const rawRating = body.rating ?? existing.rating ?? "";
+  let rating = rawRating === "" ? null : Number(rawRating);
+  if (rating !== null && (!Number.isFinite(rating) || rating < 0 || rating > 5)) {
+    throw new Error("Average rating must be between 0 and 5.");
+  }
+  if (rating !== null) rating = Math.round(rating * 10) / 10;
+  if (rating === null && reviews.length) {
+    rating = Math.round(reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length * 10) / 10;
+  }
+
+  const rawRatingCount = body.ratingCount ?? existing.ratingCount ?? "";
+  let ratingCount = rawRatingCount === "" ? reviews.length : Number(rawRatingCount);
+  if (!Number.isSafeInteger(ratingCount) || ratingCount < 0 || ratingCount > 10000000) {
+    throw new Error("Rating count must be a whole number between 0 and 10,000,000.");
+  }
+  ratingCount = Math.max(ratingCount, reviews.length);
+  return { rating, ratingCount, reviews };
+}
+
 function makeProduct(body, existing = {}) {
   const title = text(body.title, 160);
   const description = text(body.description, 2000);
@@ -100,16 +121,18 @@ function makeProduct(body, existing = {}) {
     throw new Error("Enter valid product and original prices.");
   }
   const listingType = text(body.listingType ?? existing.listingType ?? "normal", 20).toLowerCase();
-  if (!["normal", "minutes"].includes(listingType)) {
-    throw new Error("Choose Normal Shopping or Minutes for this product.");
+  if (!["normal", "minutes", "both"].includes(listingType)) {
+    throw new Error("Choose Normal Shopping, Minutes, or both for this product.");
   }
   const image1 = saveUploadedImage(body.image1File) || imageReference(body.image1 || existing.image1);
   const image2 = saveUploadedImage(body.image2File) || imageReference(body.image2 || existing.image2) || image1;
   const image3 = saveUploadedImage(body.image3File) || imageReference(body.image3 || existing.image3) || image2;
+  const image4 = saveUploadedImage(body.image4File) || imageReference(body.image4 || existing.image4);
   if (!image1) throw new Error("Add a main product image URL or upload an image.");
 
   const category = text(body.category, 100);
   const sizing = normalizeSizeConfig(body, category, existing);
+  const customerFeedback = normalizeCustomerFeedback(body, existing);
   return {
     ...existing,
     title,
@@ -122,11 +145,13 @@ function makeProduct(body, existing = {}) {
     image1,
     image2,
     image3,
+    image4,
     price,
     originalPrice,
     discount: text(body.discount, 60),
     delivery: text(body.delivery, 120) || "Free delivery",
-    description
+    description,
+    ...customerFeedback
   };
 }
 

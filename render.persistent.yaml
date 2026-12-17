@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: flipkartl
+    runtime: node
+    plan: starter
+    disk:
+      name: orders
+      mountPath: /var/data
+      sizeGB: 1
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: UPI_ID
+        sync: false
+      - key: UPI_MERCHANT_NAME
+        sync: false
+      - key: ORDERS_PATH
+        value: /var/data/orders.json
+      - key: YOUPI_TEST_ENABLED
+        value: "false"
+      - key: NODE_VERSION
+        value: 24.24.0

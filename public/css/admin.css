@@ -35,6 +35,11 @@ body { margin: 0; background: #f3f6fb; }
 .listing-choice input:focus-visible + span { outline:3px solid rgba(40,116,240,.28); outline-offset:2px; }
 .form-grid input, .form-grid textarea, .form-grid select, .image-field input[type="text"] { width: 100%; min-height: 42px; padding: 10px 11px; border: 1px solid #d0d5dd; border-radius: 7px; background: #fff; color: #17202f; font: inherit; font-size: 14px; outline: none; }
 .form-grid .size-config { min-width:0; margin:0; padding:12px; border:1px solid #eaecf0; border-radius:8px; }
+.form-grid .rating-review-config { min-width:0; margin:2px 0 0; padding:13px; border:1px solid #eaecf0; border-radius:8px; }
+.rating-review-config legend { padding:0 5px; color:#344054; font-size:13px; font-weight:700; }
+.feedback-help { margin:0 0 12px; color:#667085; font-size:12px; line-height:1.45; }
+.rating-review-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.rating-review-grid textarea { min-height:110px; }
 .size-config legend { padding:0 5px; color:#344054; font-size:13px; font-weight:700; }
 .size-options { display:flex; flex-wrap:wrap; gap:8px; }
 .form-grid .size-choice { display:flex; min-width:54px; flex-direction:row; align-items:center; gap:6px; padding:8px 10px; border:1px solid #d0d5dd; border-radius:7px; cursor:pointer; }
@@ -46,7 +51,7 @@ body { margin: 0; background: #f3f6fb; }
 .images-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 22px 0 11px; }
 .images-heading h3 { margin: 0; font-size: 15px; }
 .images-heading span { color: #667085; font-size: 11px; }
-.image-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.image-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .image-field { display: flex; flex-direction: column; gap: 9px; min-width: 0; padding: 10px; border: 1px solid #eaecf0; border-radius: 9px; background: #fafbfc; }
 .image-field > label:first-child { min-height: 32px; }
 .image-field input[type="text"] { min-height: 37px; padding: 8px; font-size: 12px; font-weight: 400; }
@@ -84,6 +89,7 @@ body { margin: 0; background: #f3f6fb; }
   .editor-panel, .catalog-panel { padding: 16px 13px; border-radius: 11px; }
   .panel-heading h2 { font-size: 19px; }
   .form-grid { gap: 12px 9px; }
+  .rating-review-grid { grid-template-columns:1fr; gap:10px; }
   .form-grid input { min-height: 40px; }
   .image-fields { grid-template-columns: 1fr; }
   .image-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }

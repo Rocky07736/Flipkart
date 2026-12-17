@@ -1,3 +1,7 @@
 node_modules
 .env
 itemData/orders.json
+
+.youpi/
+.youpi-src/
+itemData/orders.json.tmp

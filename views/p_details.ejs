@@ -12,8 +12,11 @@
 </head>
 
 <body>
-  <% const galleryImages=[product.image1, product.image2, product.image3].filter(Boolean).map(image=>
-    image.startsWith('http') ? image : '/photoes/' + image); %>
+  <% const galleryImages=[product.image1, product.image2, product.image3, product.image4].filter(Boolean).map(image=>
+    image.startsWith('http') ? image : '/photoes/' + image);
+    const productRating = Number.isFinite(Number(product.rating)) ? Number(product.rating) : 0;
+    const productRatingCount = Number.isSafeInteger(Number(product.ratingCount)) ? Math.max(0, Number(product.ratingCount)) : 0;
+    const customerReviews = Array.isArray(product.reviews) ? product.reviews : []; %>
     <header class="details-header">
       <button type="button" onclick="history.back()" aria-label="Go back"><svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M19 12H5m7 7-7-7 7-7" />
@@ -40,8 +43,7 @@
               class="fa-regular fa-heart"></i></button>
           <button class="share-button" type="button" aria-label="Share product"><i
               class="fa-regular fa-paper-plane"></i></button>
-          <span class="rating-chip"><strong>4.2 <i class="fa-solid fa-star"></i></strong><span>Customer
-              rating</span></span>
+          <span class="rating-chip"><strong><%= productRating > 0 ? productRating.toFixed(1) : 'New' %><% if (productRating > 0) { %> <i class="fa-solid fa-star"></i><% } %></strong><span><%= productRatingCount ? `${productRatingCount.toLocaleString('en-IN')} ratings` : 'No ratings yet' %></span></span>
         </div>
         <div class="gallery-dots" aria-label="Choose product image">
           <% galleryImages.forEach((image, index)=> { %>
@@ -76,7 +78,7 @@
 
           <section class="product-info">
             <p class="brand-line">
-              <%= product.brand || 'Everyday footwear' %> <a href="#similar-products">Similar products</a>
+              <%= product.brand || 'Everyday footwear' %>
             </p>
             <h1>
               <%= product.title || product.description %>
@@ -122,11 +124,23 @@
                   options at checkout</strong></div>
             </details>
             <details class="reviews-section">
-              <summary><span><strong>Ratings and reviews</strong><small>Customer feedback</small></span><i
+              <summary><span><strong>Ratings and reviews</strong><small><%= productRatingCount ? `${productRatingCount.toLocaleString('en-IN')} ratings` : 'Customer feedback' %></small></span><i
                   class="fa-solid fa-chevron-down"></i></summary>
-              <div class="reviews-empty"><i class="fa-regular fa-comment-dots"></i>
-                <p>Customer reviews will appear here when available.</p>
-              </div>
+              <% if (productRating > 0) { %><div class="rating-summary"><strong><%= productRating.toFixed(1) %> / 5</strong><span>Based on <%= productRatingCount.toLocaleString('en-IN') %> ratings</span></div><% } %>
+              <% if (customerReviews.length) { %>
+                <div class="reviews-list">
+                  <% customerReviews.forEach(review => { const reviewRating = Math.max(0, Math.min(5, Number(review.rating) || 0)); %>
+                    <article class="review-entry">
+                      <div class="review-heading"><strong><%= review.name || 'Customer' %></strong><span class="review-stars" aria-label="<%= reviewRating %> out of 5 stars"><% for (let star = 1; star <= 5; star += 1) { %><% if (reviewRating >= star) { %><i class="fa-solid fa-star" aria-hidden="true"></i><% } else if (reviewRating >= star - 0.5) { %><i class="fa-solid fa-star-half-stroke" aria-hidden="true"></i><% } else { %><i class="fa-regular fa-star" aria-hidden="true"></i><% } %><% } %></span><span class="review-score"><%= reviewRating.toFixed(1) %></span></div>
+                      <p><%= review.text || '' %></p>
+                    </article>
+                  <% }); %>
+                </div>
+              <% } else { %>
+                <div class="reviews-empty"><i class="fa-regular fa-comment-dots"></i>
+                  <p>No written customer reviews have been added yet.</p>
+                </div>
+              <% } %>
             </details>
           </section>
     </main>
@@ -198,17 +212,26 @@
         galleryTrack.scrollTo({ left: Number(dot.dataset.slide) * galleryTrack.clientWidth, behavior: 'smooth' });
       }));
       document.querySelectorAll('.size-option').forEach(button => button.addEventListener('click', () => {
-        document.querySelectorAll('.size-option').forEach(option => option.classList.remove('selected'));
+        document.querySelectorAll('.size-option').forEach(option => {
+          option.classList.remove('selected');
+          option.setAttribute('aria-pressed', 'false');
+        });
         button.classList.add('selected');
+        button.setAttribute('aria-pressed', 'true');
         document.getElementById('size-required').hidden = true;
       }));
+      let savedSize = '';
       try {
         const variants = JSON.parse(localStorage.getItem(variantStorageKey) || '{}');
-        const selectedSize = variants[currentProductId];
-        if (selectedSize) document.querySelectorAll('.size-option').forEach(option => {
-          option.classList.toggle('selected', option.dataset.size === String(selectedSize));
-        });
+        savedSize = variants[currentProductId] || '';
       } catch { }
+      const sizeOptions = [...document.querySelectorAll('.size-option')];
+      const defaultOption = sizeOptions.find(option => option.dataset.size === String(savedSize)) || sizeOptions[0];
+      if (defaultOption) sizeOptions.forEach(option => {
+        const isSelected = option === defaultOption;
+        option.classList.toggle('selected', isSelected);
+        option.setAttribute('aria-pressed', String(isSelected));
+      });
       document.querySelectorAll('.favorite-button').forEach(button => button.addEventListener('click', () => {
         button.classList.toggle('active');
         button.innerHTML = button.classList.contains('active') ? '<i class="fa-solid fa-heart"></i>' : '<i class="fa-regular fa-heart"></i>';

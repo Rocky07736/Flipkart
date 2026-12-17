@@ -3,7 +3,7 @@ const app = express();
 
 const path = require("path");
 const crypto = require("crypto");
-const QRCode = require("qrcode");
+
 
 require("dotenv").config();
 
@@ -20,6 +20,7 @@ const port = process.env.PORT || 8080;
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use((req, res, next) => {
+    if (/^[a-f0-9]{40}$/.test(process.env.RENDER_GIT_COMMIT || "")) res.set("X-Store-Revision", process.env.RENDER_GIT_COMMIT.slice(0, 12));
     res.set("X-Content-Type-Options", "nosniff");
     res.set("X-Frame-Options", "DENY");
     res.set("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -55,49 +56,26 @@ function getCheckoutLinks() {
     };
 }
 
-function getStoredPendingOrder(orderId) {
-    if (typeof orderId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
-        throw new Error("Invalid order reference.");
-    }
-    const order = orderStore.readOrders().find(item => item.id === orderId);
-    if (!order || order.status !== "pending_payment" || !Number.isSafeInteger(order.amount) || order.amount <= 0) {
-        throw new Error("Pending order could not be found.");
-    }
-    return order;
-}
+const payments = require("./routes/youpi");
+app.use((req,res,next) => {
+    if (process.env.NODE_ENV === "production" && !req.secure && req.path !== "/")
+        return res.status(403).send("HTTPS required");
+    next();
+});
+app.use("/youpi", payments.router);
+app.use("/admin", payments.limit(120), adminRoutes);
+app.post(["/cart/checkout","/address/payment"],payments.limit(20));
 
-function getUpiConfig() {
-    const upiId = String(process.env.UPI_ID || "").trim();
-    const merchantName = String(process.env.UPI_MERCHANT_NAME || "").trim();
-    if (!/^[A-Za-z0-9._-]{2,256}@[A-Za-z0-9.-]{2,64}$/.test(upiId) || !merchantName || merchantName.length > 80 || /[\u0000-\u001f\u007f]/.test(merchantName)) {
-        throw new Error("UPI_ID and UPI_MERCHANT_NAME must be configured before accepting UPI payments.");
-    }
-    return { upiId, merchantName };
-}
-
-async function createOrderPayment(orderId, { upiId, merchantName }) {
-    const order = getStoredPendingOrder(orderId);
-    const createdAt = Date.parse(order.createdAt);
-    const expiresAt = new Date((Number.isFinite(createdAt) ? createdAt : Date.now()) + 10 * 60 * 1000).toISOString();
-    const params = new URLSearchParams({
-        pa: upiId,
-        pn: merchantName,
-        am: (order.amount / 100).toFixed(2),
-        cu: "INR",
-        tr: order.id.replace(/-/g, ""), // Keep the unique order reference within UPI's 35-character limit.
-        tn: "Order payment"
+function renderCheckout(req,res,checkout,product) {
+    if (!Number.isSafeInteger(checkout.amount) || checkout.amount <= 0) throw Error('Invalid total');
+    const order = orderStore.create({
+        id: crypto.randomUUID(), gateway:"youpi", items:checkout.items, amount:checkout.amount,
+        status:"pending_payment", createdAt:new Date().toISOString()
     });
-    const upiPaymentUri = `upi://pay?${params.toString()}`;
-    const qrDataUrl = await QRCode.toDataURL(upiPaymentUri, {
-        errorCorrectionLevel: "M",
-        margin: 1,
-        width: 148
-    });
-    return { upiPaymentUri, qrDataUrl, merchantName, upiId, expiresAt };
+    preventCheckoutCaching(res);
+    res.render("checkout.ejs", { checkout, order, product, checkoutLinks:getCheckoutLinks(),
+        merchantName:process.env.UPI_MERCHANT_NAME, enabled:require("./lib/youpi").configured() });
 }
-
-app.use("/admin", adminRoutes);
-
 
 // ======================
 // MIDDLEWARE
@@ -149,24 +127,17 @@ app.get("/", (req, res) => {
 });
 
 app.get("/minutes", (req, res) => {
-    const products = productStore.readProducts().filter(product => product.listingType === "minutes");
-    const sectionsByCategory = new Map();
-    products.forEach(sourceProduct => {
-        const product = {
-            ...productStore.toListingProduct(sourceProduct),
-            Delivery: sourceProduct.delivery || "Delivery in minutes"
-        };
-        const title = sourceProduct.category || "Minutes essentials";
-        if (!sectionsByCategory.has(title)) sectionsByCategory.set(title, []);
-        sectionsByCategory.get(title).push(product);
-    });
-    const minutesProducts = [...sectionsByCategory.values()].flat();
+    const products = productStore.readProducts().filter(product => product.listingType === "minutes" || product.listingType === "both");
+    const minutesProducts = products.map(sourceProduct => ({
+        ...productStore.toListingProduct(sourceProduct),
+        Delivery: sourceProduct.delivery || "Delivery in minutes"
+    }));
     res.render("home.ejs", {
         isMinutes: true,
         data: {
-            banner: [{ image: "minutes-banner.jpg" }],
+            banner: [{ image: "rocky-minutes.svg" }],
             product_list: minutesProducts,
-            sections: [...sectionsByCategory].map(([title, sectionProducts]) => ({ title, products: sectionProducts }))
+            sections: minutesProducts.length ? [{ title: "Shop in Minutes", products: minutesProducts }] : []
         }
     });
 });
@@ -194,7 +165,7 @@ app.get("/product/:id", (req, res) => {
 
     }
 
-    const isMinutesProduct = product.listingType === "minutes";
+    const isMinutesProduct = product.listingType === "minutes" || product.listingType === "both";
     const relatedProducts = productStore.readProducts()
         .filter(item => (item.listingType === "minutes") === isMinutesProduct)
         .map(productStore.toListingProduct);
@@ -217,18 +188,14 @@ app.get("/cart", (req, res) => {
     res.render("cart.ejs", { products });
 });
 
-app.post("/cart/checkout", async (req, res) => {
+app.post("/cart/checkout", (req, res) => {
     try {
-        const upiConfig = getUpiConfig();
         const submittedItems = JSON.parse(req.body.items || "[]");
         const checkout = normalizeItems(submittedItems, productStore.readProducts());
-        const order = orderStore.create({ id: crypto.randomUUID(), items: checkout.items, amount: checkout.amount, status: "pending_payment", createdAt: new Date().toISOString() });
         const product = checkout.items.length === 1 ? productStore.readProducts().find(item => item.id === checkout.items[0].productId) : null;
-        const payment = await createOrderPayment(order.id, upiConfig);
-        preventCheckoutCaching(res);
-        res.render("checkout.ejs", { checkout, order, product, products: productStore.readProducts(), isSecure: req.secure, checkoutLinks: getCheckoutLinks(), ...payment });
+        renderCheckout(req,res,checkout,product);
     } catch (error) {
-        res.status(error.message.includes("must be configured") ? 503 : 400).send(error.message || "Your cart could not be checked out.");
+        res.status(400).send(error.message || "Your cart could not be checked out.");
     }
 });
 
@@ -275,19 +242,15 @@ app.post("/address/summary", (req, res) => {
     }
 });
 
-app.post("/address/payment", async (req, res) => {
+app.post("/address/payment", (req, res) => {
     const id = Number.parseInt(req.body.productId, 10);
     const products = productStore.readProducts();
     const product = products.find(item => item.id === id);
     if (!product) return res.status(404).send("Product not found");
     try {
-        const upiConfig = getUpiConfig();
         const checkout = normalizeItems([{ productId: id, quantity: Math.max(1, Number.parseInt(req.body.quantity, 10) || 1), variant: req.body.variant || "" }], products);
-        const order = orderStore.create({ id: crypto.randomUUID(), items: checkout.items, amount: checkout.amount, status: "pending_payment", createdAt: new Date().toISOString() });
-        const payment = await createOrderPayment(order.id, upiConfig);
-        preventCheckoutCaching(res);
-        res.render("checkout.ejs", { checkout, order, product, products, isSecure: req.secure, checkoutLinks: getCheckoutLinks(), ...payment });
-    } catch (error) { res.status(error.message.includes("must be configured") ? 503 : 400).send(error.message); }
+        renderCheckout(req,res,checkout,product);
+    } catch (error) { res.status(400).send(error.message); }
 });
 
 function readDeliveryAddress(input) {
@@ -317,7 +280,8 @@ app.get("/success", (req, res) => {
 // SERVER
 // ======================
 
-app.listen(port, () => {
+module.exports = app;
+if (require.main === module) app.listen(port, () => {
 
     console.log(
         `Port listening on ${port}`

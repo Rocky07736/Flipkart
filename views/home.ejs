@@ -3,8 +3,8 @@
 <body>
 <!-- Header -->
      <header>
-        <div class="service-shortcuts" aria-label="Flipkart services">
-            <a class="service-tile <%= isMinutes ? '' : 'service-main' %>" href="/" aria-label="Flipkart" <%= isMinutes ? '' : 'aria-current="page"' %>><span class="service-mark">f</span><b>Flipkart</b></a>
+        <div class="service-shortcuts" aria-label="Rocky Kumar services">
+            <a class="service-tile <%= isMinutes ? '' : 'service-main' %>" href="/" aria-label="Rocky Kumar" <%= isMinutes ? '' : 'aria-current="page"' %>><span class="service-mark">R</span><b>Rocky Kumar</b></a>
             <a class="service-tile <%= isMinutes ? 'service-main' : '' %>" href="/minutes" aria-label="18 Minutes" <%= isMinutes ? 'aria-current="page"' : '' %>><span class="minutes-mark">18</span><b>Minutes</b></a>
             <a class="service-tile" href="https://www.skyscanner.co.in/?gclsrc=aw.ds&amp;utm_source=google&amp;utm_medium=cpc&amp;utm_campaign=IN-Flights-Search-EN-Generics-New&amp;utm_term=flight+ticket&amp;associateID=SEM_FLI_19465_00000&amp;campaign_id=19347634260&amp;adgroupid=147703716474&amp;keyword_id=kwd-18709300&amp;gad_source=1&amp;gad_campaignid=19347634260&amp;gbraid=0AAAAAD3oWFjTx25UtQESbNUrJTHHYt5wI&amp;gclid=CjwKCAiAoL_YBhAnEiwADSU8EptkgAFD58_F5SyfPYPAevCcCUQNPVmSGyq7d_Y1xH4n-jV8kZL9OhoCYp4QAvD_BwE" aria-label="Travel" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-plane"></i><b>Travel</b></a>
             <a class="service-tile" href="/" aria-label="Value 365"><span class="value-mark">%</span><b>Value 365</b></a>
@@ -13,7 +13,7 @@
         <div class="header-tools">
             <div class="delivery-address"><i class="fa-solid fa-house"></i><b class="address-label">HOME</b><input class="address-input" type="text" aria-label="Delivery address" value="SONAGIRI LIG 284, Sec..."><i class="fa-solid fa-chevron-down"></i></div>
             <button class="header-action" type="button" aria-label="Rewards"><i class="fa-solid fa-ticket"></i></button>
-            <button class="header-action points" type="button" aria-label="SuperCoins"><i class="fa-solid fa-bolt"></i><b>0</b></button>
+            <button class="header-action points" type="button" aria-label="Reward points"><i class="fa-solid fa-bolt"></i><b>0</b></button>
         </div>
     </header>
 
@@ -53,7 +53,7 @@
 
 <div class="banner" aria-label="Featured offers">
   <% data.banner.forEach(banner => { %>
-    <img src="/photoes/<%= banner.image %>" alt="<%= isMinutes ? 'Flipkart Minutes promotional banner' : 'Featured offer' %>">
+    <img src="/photoes/<%= banner.image %>" alt="<%= isMinutes ? 'Rocky Kumar Minutes promotional banner' : 'Featured offer' %>">
   <% }) %>
 </div>
 

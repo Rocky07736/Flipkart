@@ -1,10 +1,10 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Payment Options | Flipkart</title>
+  <title>Payment Options | Rocky Kumar</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     * {
@@ -1069,7 +1069,7 @@
 
     /* =====================================================
        FINAL RESPONSIVE ALIGNMENT LAYER
-       Keeps the existing Flipkart-inspired design intact.
+       Preserves the responsive checkout layout.
     ===================================================== */
     *,
     *::before,
@@ -1091,7 +1091,7 @@
 
     .top {
       width: 100%;
-      height: 76px;
+      height: 90px;
       padding: 0 16px;
       gap: 12px;
       display: flex;
@@ -1103,10 +1103,10 @@
     }
 
     .thumb {
-      width: 46px;
-      height: 46px;
-      flex: 0 0 46px;
-      border-radius: 9px;
+      width: 60px;
+      height: 60px;
+      flex: 0 0 60px;
+      border-radius: 13px;
     }
 
     .brand {
@@ -1124,7 +1124,7 @@
     .wrap {
       width: 100%;
       max-width: 960px;
-      min-height: calc(100vh - 76px);
+      min-height: calc(100vh - 90px);
       margin: 0 auto;
       padding: 24px clamp(16px, 4vw, 40px) 110px;
     }
@@ -1406,6 +1406,7 @@
       flex: 1 1 auto;
       border-radius: 9px;
       font-size: 16px;
+      font-family: inherit;
     }
 
     .breakdown {
@@ -1617,6 +1618,52 @@
     @media (max-width: 480px) {
       .security-card { margin-top: 16px; padding: 12px; }
     }
+
+    .wrap { border-radius: 14px 14px 0 0; }
+    .option-head { text-decoration: none; }
+    .qr-instruction { max-width: 760px; margin: 0 auto 10px; display: flex; flex-direction: column; gap: 3px; color: #334155; font-size: 14px; line-height: 1.4; }
+    .qr-instruction strong { font-size: 16px; color: #111827; }
+    .qr-instruction span { color: #65758d; }
+    .qr-code-column { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 8px; }
+    .qr-download { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 12px; border: 1px solid #d8e2f0; border-radius: 8px; color: #1765df; background: #fff; font: 600 14px Arial,sans-serif; text-decoration: none; }
+    .qr-download.is-expired { color: #8993a2; background: #f4f5f7; border-color: #e0e3e8; pointer-events: none; }
+    .payment-trust { margin: 22px auto 8px; color: #738095; text-align: center; font-size: 13px; line-height: 1.4; }
+    .payment-trust i { color: #2874f0; margin-right: 6px; }
+    @media (max-width: 600px) {
+      .top { height: 72px; padding-left: 12px; padding-right: 12px; gap: 10px; }
+      .thumb { width: 44px; height: 44px; flex-basis: 44px; border-radius: 9px; }
+      .brand { font-size: 19px; }
+      .account { width: 36px; height: 36px; flex-basis: 36px; }
+      .wrap { min-height: calc(100vh - 72px); padding-left: 24px; padding-right: 24px; }
+    }
+    @media (max-width: 380px) {
+      .wrap { padding-left: 16px; padding-right: 16px; }
+    }
+    @media (max-width: 600px) {
+      .top { gap: 12px; }
+      .wrap { padding-top: 22px; padding-bottom: 104px; }
+      .title { margin: 4px 0 18px; }
+      .qr-label { margin-bottom: 10px; }
+      .qr-card { gap: clamp(12px, 4vw, 18px); padding: 12px; }
+      .section-label { margin-top: 20px; margin-bottom: 11px; }
+      .option-list { margin-bottom: 18px; }
+      .security-card { margin-top: 16px; }
+      .policy-links { margin-top: 12px; gap: 12px; }
+      .payment-trust { margin-top: 18px; }
+    }
+    body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+    .bottom {
+      min-height: 72px;
+      padding: 7px 12px calc(7px + env(safe-area-inset-bottom));
+      gap: 8px;
+    }
+    .pay-info { min-width: 86px; }
+    .breakdown { bottom: calc(72px + env(safe-area-inset-bottom)); }
+    @media (max-width: 380px) {
+      .bottom { padding-left: 10px; padding-right: 10px; gap: 7px; }
+      .pay-info { min-width: 80px; }
+    }
+  .top .brand { font-style: normal; white-space: nowrap; font-size: clamp(15px, 4.5vw, 21px); }
   </style>
 </head>
 
@@ -1626,54 +1673,71 @@
     <header class="top"><a class="back" href="javascript:history.back()" aria-label="Go back"><i
           class="fa-solid fa-arrow-left"></i></a><img class="thumb"
         src="<%= /^https?:\/\//i.test(productImage) ? productImage : '/photoes/' + encodeURIComponent(productImage || '') %>"
-        alt=""><span class="brand">Flipkart</span><a class="account" href="/" aria-label="Account"><i
+        alt=""><span class="brand">Rocky Kumar</span><a class="account" href="/" aria-label="Account"><i
           class="fa-solid fa-user"></i></a></header>
     <main class="wrap">
       <h1 class="title">Payment Options</h1>
-      <div class="qr-label"><span>UPI QR</span><span class="qr-timer"><i class="fa-regular fa-clock" aria-hidden="true"></i> <time id="qr-countdown">10:00</time></span></div>
-      <section class="qr-card" aria-label="UPI QR payment"><img class="qr-img" src="<%= qrDataUrl %>" alt="UPI QR code">
-        <div class="qr-copy">Scan with any compatible UPI app<div class="apps" aria-label="Example UPI apps"><img
-              src="/photoes/payment-logos/upi-1.png" alt="Google Pay"><img src="/photoes/payment-logos/upi-2.png"
-              alt="PhonePe"><img src="/photoes/payment-logos/upi-3.png" alt="POP"><img
-              src="/photoes/payment-logos/upi-4.png" alt="Paytm"><img src="/photoes/payment-logos/bhim.svg" alt="BHIM">
+      <div id="payment" data-id="<%= order.id %>" style="padding:12px;overflow-wrap:anywhere">
+        <strong>Payee &middot; <%= merchantName || 'Merchant unconfigured' %></strong>
+        <div>Order <%= order.id %></div>
+        <strong id="status" role="status">Payment Pending</strong>
+        <p>Experimental YouPI-PG test. This gateway is not officially certified.</p>
+        <p id="message"><%= enabled ? 'Choose UPI and continue as a test administrator.' : 'Payment initiation is disabled.' %></p>
+        <a id="portal" target="_blank" rel="noopener noreferrer" hidden>Open YouPI checkout</a>
+      </div>
+      <div class="qr-label"><span>UPI QR</span><span class="qr-timer"><i class="fa-regular fa-clock" aria-hidden="true"></i> <time id="qr-countdown">--:--</time></span></div>
+      <div class="qr-instruction" id="qr-payment-instruction"><strong>UPI payment</strong><span>Activate your session in YouPI to see the QR.</span></div>
+      <section class="qr-card" style="display:none" id="upi-qr" aria-label="UPI QR payment" aria-describedby="qr-payment-instruction"><div class="qr-code-column"><img class="qr-img"  alt="UPI QR code"><a class="qr-download" id="download-qr"  download="upi-payment-qr.png"><i class="fa-solid fa-download" aria-hidden="true"></i>Download QR</a></div>
+        <div class="qr-copy">Scan the QR Code and Pay with any compatible UPI app<div class="apps" aria-label="Example UPI apps"><img
+              width="48" height="48" src="https://img.icons8.com/color/48/google-pay.png" alt="Google Pay"><img width="48" height="48" src="https://img.icons8.com/color/48/phone-pe.png"
+              alt="PhonePe"><img width="48" height="48" src="https://img.icons8.com/color/48/paytm.png" alt="Paytm"><img src="/photoes/payment-logos/bhim.svg" alt="BHIM">
           </div>
         </div>
       </section>
       <p class="section-label">Pay with UPI</p>
-      <div class="option" id="upi-option"><button class="option-head" type="button" aria-expanded="false"><i
-            class="option-icon fa-solid fa-paper-plane"></i><span>UPI</span><span class="chevron"><i
+      <div class="option" id="upi-option"><button class="option-head" type="button" aria-label="Select UPI payment" aria-expanded="false"><i
+            class="option-icon fa-solid fa-paper-plane" aria-hidden="true"></i><span>UPI</span><span class="chevron"><i
               class="fa-solid fa-chevron-right"></i></span></button>
-        <div class="option-body">Continue opens the compatible UPI apps available on your device. Review the payee and exact amount in the app before authorizing.</div>
+        <div class="option-body">Continue to YouPI. When active, scan the QR or tap UPI below to open your payment app.</div>
       </div>
-      <section class="order-products" aria-label="Products in this order">
-        <% checkout.items.forEach(item=> { const record = (products || []).find(entry => Number(entry.id) ===
-          Number(item.productId)) || {}; const imageUrl = /^https?:\/\//i.test(item.image || '') ? item.image :
-          '/photoes/' + String(item.image || '').split('/').map(encodeURIComponent).join('/'); %>
-          <article class="product-line"><img class="product-line-image" src="<%= imageUrl %>"
-              alt="<%= record.title || item.name %>">
-            <div class="product-line-copy">
-              <h2>
-                <%= record.title || item.name %>
-              </h2>
-              <p class="product-description">
-                <%= record.description || '' %>
-              </p>
-              <% if (item.variant) { %>
-                <p class="product-meta">Size / variant: <%= item.variant %>
-                </p>
-                <% } %>
-                  <p class="product-meta">Quantity: <%= item.quantity %>
-                  </p><strong class="product-price">&#8377;<%= (item.lineTotal / 100).toLocaleString('en-IN') %>
-                  </strong>
-            </div>
-          </article>
-          <% }) %>
-      </section>
+      <p class="section-label">All Payment Options</p>
+      <div class="option-list" aria-label="All payment options">
+        <div class="option">
+          <a class="option-head" id="pay-app" href="#upi-option" aria-label="Pay with UPI">
+            <i class="option-icon fa-solid fa-paper-plane" aria-hidden="true"></i><span>UPI</span>
+            <span class="providers" aria-hidden="true"><img width="48" height="48" src="https://img.icons8.com/color/48/google-pay.png" alt=""><img width="48" height="48" src="https://img.icons8.com/color/48/phone-pe.png" alt=""><img width="48" height="48" src="https://img.icons8.com/color/48/paytm.png" alt=""></span>
+            <span class="chevron"><i class="fa-solid fa-chevron-right"></i></span>
+          </a>
+        </div>
+        <div class="option unavailable">
+          <button class="option-head" type="button" aria-expanded="false">
+            <i class="option-icon fa-regular fa-credit-card" aria-hidden="true"></i><span>Cards</span>
+            <span class="providers" aria-hidden="true"><img src="https://img.icons8.com/fluency/48/visa.png" alt=""><img src="https://img.icons8.com/?size=48&id=Sq0VNi1Afgmj&format=png" alt=""><img src="https://img.icons8.com/color/48/rupay.png" alt=""></span>
+            <span class="chevron"><i class="fa-solid fa-chevron-right"></i></span>
+          </button>
+          <div class="option-body">Card payments are not currently available. Use UPI to complete this order.</div>
+        </div>
+        <div class="option unavailable">
+          <button class="option-head" type="button" aria-expanded="false">
+            <i class="option-icon fa-solid fa-building-columns" aria-hidden="true"></i><span>Netbanking</span>
+            <span class="providers" aria-hidden="true"><img src="/photoes/payment-logos/bank-sbi.png" alt=""><img src="/photoes/payment-logos/bank-axis.png" alt=""><img src="/photoes/payment-logos/bank-kotak.png" alt=""></span>
+            <span class="chevron"><i class="fa-solid fa-chevron-right"></i></span>
+          </button>
+          <div class="option-body">Netbanking is not currently available. Use UPI to complete this order.</div>
+        </div>
+        <div class="option unavailable">
+          <button class="option-head" type="button" aria-expanded="false">
+            <i class="option-icon fa-solid fa-wallet" aria-hidden="true"></i><span>Wallet</span>
+            <span class="providers" aria-hidden="true"><img src="/photoes/payment-logos/wallet-1.png" alt=""><img src="/photoes/payment-logos/wallet-2.png" alt=""><img src="/photoes/payment-logos/wallet-3.png" alt=""><img width="48" height="48" src="https://img.icons8.com/fluency/48/paypal.png" alt=""></span>
+            <span class="chevron"><i class="fa-solid fa-chevron-right"></i></span>
+          </button>
+          <div class="option-body">Wallet payments are not currently available. Use UPI to complete this order.</div>
+        </div>
+      </div>
       <section class="security-card" aria-label="Payment security information">
         <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
         <div><strong>Your payment information is protected</strong>Payment authentication happens in your UPI app. This website never asks for or stores your UPI PIN, OTP, or banking password.</div>
       </section>
-      <p class="notice" id="payment-notice" role="status">This direct UPI payment cannot be confirmed automatically. The order stays pending until the payment is independently checked. Check your UPI app or bank activity before retrying to avoid a duplicate debit.</p>
       <% if (checkoutLinks && (checkoutLinks.privacyUrl || checkoutLinks.termsUrl || checkoutLinks.refundUrl || checkoutLinks.supportUrl)) { %>
         <nav class="policy-links" aria-label="Policies and customer support">
           <% if (checkoutLinks.privacyUrl) { %><a href="<%= checkoutLinks.privacyUrl %>" rel="noopener">Privacy</a><% } %>
@@ -1682,12 +1746,13 @@
           <% if (checkoutLinks.supportUrl) { %><a href="<%= checkoutLinks.supportUrl %>" rel="noopener">Contact support</a><% } %>
         </nav>
       <% } %>
+      <p class="payment-trust"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Payment authorization happens in your UPI app</p>
     </main>
     <section class="breakdown" id="breakdown" aria-label="Price details">
       <h2>Price details</h2>
       <% checkout.items.forEach(item=> { %><div class="break-row"><span>
             <%= item.name %>
-              <% if (item.variant) { %><small>Size: <%= item.variant %> · <% } %><small>&times; <%= item.quantity %>
+              <% if (item.variant) { %><small>Size: <%= item.variant %> � <% } %><small>&times; <%= item.quantity %>
                       </small>
           </span><span>&#8377;<%= (item.lineTotal / 100).toLocaleString('en-IN') %></span></div>
         <% }) %>
@@ -1706,73 +1771,23 @@
         <div class="amount">&#8377;<%= (checkout.amount / 100).toLocaleString('en-IN') %>
         </div><button id="details-toggle" class="details-toggle" type="button" aria-expanded="false"
           aria-controls="breakdown">View Details <i class="fa-solid fa-chevron-up"></i></button>
-      </div><a class="continue" id="continue-button" href="<%= upiPaymentUri %>"><i class="fa-solid fa-lock" aria-hidden="true"></i> Continue</a>
+      </div><button class="continue" id="continue-button" <%= enabled ? "" : "disabled" %> type="button">Continue</button>
     </footer>
     <script>
       document.querySelectorAll('.option-head').forEach(button => button.addEventListener('click', () => {
+        if (button.tagName === 'A') return;
         const row = button.closest('.option'); const open = row.classList.toggle('open'); button.setAttribute('aria-expanded', String(open));
         const icon = button.querySelector('.chevron i'); if (icon) icon.className = `fa-solid ${open ? 'fa-chevron-down' : 'fa-chevron-right'}`;
+        if (open && row.id === 'upi-option') document.getElementById('upi-qr').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (open && row.classList.contains('unavailable')) {
+          const method = button.querySelector('span:nth-child(2)').textContent.trim();
+          document.querySelector('#qr-payment-instruction span').textContent = `${method} payments are unavailable. Choose UPI.`;
+          document.getElementById('upi-qr').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
       }));
       const details = document.getElementById('details-toggle'); const breakdown = document.getElementById('breakdown');
       details.addEventListener('click', () => { const open = breakdown.classList.toggle('open'); details.setAttribute('aria-expanded', String(open)); details.innerHTML = `View Details <i class="fa-solid ${open ? 'fa-chevron-down' : 'fa-chevron-up'}"></i>`; });
-      const continueButton = document.getElementById('continue-button');
-      const paymentNotice = document.getElementById('payment-notice');
-      const countdown = document.getElementById('qr-countdown');
-      const qrImage = document.querySelector('.qr-img');
-      const qrCard = document.querySelector('.qr-card');
-      const expiresAt = Number('<%= Date.parse(expiresAt) %>');
-      let checkoutExpired = false;
-      let paymentAppLaunchAttempted = false;
-      let returnedFromPaymentApp = false;
-      let launchFallbackTimer;
-      function expireCheckout() {
-        if (checkoutExpired) return;
-        checkoutExpired = true;
-        countdown.textContent = 'Expired';
-        qrImage.style.display = 'none';
-        qrImage.removeAttribute('src');
-        qrImage.alt = 'This checkout window has expired';
-        qrCard.querySelector('.qr-copy').textContent = 'Checkout timed out. Go back and start checkout again for a new request.';
-        continueButton.removeAttribute('href');
-        continueButton.setAttribute('aria-disabled', 'true');
-        continueButton.classList.add('is-expired');
-        paymentNotice.textContent = 'This page timed out. A UPI QR or request already saved or opened may still be payable. Check your UPI app or bank activity before paying again.';
-      }
-      function updateCountdown() {
-        const secondsLeft = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
-        if (secondsLeft === 0) return expireCheckout();
-        countdown.textContent = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`;
-      }
-      updateCountdown();
-      const countdownTimer = window.setInterval(() => {
-        updateCountdown();
-        if (checkoutExpired) window.clearInterval(countdownTimer);
-      }, 1000);
-      continueButton.addEventListener('click', event => {
-        if (checkoutExpired) {
-          event.preventDefault();
-          return;
-        }
-        // Leave the native UPI link navigation untouched so Android Chrome can
-        // dispatch this trusted click to the system's available UPI handlers.
-        paymentAppLaunchAttempted = true;
-        returnedFromPaymentApp = false;
-        window.clearTimeout(launchFallbackTimer);
-        paymentNotice.textContent = 'Opening an available UPI app. If no app opens, scan the QR code using another device. Payment remains pending until verified.';
-        launchFallbackTimer = window.setTimeout(() => {
-          if (document.visibilityState === 'visible' && !returnedFromPaymentApp) {
-            paymentNotice.textContent = 'No UPI app opened. Check that a compatible UPI app is installed, or scan the QR code using another device. Payment remains pending until verified.';
-          }
-        }, 1500);
-      });
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') updateCountdown();
-        if (paymentAppLaunchAttempted && document.visibilityState === 'hidden') returnedFromPaymentApp = true;
-        if (returnedFromPaymentApp && document.visibilityState === 'visible') {
-          paymentNotice.textContent = 'Returned from the UPI app. Payment is not confirmed here and the order remains pending until independently verified.';
-        }
-      });
     </script>
+    <script src="/js/youpi.js"></script>
 </body>
-
 </html>

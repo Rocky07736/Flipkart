@@ -16,4 +16,8 @@ services:
       - key: UPI_ID
         sync: false
       - key: UPI_MERCHANT_NAME
-        value: ROCKY KUMAR
+        sync: false
+      - key: YOUPI_TEST_ENABLED
+        value: "false"
+      - key: NODE_VERSION
+        value: 24.24.0

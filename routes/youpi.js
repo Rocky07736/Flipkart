@@ -50,7 +50,7 @@ router.post("/:id/start",limit(10),(req,res,next) => {
   next();
 },require("../lib/require-admin"),async (req,res) => {
   const order = find(req.params.id);
-  if (!order || order.status !== "pending_payment" || starting.has(order.id)) return res.sendStatus(409);
+  if (!order || order.method !== "MANUAL_UPI" || order.status !== "pending_payment" || starting.has(order.id)) return res.sendStatus(409);
 
   starting.add(order.id);
   try {
@@ -63,6 +63,26 @@ router.post("/:id/start",limit(10),(req,res,next) => {
     res.json({url:session.checkoutUrl});
   } catch { res.sendStatus(503); }
   finally { starting.delete(order.id); }
+});
+
+router.post("/:id/utr",limit(10),express.json({limit:"1kb"}),async (req,res) => {
+  if (!gateway.configured()) return res.sendStatus(503);
+  if (req.get("X-Checkout") !== "1") return res.sendStatus(403);
+  const order = find(req.params.id);
+  const utr = req.body?.utr;
+  if (typeof utr !== "string" || !/^\d{12}$/.test(utr)) return res.sendStatus(400);
+  if (!order?.paymentId || order.method !== "MANUAL_UPI" || order.status !== "pending_payment")
+    return res.sendStatus(409);
+  try {
+    if (!await gateway.submitReference(order,utr)) return res.sendStatus(409);
+  } catch { return res.sendStatus(503); }
+  const orders = store.readOrders();
+  const current = orders.find(o => o.id === order.id);
+  if (current?.paymentId !== order.paymentId) return res.sendStatus(409);
+  try { gateway.recordClaim(orders,current,utr); }
+  catch { return res.sendStatus(409); }
+  store.writeOrders(orders);
+  res.sendStatus(202);
 });
 
 router.get("/:id",limit(120),async (req,res) => {
@@ -89,7 +109,7 @@ router.get("/:id",limit(120),async (req,res) => {
     } catch { return res.sendStatus(503); }
   }
   order = find(order.id);
-  res.json({status:labels[order.status],...(order.status === "pending_payment" && payment)});
+  res.json({status:order.method === "MANUAL_UPI" && order.status === "verifying" ? "Pending Verification" : labels[order.status],...(order.status === "pending_payment" && payment)});
 });
 
 const admin = express.Router();

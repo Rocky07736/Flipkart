@@ -1683,10 +1683,20 @@
         <strong id="status" role="status">Payment Pending</strong>
         <p>Experimental YouPI-PG test. This gateway is not officially certified.</p>
         <p id="message"><%= enabled ? 'Choose UPI and continue as a test administrator.' : 'Payment initiation is disabled.' %></p>
+        <form id="utr-form" hidden method="post" style="margin:12px 0">
+          <label for="utr">After paying, enter your 12-digit UPI reference (UTR)</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <input id="utr" required pattern="[0-9]{12}" maxlength="12" inputmode="numeric" autocomplete="off"
+              style="min-width:0;width:150px;padding:10px;font-size:16px;border:1px solid #8797ab;border-radius:8px">
+            <button type="submit" style="padding:10px;background:#ffd500;border:0;border-radius:8px">Submit UTR</button>
+          </div>
+          <small>Never enter a PIN or OTP. The merchant will check the bank credit.</small>
+          <div id="utr-note" role="status"></div>
+        </form>
         <a id="portal" target="_blank" rel="noopener noreferrer" hidden>Open YouPI checkout</a>
       </div>
       <div class="qr-label"><span>UPI QR</span><span class="qr-timer"><i class="fa-regular fa-clock" aria-hidden="true"></i> <time id="qr-countdown">--:--</time></span></div>
-      <div class="qr-instruction" id="qr-payment-instruction"><strong>UPI payment</strong><span>Activate your session in YouPI to see the QR.</span></div>
+      <div class="qr-instruction" id="qr-payment-instruction"><strong>Manual UPI payment</strong><span>Activate your session in YouPI to see the QR.</span></div>
       <section class="qr-card" style="display:none" id="upi-qr" aria-label="UPI QR payment" aria-describedby="qr-payment-instruction"><div class="qr-code-column"><img class="qr-img"  alt="UPI QR code"><a class="qr-download" id="download-qr"  download="upi-payment-qr.png"><i class="fa-solid fa-download" aria-hidden="true"></i>Download QR</a></div>
         <div class="qr-copy">Scan the QR Code and Pay with any compatible UPI app<div class="apps" aria-label="Example UPI apps"><img
               width="48" height="48" src="https://img.icons8.com/color/48/google-pay.png" alt="Google Pay"><img width="48" height="48" src="https://img.icons8.com/color/48/phone-pe.png"

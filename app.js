@@ -69,7 +69,7 @@ app.post(["/cart/checkout","/address/payment"],payments.limit(20));
 function renderCheckout(req,res,checkout,product) {
     if (!Number.isSafeInteger(checkout.amount) || checkout.amount <= 0) throw Error('Invalid total');
     const order = orderStore.create({
-        id: crypto.randomUUID(), gateway:"youpi", items:checkout.items, amount:checkout.amount,
+        id: crypto.randomUUID(), gateway:"youpi", method:"MANUAL_UPI", items:checkout.items, amount:checkout.amount,
         status:"pending_payment", createdAt:new Date().toISOString()
     });
     preventCheckoutCaching(res);

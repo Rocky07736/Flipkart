@@ -9,7 +9,7 @@ const secret = () => crypto.randomBytes(32).toString("hex");
 
 test("local gateway, checkout, signed notifications and reconciliation", async t => {
   const dir = fs.mkdtempSync(path.join(require("node:os").tmpdir(),"youpi-test-"));
-  Object.assign(env,{NODE_ENV:"test",ORDERS_PATH:path.join(dir,"orders.json"),ADMIN_USERNAME:"tester",
+  Object.assign(env,{NODE_ENV:"test",YOUPI_ENFORCE_OBSERVER_HEALTH:"true",ORDERS_PATH:path.join(dir,"orders.json"),ADMIN_USERNAME:"tester",
     ADMIN_PASSWORD:secret(),YOUPI_WEBHOOK_SECRET:secret(),YOUPI_TEST_ENABLED:"true",
     YOUPI_CHECKOUT_URL:"http://localhost:7000",BASE_CHECKOUT_URL:"http://localhost:7000",
     UPI_MERCHANT_NAME:"Test",UPI_ID:"test@bank",YOUPI_BIND_HOST:"127.0.0.1"});
@@ -34,12 +34,15 @@ test("local gateway, checkout, signed notifications and reconciliation", async t
   const form = new URLSearchParams({productId:product.id,quantity:1,variant,amount:1});
   const page = await fetch(base+"/address/payment",{method:"POST",body:form});
   assert.equal(page.status,200);
-  assert.match(await page.text(),/Experimental YouPI/);
+  assert.match(await page.text(),/id="utr-form"/);
   const read = () => require("../lib/order-store").readOrders()[0];
   const order = read();
   assert.equal(order.amount,Math.round(product.price*100));
   const url = base+"/youpi/"+order.id;
   const start = headers => fetch(url+"/start",{method:"POST",headers:{"X-Checkout":"1",...headers}});
+  env.RENDER = "true";
+  assert.equal((await start(auth)).status,503);
+  delete env.RENDER;
   assert.equal((await start()).status,401);
   const account = api.context.accountRepo.findActiveForMerchant(merchant.id);
   env.UPI_ID = account.upiId;
@@ -48,6 +51,7 @@ test("local gateway, checkout, signed notifications and reconciliation", async t
   assert.equal(session.status,200);
   assert.deepEqual(await session.json(),await (await start(auth)).json());
   const initial = await gateway.request(read(),false);
+  assert.equal(initial.method,"MANUAL_UPI");
   assert.equal(initial.status,"INITIATED");
   const repo = api.context.sessionRepo;
   const payment = repo.findById(read().paymentId);
@@ -61,21 +65,36 @@ test("local gateway, checkout, signed notifications and reconciliation", async t
     items:JSON.stringify([{productId:product.id,variant,quantity:2}])
   })})).status,200);
   assert.equal((await fetch(base+"/admin/payments",{headers:auth})).status,200);
-  const event = {orderId:order.id,paymentId:read().paymentId,method:"UPI",currency:"INR",
-    amountPaise:order.amount,utr:"123456789012",timestamp:Date.now(),deliveryId:secret(),event:"OBSERVED_SUCCESS"};
+  const event = {orderId:order.id,paymentId:read().paymentId,method:"MANUAL_UPI",currency:"INR",
+    amountPaise:order.amount,utr:"123456789012",timestamp:Date.now(),deliveryId:secret(),event:"MANUAL_REVIEW"};
   async function notify(data,key=env.YOUPI_WEBHOOK_SECRET) {
     const body = JSON.stringify(data);
     return (await fetch(base+"/youpi/webhook",{method:"POST",body,headers:{"Content-Type":"application/json",
       "X-Gateway-Signature":"sha256="+crypto.createHmac("sha256",key).update(body).digest("hex")}})).status;
   }
+  const submit = utr => fetch(url+"/utr",{method:"POST",headers:{"Content-Type":"application/json","X-Checkout":"1"},body:JSON.stringify({utr})});
+  const approve = (utr,amount=(order.amount/100).toFixed(2)) => fetch(base+"/admin/payments/"+order.id,{
+    method:"POST",headers:{...auth,origin:base},redirect:"manual",
+    body:new URLSearchParams({statement:"checked",utr,amount})});
+  assert.equal((await approve(event.utr)).status,409);
+  assert.equal((await submit("123")).status,400);
+  assert.equal((await submit(event.utr)).status,202);
+  assert.equal(repo.findById(payment.id).status,"MANUAL_REVIEW");
+  assert.equal((await submit(event.utr)).status,409);
+  assert.equal((await (await fetch(url)).json()).status,"Pending Verification");
   assert.equal(await notify(event,secret()),401);
   assert.equal(await notify({...event,amountPaise:1}),409);
   assert.equal(await notify(event),200);
   assert.equal(await notify(event),200);
   assert.equal(read().deliveries.length,1);
-  assert.equal(read().status,"detected");
+  assert.equal(read().status,"verifying");
   assert.equal((await fetch(base+"/success?orderId="+order.id)).status,404);
   assert.equal(await notify({...event,deliveryId:secret(),event:"RECONCILED",settlementState:"RECONCILED"}),200);
+  assert.equal(read().status,"verifying");
+  assert.equal((await approve("999999999999")).status,409);
+  assert.equal((await approve(event.utr,"0.01")).status,409);
+  assert.equal((await approve(event.utr)).status,303);
+  assert.equal((await approve(event.utr)).status,409);
   assert.equal((await fetch(base+"/success?orderId="+order.id)).status,200);
   assert.throws(()=>gateway.reconcile([read()],{paymentId:"second",amount:order.amount},event.utr,order.amount,"admin"));
   for (const outcome of ["FAILED","EXPIRED"]) {
@@ -83,13 +102,18 @@ test("local gateway, checkout, signed notifications and reconciliation", async t
     gateway.apply([copy],{...event,event:outcome,utr:""});
     assert.equal(copy.status,outcome.toLowerCase());
     gateway.apply([copy],{...event,deliveryId:secret()});
-    assert.equal(copy.status,"detected");
+    assert.equal(copy.status,"verifying");
   }
   const orders = require("../lib/order-store");
   const rows = orders.readOrders();
   const second = rows[1];
   second.paymentId = crypto.randomUUID();
+  assert.throws(()=>gateway.recordClaim(rows,second,event.utr));
   orders.writeOrders(rows);
+  assert.equal(await notify({...event,orderId:second.id,paymentId:second.paymentId,amountPaise:second.amount,
+    deliveryId:secret(),utr:"234567890123"}),200);
+  assert.equal(orders.readOrders()[1].claim,"234567890123");
+  assert.match(await (await fetch(base+"/admin/payments?status=verifying",{headers:auth})).text(),/234567890123/);
   const manual = origin => fetch(base+"/admin/payments/"+second.id,{method:"POST",headers:{...auth,origin},
     redirect:"manual",body:new URLSearchParams({statement:"checked",utr:"234567890123",amount:(second.amount/100).toFixed(2)})});
   assert.equal((await manual("https://invalid.example")).status,403);

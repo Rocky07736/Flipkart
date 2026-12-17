@@ -5,6 +5,27 @@
   const button = el("continue-button");
   const portal = el("portal");
   const app = el("pay-app");
+  const form = el("utr-form");
+  let submitted = false;
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const submit = form.querySelector("button");
+    submit.disabled = true;
+    try {
+      const response = await fetch(url+"/utr",{
+        method:"POST",headers:{"Content-Type":"application/json","X-Checkout":"1"},
+        body:JSON.stringify({utr:el("utr").value}),signal:AbortSignal.timeout(12000)
+      });
+      if (response.status !== 202) throw Error();
+      submitted = true;
+      form.hidden = portal.hidden = true;
+      hideQr();
+      el("status").textContent = "Pending Verification";
+      el("message").textContent = "Reference received. Please do not pay again.";
+    } catch {
+      el("utr-note").textContent = "Could not confirm submission. Check your reference or submit it in the original YouPI tab. Do not pay again.";
+    } finally { submit.disabled = false; }
+  };
   let expires = 0;
   function hideQr() {
     expires = 0;
@@ -30,22 +51,33 @@
         location.replace("/success?orderId="+id);
         return;
       }
-      if (result.uri && Date.parse(result.expires)>Date.now()) {
+      if (submitted && result.status === "Payment Pending") {
+        el("status").textContent = "Pending Verification";
+      } else if (result.uri && Date.parse(result.expires)>Date.now()) {
+        form.hidden = false;
         expires = Date.parse(result.expires);
         document.querySelector(".qr-img").src = el("download-qr").href = result.qr;
         el("upi-qr").style.display = "";
         app.href = result.uri;
-        el("message").textContent = "Scan once or tap UPI under All Payment Options.";
+        el("message").textContent = "Pay once, then submit your UTR here or in YouPI.";
       } else {
         hideQr();
         const pending = result.status === "Payment Pending";
+        form.hidden = true;
         portal.hidden = !pending;
+        if (result.status === "Pending Verification") {
+          button.textContent = "Under review";
+          el("message").textContent = "The merchant will verify the bank credit. Do not pay again.";
+          setTimeout(refresh,15000);
+          return;
+        }
         el("message").textContent = pending ? "Complete activation in YouPI, then return here." :
           "Do not pay again. Check your bank statement and contact the merchant if debited.";
       }
     } catch {
       hideQr();
-      el("message").textContent = "Status unavailable. Retrying automatically. Do not pay twice.";
+      form.hidden = true;
+      el("message").textContent = "Status unavailable. Check your original YouPI tab. Do not pay twice.";
     }
     setTimeout(refresh,5000);
   }

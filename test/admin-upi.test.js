@@ -9,7 +9,7 @@ test("admin test reuses one order and requires separate credit confirmation", as
   let row;
   store.create = async order => row ||= order;
   store.find = async id => row?.id===id ? row : undefined;
-  store.change = async (id,edit)=>edit(row,[row]);
+  store.change = async (id,edit)=>{ edit(row,[row]); return row; };
   const app = express().set("view engine","ejs");
   app.set("trust proxy",1);
   app.use("/admin/payments", require("../lib/require-admin"), require("../routes/youpi").admin);
@@ -34,8 +34,12 @@ test("admin test reuses one order and requires separate credit confirmation", as
   const utr="123456789012";
   assert.equal((await post(path+"/claim",{utr})).status,303);
   assert.equal(row.status,"verifying");
+  assert.equal((await post(path+"/claim",{utr})).headers.get("location"),"/admin/payments?status=verifying");
+  assert.equal((await post(path+"/claim",{utr:"987654321012"})).status,409);
+  assert.equal(row.claim,utr);
   assert.doesNotMatch(await page(),/upi:\/\/pay/);
   assert.equal((await post("/admin/payments/"+row.id,{utr,amount:"1.00"})).status,403);
   assert.equal((await post("/admin/payments/"+row.id,{utr,amount:"1.00",statement:"checked"})).status,303);
   assert.equal(row.status,"paid");
+  assert.equal((await post(path+"/claim",{utr})).headers.get("location"),"/admin/payments?status=paid");
 });

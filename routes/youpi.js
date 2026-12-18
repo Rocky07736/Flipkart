@@ -149,17 +149,28 @@ admin.get("/test/:id",async (req,res)=>{
 
 admin.post("/test/:id/claim",limit(10),express.urlencoded({extended:false,limit:"1kb"}),async (req,res)=>{
   if (!canTest(req) || req.get("origin") !== "https://"+req.get("host")) return res.sendStatus(403);
+  const utr = req.body?.utr;
+  if (typeof utr !== "string" || !/^\d{12}$/.test(utr))
+    return res.status(400).send("Enter the 12-digit UPI reference from your existing payment. Do not pay again.");
+  const matchesTest = order => order?.checkoutKey === testKey && order.amount === 100 &&
+    order.payee === env.UPI_ID && order.payeeName === env.UPI_MERCHANT_NAME;
+  const review = order => res.redirect(303,"/admin/payments?status="+order.status);
   try {
-    await store.change(req.params.id,(order,orders)=>{
-      if (order.checkoutKey !== testKey || order.amount !== 100 || order.status !== "pending_payment" ||
-          order.payee !== env.UPI_ID || order.payeeName !== env.UPI_MERCHANT_NAME) throw Error("Invalid test");
-      gateway.recordClaim(orders,order,req.body?.utr);
+    const saved = await store.change(req.params.id,(order,orders)=>{
+      if (!matchesTest(order) || order.status !== "pending_payment") throw Error("Check saved test");
+      gateway.recordClaim(orders,order,utr);
     });
+    return review(saved);
   } catch (error) {
     if (error.status===503) return res.sendStatus(503);
+    // A duplicate POST can race the original PostgreSQL update.
+    const existing = await store.find(req.params.id);
+    if (matchesTest(existing) && ["verifying","paid"].includes(existing.status)) {
+      if (existing.claim === utr) return review(existing);
+      return res.status(409).send("A different UTR is already saved. Check Payments against your bank statement. Do not pay again.");
+    }
     return res.status(409).send("Check the test status and unique 12-digit UTR. Do not pay again.");
   }
-  res.redirect(303,"/admin/payments?status=verifying");
 });
 admin.get("/",async (req,res) => {
   const orders = (await store.readOrders()).filter(o => o.gateway === "youpi").reverse();

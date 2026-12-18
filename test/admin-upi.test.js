@@ -7,9 +7,16 @@ test("admin test reuses one order and requires separate credit confirmation", as
     ADMIN_USERNAME:"tester",ADMIN_PASSWORD:"dummy",ORDER_DATABASE_URL:"postgres://test:dummy@localhost/test"});
   const store = require("../lib/payment-store");
   let row;
-  store.create = async order => row ||= order;
+  const prior = {checkoutKey:"admin-upi-one-rupee-v1",gateway:"youpi",amount:100,status:"paid",utr:"111111111111"};
+  store.readOrders = async ()=>[prior];
+  store.create = async order => order.checkoutKey === prior.checkoutKey ? prior : (row ||= order);
   store.find = async id => row?.id===id ? row : undefined;
-  store.change = async (id,edit)=>{ edit(row,[row]); return row; };
+  store.change = async (id,edit)=>{
+    const copy = {...row};
+    edit(copy,[copy]);
+    if (copy.claim === prior.utr) throw Object.assign(Error("Duplicate bank reference"),{status:409});
+    return row = copy;
+  };
   const app = express().set("view engine","ejs");
   app.set("trust proxy",1);
   app.use("/admin/payments", require("../lib/require-admin"), require("../routes/youpi").admin);
@@ -32,6 +39,11 @@ test("admin test reuses one order and requires separate credit confirmation", as
   assert.match(html,/upi:\/\/pay.*am=1\.00/);
   assert.match(html,/data:image\/png/);
   const utr="123456789012";
+  assert.equal((await post(path+"/claim",{utr:prior.utr})).status,409);
+  assert.equal(row.status,"pending_payment");
+  const payments = async suffix=>(await fetch("http://"+host+"/admin/payments"+suffix,{headers})).text();
+  assert.match(await payments(""),/reused credit/);
+  assert.doesNotMatch(await payments("?status=paid"),/reused credit/);
   assert.equal((await post(path+"/claim",{utr})).status,303);
   assert.equal(row.status,"verifying");
   assert.equal((await post(path+"/claim",{utr})).headers.get("location"),"/admin/payments?status=verifying");

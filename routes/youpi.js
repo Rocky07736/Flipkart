@@ -116,7 +116,8 @@ router.get("/:id",limit(120),async (req,res) => {
 });
 
 const admin = express.Router();
-const testKey = "admin-upi-one-rupee-v1";
+const previousTestKey = "admin-upi-one-rupee-v1";
+const testKey = "admin-upi-one-rupee-v2";
 function canTest(req) {
   return req.secure && env.RENDER === "true" && store.storage === "PostgreSQL" &&
     env.UPI_MERCHANT_NAME?.toLowerCase() === "rocky kumar" &&
@@ -169,16 +170,19 @@ admin.post("/test/:id/claim",limit(10),express.urlencoded({extended:false,limit:
       if (existing.claim === utr) return review(existing);
       return res.status(409).send("A different UTR is already saved. Check Payments against your bank statement. Do not pay again.");
     }
+    if (matchesTest(existing) && existing.status === "pending_payment" && error.status === 409)
+      return res.status(409).send("This reference may already belong to another order. Check the new bank credit. Do not pay again.");
     return res.status(409).send("Check the test status and unique 12-digit UTR. Do not pay again.");
   }
 });
 admin.get("/",async (req,res) => {
-  const orders = (await store.readOrders()).filter(o => o.gateway === "youpi").reverse();
+  const orders = (await store.readOrders()).filter(o => o.gateway === "youpi").reverse()
+    .map(o=>o.checkoutKey === previousTestKey ? {...o,status:"reused_test"} : o);
   const filter = req.query.status;
   let settingsUrl;
   try { settingsUrl = gateway.origin(env.YOUPI_ADMIN_URL); } catch { /* optional */ }
   res.set("Cache-Control","no-store").render("payments",{
-    canTest:canTest(req), labels, settingsUrl, storage:store.storage, enabled:upi.directEnabled() || gateway.configured(), merchant:env.UPI_MERCHANT_NAME, vpa:env.UPI_ID,
+    canTest:canTest(req), labels:{...labels,reused_test:"Previous test · reused credit, excluded from verification"}, settingsUrl, storage:store.storage, enabled:upi.directEnabled() || gateway.configured(), merchant:env.UPI_MERCHANT_NAME, vpa:env.UPI_ID,
     api:env.YOUPI_API_URL, portal:env.YOUPI_CHECKOUT_URL, merchantId:env.YOUPI_MERCHANT_ID,
     orders:orders.filter(o => !filter || (filter === "pending" ?
       ["pending_payment","detected","verifying"].includes(o.status) : o.status === filter))

@@ -75,6 +75,7 @@
     </section>
     <div class="saving" id="summary-savings" <%= checkout.mrp<=checkout.amount?'hidden':'' %>>You save <span id="summary-savings-value">&#8377;<%= ((checkout.mrp-checkout.amount)/100).toLocaleString('en-IN') %></span> on this order!</div>
     <form action="/address/payment" method="post" id="continue-order">
+      <input type="hidden" name="checkoutKey" value="<%= checkoutKey %>">
       <input type="hidden" name="productId" value="<%= product.id %>"><input type="hidden" name="variant" value="<%= item.variant %>">
       <% Object.entries(address).forEach(([key,value])=>{ %><input type="hidden" name="<%= key %>" value="<%= value %>"><% }) %>
       <div class="bottom"><div class="bottom-total"><span class="bottom-mrp" id="summary-bottom-mrp" <%= checkout.mrp<=checkout.amount?'hidden':'' %>>&#8377;<%= (checkout.mrp/100).toLocaleString('en-IN') %></span><span class="bottom-price" id="summary-bottom-total">&#8377;<%= (checkout.amount/100).toLocaleString('en-IN') %><i class="fa-regular fa-circle-question bottom-info" aria-label="Final payable amount"></i></span></div><button type="submit">Continue</button></div>

@@ -8,6 +8,7 @@ const env = process.env;
 const secret = () => crypto.randomBytes(32).toString("hex");
 
 test("local gateway, checkout, signed notifications and reconciliation", async t => {
+  process.env.ORDER_DATABASE_URL = "";
   const dir = fs.mkdtempSync(path.join(require("node:os").tmpdir(),"youpi-test-"));
   Object.assign(env,{NODE_ENV:"test",YOUPI_ENFORCE_OBSERVER_HEALTH:"true",ORDERS_PATH:path.join(dir,"orders.json"),ADMIN_USERNAME:"tester",
     ADMIN_PASSWORD:secret(),YOUPI_WEBHOOK_SECRET:secret(),YOUPI_TEST_ENABLED:"true",

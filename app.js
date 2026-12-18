@@ -10,7 +10,7 @@ require("dotenv").config();
 const adminRoutes = require("./routes/admin");
 const productStore = require("./lib/product-store");
 const { normalizeItems } = require("./lib/cart-checkout");
-const orderStore = require("./lib/order-store");
+const orderStore = require("./lib/payment-store");
 const { getSizing } = require("./lib/product-sizing");
 
 const port = process.env.PORT || 8080;
@@ -56,6 +56,7 @@ function getCheckoutLinks() {
     };
 }
 
+const upi = require("./lib/upi");
 const payments = require("./routes/youpi");
 app.use((req,res,next) => {
     if (process.env.NODE_ENV === "production" && !req.secure && req.path !== "/")
@@ -64,17 +65,28 @@ app.use((req,res,next) => {
 });
 app.use("/youpi", payments.router);
 app.use("/admin", payments.limit(120), adminRoutes);
-app.post(["/cart/checkout","/address/payment"],payments.limit(20));
+app.post(["/cart/checkout","/address/payment"],payments.limit(20),(req,res,next)=>{
+    if (!upi.directEnabled()) return next();
+    upi.requireLocalOwner(req,res,next);
+});
 
-function renderCheckout(req,res,checkout,product) {
+async function renderCheckout(req,res,checkout,product) {
     if (!Number.isSafeInteger(checkout.amount) || checkout.amount <= 0) throw Error('Invalid total');
-    const order = orderStore.create({
+    const direct = upi.directEnabled();
+    const key = req.body.checkoutKey;
+    if ((direct || process.env.ORDER_DATABASE_URL || key) && (typeof key !== "string" || !/^[a-f0-9-]{36}$/.test(key)))
+        return res.status(400).send("Reopen checkout to start a payment.");
+    const reference = crypto.randomUUID().replaceAll("-","");
+    const order = await orderStore.create({
+        checkoutKey:key, reference,
+        ...(direct && {provider:"direct",paymentId:reference,payee:process.env.UPI_ID,
+            payeeName:process.env.UPI_MERCHANT_NAME,expiresAt:new Date(Date.now()+600000).toISOString()}),
         id: crypto.randomUUID(), gateway:"youpi", method:"MANUAL_UPI", items:checkout.items, amount:checkout.amount,
         status:"pending_payment", createdAt:new Date().toISOString()
     });
     preventCheckoutCaching(res);
     res.render("checkout.ejs", { checkout, order, product, checkoutLinks:getCheckoutLinks(),
-        merchantName:process.env.UPI_MERCHANT_NAME, enabled:require("./lib/youpi").configured() });
+        merchantName:process.env.UPI_MERCHANT_NAME, enabled:order.provider === "direct" ? direct : require("./lib/youpi").configured() });
 }
 
 // ======================
@@ -185,7 +197,8 @@ app.get("/cart", (req, res) => {
     // Cart lines are keyed by catalog id; return canonical records so the UI has
     // the original image URLs, description, price and optional variant fields.
     const products = productStore.readProducts();
-    res.render("cart.ejs", { products });
+    preventCheckoutCaching(res);
+    res.render("cart.ejs", { products, checkoutKey:crypto.randomUUID() });
 });
 
 app.post("/cart/checkout", (req, res) => {
@@ -193,7 +206,7 @@ app.post("/cart/checkout", (req, res) => {
         const submittedItems = JSON.parse(req.body.items || "[]");
         const checkout = normalizeItems(submittedItems, productStore.readProducts());
         const product = checkout.items.length === 1 ? productStore.readProducts().find(item => item.id === checkout.items[0].productId) : null;
-        renderCheckout(req,res,checkout,product);
+        return renderCheckout(req,res,checkout,product);
     } catch (error) {
         res.status(400).send(error.message || "Your cart could not be checked out.");
     }
@@ -230,7 +243,8 @@ app.post("/address/summary", (req, res) => {
     try {
         const checkout = normalizeItems([{ productId: id, quantity: Math.max(1, Number.parseInt(req.body.quantity, 10) || 1), variant: req.body.variant || "" }], products);
         const address = readDeliveryAddress(req.body);
-        res.render("order-summary.ejs", { checkout, product, address });
+        preventCheckoutCaching(res);
+        res.render("order-summary.ejs", { checkout, product, address, checkoutKey:crypto.randomUUID() });
     } catch (error) {
         res.status(400).render("address.ejs", {
             product,
@@ -249,7 +263,7 @@ app.post("/address/payment", (req, res) => {
     if (!product) return res.status(404).send("Product not found");
     try {
         const checkout = normalizeItems([{ productId: id, quantity: Math.max(1, Number.parseInt(req.body.quantity, 10) || 1), variant: req.body.variant || "" }], products);
-        renderCheckout(req,res,checkout,product);
+        return renderCheckout(req,res,checkout,product);
     } catch (error) { res.status(400).send(error.message); }
 });
 
@@ -270,15 +284,22 @@ function readDeliveryAddress(input) {
 // SUCCESS PAGE
 // ======================
 
-app.get("/success", (req, res) => {
-    const order = orderStore.readOrders().find(item => item.id === req.query.orderId && item.status === "paid");
-    if (!order) return res.status(404).send("Payment confirmation could not be found.");
+app.get("/success", async (req, res) => {
+    const order = await orderStore.find(req.query.orderId);
+    if (order?.status !== "paid") return res.status(404).send("Payment confirmation could not be found.");
     res.send(`Payment confirmed. Order ${order.id}`);
 });
 
 // ======================
 // SERVER
 // ======================
+
+app.use((error,req,res,next)=>{
+    if (res.headersSent) return next(error);
+    if (error.status === 409) return res.status(409).send("Order conflict. Check your existing order.");
+    if (error.status === 503) return res.status(503).send("Order storage unavailable. Do not pay again.");
+    res.status(error.status === 400 ? 400 : 500).send("Unable to process request.");
+});
 
 module.exports = app;
 if (require.main === module) app.listen(port, () => {

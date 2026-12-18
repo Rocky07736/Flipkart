@@ -2,6 +2,12 @@
 
 Experimental, self-hosted and not officially certified. No live customer mode is provided. The direct UPI checkout has been replaced. With testing off the payment page displays the order and disables Continue. Only an authenticated test administrator can start a session. A real VPA can receive real money even in this mode. Use isolated devices and accounts. Never collect a UPI PIN, bank OTP or screenshot.
 
+## Direct intent and QR checks
+
+Both options share one server-generated UPI URI, INR amount, and unique tr. The optional direct path needs no separate gateway. It is restricted to authenticated loopback HTTP requests in a non-production process, with UPI_DIRECT_TEST enabled and ORDERS_PATH pointing to a separate persistent .sqlite file. Keep it off with real credentials until the receiving account and settlement process have been verified. Use Node 24. Run node --test test/upi.test.js for isolated fixture data. Existing JSON records stay in the original file. Switching databases does not migrate them.
+
+For an active session Continue dispatches the generic UPI link. The device chooses its default handler or displays compatible apps. The QR stays available on desktop and if app handoff fails. App returns, cancellation, and a bank debit alone cannot settle an order. After expiry, never assume that a previously downloaded QR is revoked. Investigate disputed or delayed credits at the bank. Approve only the exact bank credit in /admin/payments. Render stays locked, and the SQLite file needs persistent storage before any future deployment.
+
 ## Installation
 
 Use Node 24.24.0 and npm 10.9.4. From the storefront root on a clean machine run the following. Skip cloning and copying existing environment files on this workstation.
@@ -55,7 +61,15 @@ node --test packages/core/src/__tests__/statement-reconciliation.test.js package
 
 On this workstation substitute .\.youpi\runtime\node_modules\node-win-x64\bin\node.exe from the root or .\runtime\node_modules\node-win-x64\bin\node.exe from .youpi. Tests use temporary data, direct slot activation, a synthetic ₹1 session and signed fixtures. They do not transfer funds. Before any release, obtain bank approval, exercise a controlled small credit, confirm actual portal activation and mobile handoff, check signed UTR delivery, compare the official statement, verify a single confirmation and repeat with cancellation, timeout, delayed alerts, duplicate delivery, mismatched amount and interrupted connectivity. Review security and compliance before designing customer access.
 
-## Render
+## Free Render web service with Neon PostgreSQL
+
+Create a free Neon project and copy the pooled PostgreSQL URL from Connect. Set ORDER_DATABASE_URL in the existing Render service under Environment, then save and deploy. Never paste the URL into chat, source code or logs. The app uses TLS certificate verification. The database role must be able to create the store_orders table on first use. An invalid configured connection fails closed. Open /admin/payments after deployment and confirm the storage line reads PostgreSQL. A successful page load exercises the table query. Without that setting the free instance has temporary local storage. Database and Render quotas still apply.
+
+New orders use the selected store. No old JSON, SQLite or local owner test record is uploaded. Export and reconcile any real pending records before a storage change. PostgreSQL protects order IDs, checkout keys, transaction references and bank references with unique constraints. Revision checks reject stale writes. Render payment initiation stays disabled regardless of database settings. The database covers orders only. Uploaded product images and catalog edits still require separate persistent hosting. Keep private database backups.
+
+For the isolated SQL test, install @electric-sql/pglite into .youpi/pg-check and run node --test test/postgres.test.js. The tests use a disposable PostgreSQL engine and synthetic records.
+
+## Optional paid Render disk
 
 The default render.yaml keeps payments disabled on ephemeral storage. The optional render.persistent.yaml requests a paid Starter instance with a 1 GB disk mounted at /var/data. Copy any existing orders.json to the disk before switching. Use one process and one instance. Atomic JSON replacement is intended only for small tests. Back up orders and gateway data, test restores and use transactional storage before scaling. Catalog edits and uploaded images remain on the existing filesystem and need separate persistence on Render.
 

@@ -1,12 +1,113 @@
-(() => {
+﻿(() => {
   const el = id => document.getElementById(id);
-  const id = el("payment").dataset.id;
-  const url = "/youpi/" + id;
+  const {id, enabled, direct} = el("payment").dataset;
   const button = el("continue-button");
   const portal = el("portal");
   const app = el("pay-app");
   const form = el("utr-form");
-  let submitted = false;
+  const message = el("message");
+  const url = "/youpi/" + id;
+  const isDirect = direct === "true";
+  let expires = 0, timer, generation = 0;
+  let launched = false, submitted = false;
+
+  function hideQr() {
+    expires = 0;
+    el("upi-qr").style.display = "none";
+    document.querySelector(".qr-img").removeAttribute("src");
+    el("download-qr").removeAttribute("href");
+    app.removeAttribute("href");
+    el("qr-countdown").textContent = "--:--";
+    form.hidden = button.disabled = true;
+  }
+
+  hideQr();
+  if (enabled !== "true") return;
+
+  function countdown() {
+    if (!expires) return;
+    const left = Math.ceil((expires-Date.now())/1000);
+    if (left <= 0) {
+      hideQr();
+      message.textContent = "Time elapsed. Checking payment status before continuing.";
+      refresh();
+      return;
+    }
+    el("qr-countdown").textContent = Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+  }
+  setInterval(countdown,1000);
+
+  function launch(event) {
+    if (submitted || Date.now() >= expires || !app.href.startsWith("upi://pay?")) {
+      event.preventDefault();
+      return;
+    }
+    launched = true;
+    message.textContent = "If no app opened, scan the QR instead. If debited, do not pay again.";
+    if (event.currentTarget === button) {
+      // Keep the navigation in the original user gesture, including on mobile.
+      app.click();
+    }
+    setTimeout(() => {
+      if (!document.hidden && expires && !submitted)
+        el("upi-qr").scrollIntoView({block:"center",behavior:"smooth"});
+    },1200);
+  }
+  app.addEventListener("click",launch);
+
+  function ready(result) {
+    expires = Date.parse(result.expires);
+    app.href = result.uri;
+    document.querySelector(".qr-img").src = el("download-qr").href = result.qr;
+    el("upi-qr").style.display = "";
+    form.hidden = button.disabled = false;
+    button.textContent = "Continue";
+    button.onclick = launch;
+    if (!launched) message.textContent = "Pay once by QR or tap Continue to choose a UPI app. Then enter your UTR.";
+    countdown();
+  }
+
+  async function refresh() {
+    const current = ++generation;
+    clearTimeout(timer);
+    let delay = 5000;
+    try {
+      const response = await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(12000)});
+      if (!response.ok) throw Error();
+      const result = await response.json();
+      if (current !== generation) return;
+      el("status").textContent = result.status;
+      if (result.status === "Payment Successful") {
+        hideQr();
+        location.replace("/success?orderId="+encodeURIComponent(id));
+        return;
+      }
+      if (result.status === "Payment Pending" && !submitted && result.uri &&
+          result.uri.startsWith("upi://pay?") && Date.parse(result.expires)>Date.now()) {
+        ready(result);
+      } else {
+        hideQr();
+        portal.hidden = true;
+        if (submitted || ["Pending Verification","Verification in Progress","Payment Detected"].includes(result.status)) {
+          button.textContent = "Under review";
+          message.textContent = "Waiting for the merchant to verify bank credit. Do not pay again.";
+          delay = 15000;
+        } else if (result.status === "Payment Pending" && !isDirect) {
+          portal.hidden = !portal.hasAttribute("href");
+          message.textContent = "Activate the session in YouPI, then return here.";
+        } else {
+          message.textContent = "This request is no longer available. If debited, check your statement and contact the merchant.";
+          delay = 30000;
+        }
+      }
+    } catch {
+      if (current !== generation) return;
+      hideQr();
+      message.textContent = "Status unavailable. Retrying automatically. Do not pay again.";
+    }
+    timer = setTimeout(refresh,delay);
+  }
+
   form.onsubmit = async event => {
     event.preventDefault();
     const submit = form.querySelector("button");
@@ -18,69 +119,30 @@
       });
       if (response.status !== 202) throw Error();
       submitted = true;
-      form.hidden = portal.hidden = true;
+      portal.hidden = true;
       hideQr();
       el("status").textContent = "Pending Verification";
-      el("message").textContent = "Reference received. Please do not pay again.";
+      refresh();
     } catch {
-      el("utr-note").textContent = "Could not confirm submission. Check your reference or submit it in the original YouPI tab. Do not pay again.";
+      el("utr-note").textContent = "Unable to confirm submission. Check your reference or contact the merchant. Do not pay again.";
     } finally { submit.disabled = false; }
   };
-  let expires = 0;
-  function hideQr() {
-    expires = 0;
-    el("upi-qr").style.display = "none";
-    el("download-qr").removeAttribute("href");
-    app.href = "#upi-option";
-    el("qr-countdown").textContent = "--:--";
-  }
-  setInterval(() => {
-    if (!expires) return;
-    const left = Math.ceil((expires-Date.now())/1000);
-    if (left <= 0) return hideQr();
-    el("qr-countdown").textContent = Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
-  },1000);
 
-  async function refresh() {
-    try {
-      const response = await fetch(url,{signal:AbortSignal.timeout(12000)});
-      if (!response.ok) throw Error();
-      const result = await response.json();
-      el("status").textContent = result.status;
-      if (result.status === "Payment Successful") {
-        location.replace("/success?orderId="+id);
-        return;
-      }
-      if (submitted && result.status === "Payment Pending") {
-        el("status").textContent = "Pending Verification";
-      } else if (result.uri && Date.parse(result.expires)>Date.now()) {
-        form.hidden = false;
-        expires = Date.parse(result.expires);
-        document.querySelector(".qr-img").src = el("download-qr").href = result.qr;
-        el("upi-qr").style.display = "";
-        app.href = result.uri;
-        el("message").textContent = "Pay once, then submit your UTR here or in YouPI.";
-      } else {
-        hideQr();
-        const pending = result.status === "Payment Pending";
-        form.hidden = true;
-        portal.hidden = !pending;
-        if (result.status === "Pending Verification") {
-          button.textContent = "Under review";
-          el("message").textContent = "The merchant will verify the bank credit. Do not pay again.";
-          setTimeout(refresh,15000);
-          return;
-        }
-        el("message").textContent = pending ? "Complete activation in YouPI, then return here." :
-          "Do not pay again. Check your bank statement and contact the merchant if debited.";
-      }
-    } catch {
-      hideQr();
-      form.hidden = true;
-      el("message").textContent = "Status unavailable. Check your original YouPI tab. Do not pay twice.";
-    }
-    setTimeout(refresh,5000);
+  function resume() {
+    if (document.hidden || (!isDirect && !launched && !portal.hasAttribute("href"))) return;
+    if (launched && !submitted)
+      message.textContent = "Checking status. If paid, enter the UTR. If cancelled or failed, check for a debit before retrying.";
+    refresh();
   }
+  window.addEventListener("pageshow",event => { if (event.persisted) resume(); });
+  window.addEventListener("focus",resume);
+  document.addEventListener("visibilitychange",resume);
+  if (isDirect) {
+    message.textContent = "Preparing your payment...";
+    refresh();
+    return;
+  }
+  button.disabled = false;
   button.onclick = async () => {
     button.disabled = true;
     try {
@@ -88,13 +150,11 @@
       if (!response.ok) throw Error();
       portal.href = (await response.json()).url;
       portal.hidden = false;
-      button.textContent = "Session started";
-      portal.scrollIntoView({block:"center"});
       portal.click();
       refresh();
     } catch {
       button.disabled = false;
-      el("message").textContent = "Could not open YouPI. Check admin access and gateway availability, then retry.";
+      message.textContent = "Could not open YouPI. Check gateway availability and retry.";
     }
   };
 })();

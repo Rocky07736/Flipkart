@@ -5,3 +5,5 @@ itemData/orders.json
 .youpi/
 .youpi-src/
 itemData/orders.json.tmp
+
+itemData/*.sqlite*

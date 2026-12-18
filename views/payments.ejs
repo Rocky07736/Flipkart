@@ -5,6 +5,9 @@
 <body><header class="admin-header"><h1>Payments</h1><a href="/admin">Catalog</a></header>
 <main><section><h2>Manual UPI · <%= enabled ? 'Admin testing' : 'Disabled' %></h2>
 <p>Order storage &middot; <strong><%= storage %></strong></p>
+<% if (canTest) { %>
+<form method="post" action="/admin/payments/test/start"><button>Open ₹1 admin test</button></form>
+<% } %>
 <p>Experimental gateway, not officially certified. Payment approval requires a matching bank credit.</p>
 <% if (settingsUrl) { %><a href="<%= settingsUrl %>" rel="noopener noreferrer" target="_blank">Configure gateway and receiving account in YouPI</a><% } %>
 <p>Merchant <%= merchant || 'unset' %> · <%= vpa || 'unset' %> · <%= merchantId || 'unset' %></p>

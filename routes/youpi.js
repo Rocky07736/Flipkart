@@ -116,13 +116,58 @@ router.get("/:id",limit(120),async (req,res) => {
 });
 
 const admin = express.Router();
+const testKey = "admin-upi-one-rupee-v1";
+function canTest(req) {
+  return req.secure && env.RENDER === "true" && store.storage === "PostgreSQL" &&
+    env.UPI_MERCHANT_NAME?.toLowerCase() === "rocky kumar" &&
+    /^[\w.-]{2,256}@[\w.-]{2,64}$/.test(env.UPI_ID || "");
+}
+
+admin.post("/test/start",limit(10),async (req,res)=>{
+  if (!canTest(req) || req.get("origin") !== "https://"+req.get("host")) return res.sendStatus(403);
+  const id = require("node:crypto").randomUUID();
+  const reference = id.replaceAll("-","");
+  const order = await store.create({
+    id, checkoutKey:testKey, reference, paymentId:reference, items:[], amount:100,
+    gateway:"youpi", provider:"direct", method:"MANUAL_UPI", status:"pending_payment",
+    payee:env.UPI_ID, payeeName:env.UPI_MERCHANT_NAME, createdAt:new Date().toISOString(),
+    expiresAt:new Date(Date.now()+900000).toISOString()
+  });
+  res.redirect(303,"/admin/payments/test/"+encodeURIComponent(order.id));
+});
+
+admin.get("/test/:id",async (req,res)=>{
+  if (!canTest(req)) return res.sendStatus(403);
+  const order = await store.find(req.params.id);
+  if (order?.checkoutKey !== testKey || order.amount !== 100 || order.provider !== "direct" ||
+      order.payee !== env.UPI_ID || order.payeeName !== env.UPI_MERCHANT_NAME) return res.sendStatus(404);
+  const pending = order.status === "pending_payment" && !order.claim;
+  const payment = pending && Date.parse(order.expiresAt)>Date.now()
+    ? await upi.paymentData(order,order.expiresAt) : null;
+  res.set("Cache-Control","no-store").render("admin-upi-test",{order,payment,pending});
+});
+
+admin.post("/test/:id/claim",limit(10),express.urlencoded({extended:false,limit:"1kb"}),async (req,res)=>{
+  if (!canTest(req) || req.get("origin") !== "https://"+req.get("host")) return res.sendStatus(403);
+  try {
+    await store.change(req.params.id,(order,orders)=>{
+      if (order.checkoutKey !== testKey || order.amount !== 100 || order.status !== "pending_payment" ||
+          order.payee !== env.UPI_ID || order.payeeName !== env.UPI_MERCHANT_NAME) throw Error("Invalid test");
+      gateway.recordClaim(orders,order,req.body?.utr);
+    });
+  } catch (error) {
+    if (error.status===503) return res.sendStatus(503);
+    return res.status(409).send("Check the test status and unique 12-digit UTR. Do not pay again.");
+  }
+  res.redirect(303,"/admin/payments?status=verifying");
+});
 admin.get("/",async (req,res) => {
   const orders = (await store.readOrders()).filter(o => o.gateway === "youpi").reverse();
   const filter = req.query.status;
   let settingsUrl;
   try { settingsUrl = gateway.origin(env.YOUPI_ADMIN_URL); } catch { /* optional */ }
   res.set("Cache-Control","no-store").render("payments",{
-    labels, settingsUrl, storage:store.storage, enabled:upi.directEnabled() || gateway.configured(), merchant:env.UPI_MERCHANT_NAME, vpa:env.UPI_ID,
+    canTest:canTest(req), labels, settingsUrl, storage:store.storage, enabled:upi.directEnabled() || gateway.configured(), merchant:env.UPI_MERCHANT_NAME, vpa:env.UPI_ID,
     api:env.YOUPI_API_URL, portal:env.YOUPI_CHECKOUT_URL, merchantId:env.YOUPI_MERCHANT_ID,
     orders:orders.filter(o => !filter || (filter === "pending" ?
       ["pending_payment","detected","verifying"].includes(o.status) : o.status === filter))

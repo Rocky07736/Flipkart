@@ -1677,12 +1677,15 @@
           class="fa-solid fa-user"></i></a></header>
     <main class="wrap">
       <h1 class="title">Payment Options</h1>
+      <% const qrOnly = order.customer || !enabled; %>
+      <% if (qrOnly) { %>
+      <div id="payment" data-id="<%= order.id %>" data-enabled="<%= enabled %>"></div>
+      <% } else { %>
       <div id="payment" data-enabled="<%= enabled %>" data-direct="<%= order.provider === 'direct' %>" data-id="<%= order.id %>" style="padding:12px;overflow-wrap:anywhere">
         <strong>Payee &middot; <%= merchantName || 'Merchant unconfigured' %></strong>
         <div>Order <%= order.id %></div>
         <strong id="status" role="status">Payment Pending</strong>
-        <% if (order.customer) { %><p>UPI ID &middot; <%= order.payee %></p>
-        <% } else if (order.provider === 'direct') { %><p>Owner test &middot; <%= order.payee %></p>
+        <% if (order.provider === 'direct') { %><p>Owner test &middot; <%= order.payee %></p>
         <% } else { %><p>Experimental YouPI-PG test. This gateway is not officially certified.</p><% } %>
         <% if (order.reference) { %><small>Reference <%= order.reference %></small><% } %>
         <p id="message"><%= enabled ? 'Choose UPI and continue. Bank credit is verified manually.' : 'Payment initiation is disabled.' %></p>
@@ -1698,8 +1701,9 @@
         </form>
         <a id="portal" target="_blank" rel="noopener noreferrer" hidden>Open YouPI checkout</a>
       </div>
+      <% } %>
       <div class="qr-label"><span>UPI QR</span><span class="qr-timer"><i class="fa-regular fa-clock" aria-hidden="true"></i> <time id="qr-countdown">--:--</time></span></div>
-      <div class="qr-instruction" id="qr-payment-instruction"><strong>Manual UPI payment</strong><span><%= enabled ? 'Scan the QR or choose UPI and press Continue.' : 'QR and app payments are unavailable.' %></span></div>
+      <div class="qr-instruction" id="qr-payment-instruction"><strong>Manual UPI payment</strong><span><%= !enabled ? 'Payment initiation is disabled.' : qrOnly ? 'Scan or download the QR. Check the recipient and amount in your UPI app. Pay only once.' : 'Scan the QR or choose UPI and press Continue.' %></span></div>
       <section class="qr-card" style="display:none" id="upi-qr" aria-label="UPI QR payment" aria-describedby="qr-payment-instruction"><div class="qr-code-column"><img class="qr-img"  alt="UPI QR code"><a class="qr-download" id="download-qr"  download="upi-payment-qr.png"><i class="fa-solid fa-download" aria-hidden="true"></i>Download QR</a></div>
         <div class="qr-copy">Scan the QR Code and Pay with any compatible UPI app<div class="apps" aria-label="Example UPI apps"><img
               width="48" height="48" src="https://img.icons8.com/color/48/google-pay.png" alt="Google Pay"><img width="48" height="48" src="https://img.icons8.com/color/48/phone-pe.png"
@@ -1707,6 +1711,7 @@
           </div>
         </div>
       </section>
+      <% if (!qrOnly) { %>
       <p class="section-label">Pay with UPI</p>
       <div class="option" id="upi-option"><button class="option-head" type="button" aria-label="Select UPI payment" aria-expanded="false"><i
             class="option-icon fa-solid fa-paper-plane" aria-hidden="true"></i><span>UPI</span><span class="chevron"><i
@@ -1747,6 +1752,7 @@
           <div class="option-body">Wallet payments are not currently available. Use UPI to complete this order.</div>
         </div>
       </div>
+      <% } %>
       <section class="security-card" aria-label="Payment security information">
         <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
         <div><strong>Your payment information is protected</strong>Payment authentication happens in your UPI app. This website never asks for or stores your UPI PIN, OTP, or banking password.</div>
@@ -1785,7 +1791,9 @@
         </div><button id="details-toggle" class="details-toggle" type="button" aria-expanded="false"
           aria-controls="breakdown">View Details <i class="fa-solid fa-chevron-up"></i></button>
       </div>
-      <% if (order.provider === "direct") { %>
+      <% if (qrOnly) { %>
+        <button type="button" class="continue" id="continue-button" disabled>View QR</button>
+      <% } else if (order.provider === "direct") { %>
         <a class="continue" id="continue-button" aria-disabled="true">Continue</a>
       <% } else { %>
         <button class="continue" id="continue-button" <%= enabled ? "" : "disabled" %> type="button">Continue</button>
@@ -1806,6 +1814,6 @@
       const details = document.getElementById('details-toggle'); const breakdown = document.getElementById('breakdown');
       details.addEventListener('click', () => { const open = breakdown.classList.toggle('open'); details.setAttribute('aria-expanded', String(open)); details.innerHTML = `View Details <i class="fa-solid ${open ? 'fa-chevron-down' : 'fa-chevron-up'}"></i>`; });
     </script>
-    <script src="/js/youpi.js?v=2"></script>
+    <script src="<%= qrOnly ? '/js/upi-qr.js' : '/js/youpi.js?v=2' %>"></script>
 </body>
 </html>

@@ -84,6 +84,9 @@ test("Render requires a reconciled test and admin activation, isolates orders an
   assert.equal((await submit("/cart/checkout",cart)).status,200);
   const livePage=await submit("/address/payment",body);
   assert.equal(livePage.status,200);
+  const customerHtml=await livePage.text();
+  assert.doesNotMatch(customerHtml,/fixture@upi|id="status"|id="utr-form"|id="pay-app"|Payee|Payment Pending|youpi\.js/);
+  assert.match(customerHtml,/upi-qr\.js/);
   const cookie=livePage.headers.get("set-cookie").split(";")[0];
   const order=await store.byKey(body.get("checkoutKey"));
   assert.equal(order.delivery.fullname,"Fixture");
@@ -93,18 +96,21 @@ test("Render requires a reconciled test and admin activation, isolates orders an
   const state=async()=> (await fetch(route,{headers:owner})).json();
   const intent=await state();
   assert.match(intent.qr,/^data:image\/png/);
-  assert.equal(new URL(intent.uri).searchParams.get("am"),Number(product.price).toFixed(2));
-  assert.equal(new URL(intent.uri).searchParams.get("tr"),order.reference);
+  assert.equal(intent.uri,undefined);
+  assert.equal(order.amount,Math.round(product.price*100));
+  assert.equal(intent.qr,(await require("../lib/upi").paymentData(order,order.expiresAt)).qr);
   assert.equal((await mode("pause")).status,303);
-  assert.equal((await state()).uri,undefined);
+  assert.equal((await state()).qr,undefined);
   const utr="456789012345";
   const claim=origin=>fetch(route+"/utr",{method:"POST",headers:{...owner,origin,"Content-Type":"application/json"},body:JSON.stringify({utr})});
   assert.equal((await claim("https://example.org")).status,403);
-  assert.equal((await claim(origin)).status,202);
-  assert.equal((await state()).status,"Pending Verification");
-  const confirm=await fetch(admin+"/"+order.id,{method:"POST",redirect:"manual",headers:{...headers,authorization,origin},
-    body:new URLSearchParams({statement:"checked",utr,amount:(order.amount/100).toFixed(2)})});
-  assert.equal(confirm.status,303);
+  assert.equal((await claim(origin)).status,403);
+  const confirm=reference=>fetch(admin+"/"+order.id,{method:"POST",redirect:"manual",headers:{...headers,authorization,origin},
+    body:new URLSearchParams({statement:"checked",utr,reference,amount:(order.amount/100).toFixed(2)})});
+  assert.equal((await confirm("wrong")).status,409);
+  assert.equal((await state()).status,"Payment Pending");
+  assert.equal((await confirm(order.reference)).status,303);
+  assert.equal((await store.find(order.id)).claim,undefined);
   assert.equal((await state()).status,"Payment Successful");
   assert.equal((await fetch(base+"/success?orderId="+order.id,{headers})).status,404);
 });

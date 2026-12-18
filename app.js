@@ -72,19 +72,37 @@ app.post(["/cart/checkout","/address/payment"],payments.limit(20),(req,res,next)
 
 async function renderCheckout(req,res,checkout,product) {
     if (!Number.isSafeInteger(checkout.amount) || checkout.amount <= 0) throw Error('Invalid total');
-    const direct = upi.directEnabled();
+    const customer = await upi.live(req);
+    const direct = upi.directEnabled() || customer;
     const key = req.body.checkoutKey;
     if ((direct || process.env.ORDER_DATABASE_URL || key) && (typeof key !== "string" || !/^[a-f0-9-]{36}$/.test(key)))
         return res.status(400).send("Reopen checkout to start a payment.");
     const reference = crypto.randomUUID().replaceAll("-","");
+    let delivery;
+    if (customer) {
+        if (req.get("origin") !== "https://"+req.get("host")) return res.sendStatus(403);
+        if (!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(key))
+            return res.status(400).send("Reopen checkout to start a payment.");
+        if (req.path === "/cart/checkout" && !req.body.fullname) {
+            preventCheckoutCaching(res);
+            return res.render("address.ejs",{cartItems:req.body.items,checkoutKey:key,
+                addressInput:{},validationMessage:""});
+        }
+        try { delivery = readDeliveryAddress(req.body); }
+        catch (error) { return res.status(400).send(error.message); }
+    }
     const order = await orderStore.create({
         checkoutKey:key, reference,
+        ...(customer && {customer:true,delivery}),
         ...(direct && {provider:"direct",paymentId:reference,payee:process.env.UPI_ID,
             payeeName:process.env.UPI_MERCHANT_NAME,expiresAt:new Date(Date.now()+600000).toISOString()}),
         id: crypto.randomUUID(), gateway:"youpi", method:"MANUAL_UPI", items:checkout.items, amount:checkout.amount,
         status:"pending_payment", createdAt:new Date().toISOString()
     });
     preventCheckoutCaching(res);
+    if (customer) res.cookie("__Host-order-"+order.id,key,{
+        secure:true,httpOnly:true,sameSite:"lax",path:"/",maxAge:7*86400000
+    });
     res.render("checkout.ejs", { checkout, order, product, checkoutLinks:getCheckoutLinks(),
         merchantName:process.env.UPI_MERCHANT_NAME, enabled:order.provider === "direct" ? direct : require("./lib/youpi").configured() });
 }
@@ -286,7 +304,8 @@ function readDeliveryAddress(input) {
 
 app.get("/success", async (req, res) => {
     const order = await orderStore.find(req.query.orderId);
-    if (order?.status !== "paid") return res.status(404).send("Payment confirmation could not be found.");
+    if (order?.status !== "paid" || (order.customer && !upi.owns(req,order)) ||
+        order.checkoutKey?.startsWith("admin-upi-")) return res.status(404).send("Payment confirmation could not be found.");
     res.send(`Payment confirmed. Order ${order.id}`);
 });
 

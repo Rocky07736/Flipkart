@@ -48,16 +48,22 @@
 
 
     <!-- FORM -->
-    <form action="/address/summary" method="post">
+    <% const cartCheckout = typeof cartItems === "string"; %>
+    <form action="<%= cartCheckout ? '/cart/checkout' : '/address/summary' %>" method="post">
 
       <% if (validationMessage) { %>
       <p role="alert" class="address-validation-error" style="margin:12px 16px;padding:12px;background:#fff0f0;color:#b3261e;border-radius:4px"><%= validationMessage %></p>
       <% } %>
 
       <!-- HIDDEN PRODUCT DATA -->
+      <% if (cartCheckout) { %>
+      <input type="hidden" name="items" value="<%= cartItems %>">
+      <input type="hidden" name="checkoutKey" value="<%= checkoutKey %>">
+      <% } else { %>
       <input type="hidden" name="productId" value="<%= product.id %>">
       <input type="hidden" name="variant" value="<%= typeof variant === 'string' ? variant : '' %>">
       <input type="hidden" name="quantity" value="<%= quantity || 1 %>">
+      <% } %>
       <input type="hidden" name="addressType" id="address-type-value" value="<%= addressInput && addressInput.addressType === 'Work' ? 'Work' : 'Home' %>">
 
 

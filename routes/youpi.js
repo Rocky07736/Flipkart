@@ -44,6 +44,13 @@ function update(id,changes) {
 router.param("id",async (req,res,next,id)=>{
   const order = await find(id);
   if (order?.provider !== "direct") return next();
+  if (order.customer) {
+    if (!upi.owns(req,order)) return res.sendStatus(404);
+    if (req.method === "POST" && req.get("origin") !== "https://"+req.get("host")) return res.sendStatus(403);
+    if (order.status === "pending_payment" && Date.parse(order.expiresAt)<=Date.now())
+      await update(id,{status:"expired"});
+    return next();
+  }
   upi.requireLocalOwner(req,res,()=>{
     if (order.status === "pending_payment" && Date.parse(order.expiresAt) <= Date.now())
       return Promise.resolve().then(()=>update(id,{status:"expired"})).then(()=>next(),next);
@@ -78,14 +85,16 @@ router.post("/:id/utr",limit(10),express.json({limit:"1kb"}),async (req,res) => 
   if (order?.provider !== "direct" && !gateway.configured()) return res.sendStatus(503);
   const utr = req.body?.utr;
   if (typeof utr !== "string" || !/^\d{12}$/.test(utr)) return res.sendStatus(400);
-  if (!order?.paymentId || order.method !== "MANUAL_UPI" || order.status !== "pending_payment")
+  if (order?.customer && order.claim === utr && ["paid","verifying"].includes(order.status)) return res.sendStatus(202);
+  const claimable = order?.customer ? ["pending_payment","expired","verifying"] : ["pending_payment","verifying"];
+  if (!order?.paymentId || order.method !== "MANUAL_UPI" || !claimable.includes(order.status) || order.status==="verifying")
     return res.sendStatus(409);
   try {
     if (order.provider !== "direct" && !await gateway.submitReference(order,utr)) return res.sendStatus(409);
   } catch { return res.sendStatus(503); }
   try {
     await store.change(order.id,(current,orders)=>{
-      if (current.paymentId !== order.paymentId || !["pending_payment","verifying"].includes(current.status))
+      if (current.paymentId !== order.paymentId || !claimable.includes(current.status))
         throw Error("Payment state changed");
       gateway.recordClaim(orders,current,utr);
     });
@@ -98,7 +107,8 @@ router.get("/:id",limit(120),async (req,res) => {
   if (!order) return res.sendStatus(404);
   let payment = {};
   if (order.provider === "direct" && order.status === "pending_payment") {
-    payment = await upi.paymentData(order,order.expiresAt);
+    if (!order.customer || await upi.live(req)) payment = await upi.paymentData(order,order.expiresAt);
+    else payment.paused = true;
   } else if (order.paymentId && order.status === "pending_payment" && gateway.configured()) {
     try {
       const state = await gateway.request(order,false);
@@ -117,7 +127,7 @@ router.get("/:id",limit(120),async (req,res) => {
 
 const admin = express.Router();
 const previousTestKey = "admin-upi-one-rupee-v1";
-const testKey = "admin-upi-one-rupee-v2";
+const testKey = upi.testKey;
 function canTest(req) {
   return req.secure && env.RENDER === "true" && store.storage === "PostgreSQL" &&
     env.UPI_MERCHANT_NAME?.toLowerCase() === "rocky kumar" &&
@@ -175,13 +185,27 @@ admin.post("/test/:id/claim",limit(10),express.urlencoded({extended:false,limit:
     return res.status(409).send("Check the test status and unique 12-digit UTR. Do not pay again.");
   }
 });
+admin.post("/mode/live",limit(5),express.urlencoded({extended:false,limit:"1kb"}),async (req,res)=>{
+  if (!canTest(req) || req.get("origin") !== "https://"+req.get("host") ||
+      !["enable","pause"].includes(req.body?.mode)) return res.sendStatus(403);
+  const test = await store.byKey(testKey);
+  if (!upi.verified(test)) return res.sendStatus(409);
+  await store.change(test.id,order=>{
+    if (!upi.verified(order)) throw Object.assign(Error("Test changed"),{status:409});
+    order.liveApproved = req.body.mode === "enable";
+    order.modeChangedAt = new Date().toISOString();
+  });
+  res.redirect(303,"/admin/payments");
+});
 admin.get("/",async (req,res) => {
   const orders = (await store.readOrders()).filter(o => o.gateway === "youpi").reverse()
     .map(o=>o.checkoutKey === previousTestKey ? {...o,status:"reused_test"} : o);
   const filter = req.query.status;
+  const test = orders.find(o=>o.checkoutKey===testKey);
   let settingsUrl;
   try { settingsUrl = gateway.origin(env.YOUPI_ADMIN_URL); } catch { /* optional */ }
   res.set("Cache-Control","no-store").render("payments",{
+    verified:canTest(req) && upi.verified(test),live:canTest(req) && upi.verified(test) && test.liveApproved === true,
     canTest:canTest(req), labels:{...labels,reused_test:"Previous test · reused credit, excluded from verification"}, settingsUrl, storage:store.storage, enabled:upi.directEnabled() || gateway.configured(), merchant:env.UPI_MERCHANT_NAME, vpa:env.UPI_ID,
     api:env.YOUPI_API_URL, portal:env.YOUPI_CHECKOUT_URL, merchantId:env.YOUPI_MERCHANT_ID,
     orders:orders.filter(o => !filter || (filter === "pending" ?

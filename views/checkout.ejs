@@ -1681,10 +1681,11 @@
         <strong>Payee &middot; <%= merchantName || 'Merchant unconfigured' %></strong>
         <div>Order <%= order.id %></div>
         <strong id="status" role="status">Payment Pending</strong>
-        <% if (order.provider === 'direct') { %><p>Owner test &middot; <%= order.payee %></p>
+        <% if (order.customer) { %><p>UPI ID &middot; <%= order.payee %></p>
+        <% } else if (order.provider === 'direct') { %><p>Owner test &middot; <%= order.payee %></p>
         <% } else { %><p>Experimental YouPI-PG test. This gateway is not officially certified.</p><% } %>
         <% if (order.reference) { %><small>Reference <%= order.reference %></small><% } %>
-        <p id="message"><%= enabled ? 'Choose UPI and continue as a test administrator.' : 'Payment initiation is disabled.' %></p>
+        <p id="message"><%= enabled ? 'Choose UPI and continue. Bank credit is verified manually.' : 'Payment initiation is disabled.' %></p>
         <form id="utr-form" hidden method="post" style="margin:12px 0">
           <label for="utr">After paying, enter your 12-digit UPI reference (UTR)</label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">

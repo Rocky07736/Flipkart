@@ -92,6 +92,10 @@
           button.textContent = "Under review";
           message.textContent = "Waiting for the merchant to verify bank credit. Do not pay again.";
           delay = 15000;
+        } else if (isDirect && (result.paused || result.status === "Payment Expired")) {
+          form.hidden = false;
+          message.textContent = "Payment window closed. If already paid, submit your UTR below. Do not pay again.";
+          delay = 30000;
         } else if (result.status === "Payment Pending" && !isDirect) {
           portal.hidden = !portal.hasAttribute("href");
           message.textContent = "Activate the session in YouPI, then return here.";

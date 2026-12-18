@@ -29,7 +29,7 @@ test("Postgres persists a single checkout, rejects conflicts and enforces unique
   assert.equal((await store.find(second.id)).status,"pending_payment");
 });
 
-test("Render checkout stores the server total without creating a payable session",async t=>{
+test("Render requires a reconciled test and admin activation, isolates orders and supports pausing",async t=>{
   const db=new PGlite();
   const store=postgresOrders(db);
   Object.assign(process.env,{NODE_ENV:"production",RENDER:"true",UPI_DIRECT_TEST:"true",
@@ -63,4 +63,48 @@ test("Render checkout stores the server total without creating a payable session
   assert.equal((await fetch(admin,{headers})).status,401);
   const authorization="Basic "+Buffer.from("local:"+process.env.ADMIN_PASSWORD).toString("base64");
   assert.match(await (await fetch(admin,{headers:{...headers,authorization}})).text(),/PostgreSQL/);
+
+  const origin=base.replace("http:","https:");
+  const mode=value=>fetch(admin+"/mode/live",{method:"POST",redirect:"manual",
+    headers:{...headers,authorization,origin},body:new URLSearchParams({mode:value})});
+  assert.equal((await mode("enable")).status,409);
+  const testId=randomUUID();
+  await store.create({id:testId,checkoutKey:require("../lib/upi").testKey,items:[],amount:100,
+    reference:randomUUID(),paymentId:randomUUID(),provider:"direct",gateway:"youpi",
+    payee:process.env.UPI_ID,payeeName:process.env.UPI_MERCHANT_NAME,method:"MANUAL_UPI",status:"pending_payment"});
+  await store.change(testId,(o,rows)=>recordClaim(rows,o,"123456789012"));
+  await store.change(testId,(o,rows)=>reconcile(rows,o,"123456789012",100,"admin"));
+  assert.equal((await mode("enable")).status,303);
+  const submit=(path,body)=>fetch(base+path,{method:"POST",headers:{...headers,origin},body});
+  const cart=new URLSearchParams({checkoutKey:randomUUID(),items:JSON.stringify([{productId:product.id,quantity:1,variant}])});
+  assert.match(await (await submit("/cart/checkout",cart)).text(),/name="fullname"/);
+  const delivery={fullname:"Fixture",house:"Unit 1",pincode:"123456"};
+  for (const [k,v] of Object.entries(delivery)) {cart.set(k,v); body.set(k,v);}
+  body.set("checkoutKey",randomUUID());
+  assert.equal((await submit("/cart/checkout",cart)).status,200);
+  const livePage=await submit("/address/payment",body);
+  assert.equal(livePage.status,200);
+  const cookie=livePage.headers.get("set-cookie").split(";")[0];
+  const order=await store.byKey(body.get("checkoutKey"));
+  assert.equal(order.delivery.fullname,"Fixture");
+  const route=base+"/youpi/"+order.id;
+  assert.equal((await fetch(route,{headers})).status,404);
+  const owner={...headers,cookie,origin,"X-Checkout":"1"};
+  const state=async()=> (await fetch(route,{headers:owner})).json();
+  const intent=await state();
+  assert.match(intent.qr,/^data:image\/png/);
+  assert.equal(new URL(intent.uri).searchParams.get("am"),Number(product.price).toFixed(2));
+  assert.equal(new URL(intent.uri).searchParams.get("tr"),order.reference);
+  assert.equal((await mode("pause")).status,303);
+  assert.equal((await state()).uri,undefined);
+  const utr="456789012345";
+  const claim=origin=>fetch(route+"/utr",{method:"POST",headers:{...owner,origin,"Content-Type":"application/json"},body:JSON.stringify({utr})});
+  assert.equal((await claim("https://example.org")).status,403);
+  assert.equal((await claim(origin)).status,202);
+  assert.equal((await state()).status,"Pending Verification");
+  const confirm=await fetch(admin+"/"+order.id,{method:"POST",redirect:"manual",headers:{...headers,authorization,origin},
+    body:new URLSearchParams({statement:"checked",utr,amount:(order.amount/100).toFixed(2)})});
+  assert.equal(confirm.status,303);
+  assert.equal((await state()).status,"Payment Successful");
+  assert.equal((await fetch(base+"/success?orderId="+order.id,{headers})).status,404);
 });

@@ -82,11 +82,11 @@ router.post("/:id/start",limit(10),(req,res,next) => {
 router.post("/:id/utr",limit(10),express.json({limit:"1kb"}),async (req,res) => {
   if (req.get("X-Checkout") !== "1") return res.sendStatus(403);
   const order = await find(req.params.id);
-  if (order?.customer) return res.sendStatus(403);
   if (order?.provider !== "direct" && !gateway.configured()) return res.sendStatus(503);
   const utr = req.body?.utr;
   if (typeof utr !== "string" || !/^\d{12}$/.test(utr)) return res.sendStatus(400);
-  const claimable = ["pending_payment","verifying"];
+  if (order?.customer && order.claim === utr && ["paid","verifying"].includes(order.status)) return res.sendStatus(202);
+  const claimable = order?.customer ? ["pending_payment","expired","verifying"] : ["pending_payment","verifying"];
   if (!order?.paymentId || order.method !== "MANUAL_UPI" || !claimable.includes(order.status) || order.status==="verifying")
     return res.sendStatus(409);
   try {
@@ -121,7 +121,6 @@ router.get("/:id",limit(120),async (req,res) => {
       }
     } catch { return res.sendStatus(503); }
   }
-  if (order.customer) delete payment.uri;
   order = await find(order.id);
   res.json({status:order.method === "MANUAL_UPI" && order.status === "verifying" ? "Pending Verification" : labels[order.status],...(order.status === "pending_payment" && payment)});
 });
@@ -220,7 +219,7 @@ admin.post("/:id",limit(15),express.urlencoded({extended:false,limit:"2kb"}),asy
     await store.change(req.params.id,(order,orders)=>{
       if (order.gateway !== "youpi" || order.status === "paid" ||
           req.body.amount !== (order.amount/100).toFixed(2)) throw Error("Invalid confirmation");
-      gateway.reconcile(orders,order,req.body.utr,order.amount,"admin",req.body.reference);
+      gateway.reconcile(orders,order,req.body.utr,order.amount,"admin");
     });
   } catch (error) {
     if (error.status===503) return res.sendStatus(503);

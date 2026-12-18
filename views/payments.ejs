@@ -30,13 +30,8 @@
 <% if (o.claim) { %><p>Customer UTR <strong><%= o.claim %></strong> &middot; Submitted <%= o.claimedAt %></p><% } %>
 <% if (o.utr) { %><p>Bank UTR <%= o.utr %></p><% } %>
 <% if (o.paidAt) { %><p>Confirmed <%= o.paidAt %> via <%= o.source %></p>
-<% } else if (o.paymentId && (o.method !== "MANUAL_UPI" || (o.claim && o.status === "verifying") ||
-    (o.customer && !o.claim && ["pending_payment","expired"].includes(o.status)))) { %>
+<% } else if (o.paymentId && (o.method !== "MANUAL_UPI" || (o.claim && o.status === "verifying"))) { %>
 <form method="post" action="/admin/payments/<%= o.id %>">
-<% if (o.customer && !o.claim) { %>
-<label>Order reference from bank credit <input name="reference" required autocomplete="off"></label>
-<p>If the bank record does not identify this order, leave it unconfirmed. Amount alone is insufficient.</p>
-<% } %>
 <label>Bank UTR <input name="utr" required pattern="[0-9]{12}" inputmode="numeric"></label>
 <label>INR <input name="amount" placeholder="0.00" required pattern="[0-9]+[.][0-9]{2}"></label>
 <p><label><input type="checkbox" required name="statement" value="checked">I verified the credited account, exact amount, reference and order against the bank statement.</label></p>

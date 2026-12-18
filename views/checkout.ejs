@@ -361,7 +361,7 @@
       cursor: pointer
     }
 
-    .continue:disabled {
+    .continue[aria-disabled="true"], .continue:disabled {
       opacity: .6
     }
 
@@ -1784,7 +1784,12 @@
         <div class="amount">&#8377;<%= (checkout.amount / 100).toLocaleString('en-IN') %>
         </div><button id="details-toggle" class="details-toggle" type="button" aria-expanded="false"
           aria-controls="breakdown">View Details <i class="fa-solid fa-chevron-up"></i></button>
-      </div><button class="continue" id="continue-button" <%= enabled ? "" : "disabled" %> type="button">Continue</button>
+      </div>
+      <% if (order.provider === "direct") { %>
+        <a class="continue" id="continue-button" aria-disabled="true">Continue</a>
+      <% } else { %>
+        <button class="continue" id="continue-button" <%= enabled ? "" : "disabled" %> type="button">Continue</button>
+      <% } %>
     </footer>
     <script>
       document.querySelectorAll('.option-head').forEach(button => button.addEventListener('click', () => {
@@ -1801,6 +1806,6 @@
       const details = document.getElementById('details-toggle'); const breakdown = document.getElementById('breakdown');
       details.addEventListener('click', () => { const open = breakdown.classList.toggle('open'); details.setAttribute('aria-expanded', String(open)); details.innerHTML = `View Details <i class="fa-solid ${open ? 'fa-chevron-down' : 'fa-chevron-up'}"></i>`; });
     </script>
-    <script src="/js/youpi.js"></script>
+    <script src="/js/youpi.js?v=2"></script>
 </body>
 </html>

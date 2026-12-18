@@ -8,6 +8,9 @@
   const message = el("message");
   const url = "/youpi/" + id;
   const isDirect = direct === "true";
+  const androidChrome = /Android/i.test(navigator.userAgent) && /Chrome\//.test(navigator.userAgent) &&
+    !/; wv\)|FBAN|FBAV|Instagram|SamsungBrowser|EdgA|OPR\//i.test(navigator.userAgent);
+  const hint = document.querySelector("#qr-payment-instruction span");
   let expires = 0, timer, generation = 0;
   let launched = false, submitted = false;
 
@@ -17,6 +20,8 @@
     document.querySelector(".qr-img").removeAttribute("src");
     el("download-qr").removeAttribute("href");
     app.removeAttribute("href");
+    button.removeAttribute("href");
+    button.setAttribute("aria-disabled","true");
     el("qr-countdown").textContent = "--:--";
     form.hidden = button.disabled = true;
   }
@@ -44,20 +49,30 @@
     }
     launched = true;
     message.textContent = "If no app opened, scan the QR instead. If debited, do not pay again.";
-    if (event.currentTarget === button) {
-      // Keep the navigation in the original user gesture, including on mobile.
-      app.click();
-    }
+    if (!isDirect && event.currentTarget === button) window.location.assign(app.href);
+    let leftPage = false;
+    const track = () => { if (document.hidden) leftPage = true; };
+    document.addEventListener("visibilitychange",track);
     setTimeout(() => {
-      if (!document.hidden && expires && !submitted)
-        el("upi-qr").scrollIntoView({block:"center",behavior:"smooth"});
-    },1200);
+      document.removeEventListener("visibilitychange",track);
+      if (!leftPage && !document.hidden && expires && !submitted) {
+        hint.textContent = "No app opened? Try the UPI link under All Payment Options or scan this QR from another device. If debited, do not pay again.";
+        el("qr-payment-instruction").scrollIntoView({block:"center",behavior:"smooth"});
+      }
+    },1800);
   }
   app.addEventListener("click",launch);
 
   function ready(result) {
     expires = Date.parse(result.expires);
     app.href = result.uri;
+    if (isDirect) {
+      // Use a real user-tapped link. Keep the standard UPI URI on the alternate link and QR.
+      button.href = androidChrome
+        ? result.uri.replace(/^upi:/,"intent:") + "#Intent;scheme=upi;end"
+        : result.uri;
+    }
+    button.removeAttribute("aria-disabled");
     document.querySelector(".qr-img").src = el("download-qr").href = result.qr;
     el("upi-qr").style.display = "";
     form.hidden = button.disabled = false;
@@ -72,7 +87,7 @@
     clearTimeout(timer);
     let delay = 5000;
     try {
-      const response = await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(12000)});
+      const response = await fetch(url,{cache:"no-store",signal:window.AbortSignal?.timeout?.(12000)});
       if (!response.ok) throw Error();
       const result = await response.json();
       if (current !== generation) return;
@@ -119,7 +134,7 @@
     try {
       const response = await fetch(url+"/utr",{
         method:"POST",headers:{"Content-Type":"application/json","X-Checkout":"1"},
-        body:JSON.stringify({utr:el("utr").value}),signal:AbortSignal.timeout(12000)
+        body:JSON.stringify({utr:el("utr").value}),signal:window.AbortSignal?.timeout?.(12000)
       });
       if (response.status !== 202) throw Error();
       submitted = true;
@@ -147,6 +162,7 @@
     return;
   }
   button.disabled = false;
+  button.removeAttribute("aria-disabled");
   button.onclick = async () => {
     button.disabled = true;
     try {

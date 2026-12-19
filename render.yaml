@@ -5,9 +5,9 @@ services:
     runtime: node
     region: oregon
     plan: free
-    rootDir: deploy/youpi
-    buildCommand: bash build.sh
-    startCommand: node preview.mjs
+    rootDir: .
+    buildCommand: cd deploy/youpi && bash build.sh
+    startCommand: node deploy/youpi/preview.mjs
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION

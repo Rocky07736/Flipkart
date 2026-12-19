@@ -49,3 +49,13 @@ simulation checks them with a loopback-only HTTP receiver. The receiver exits
 after the test. A successful receipt does not authorize fulfillment.
 The authenticated /simulation report includes webhook results. /ready/delivery
 returns 204 when the test succeeds. No live account or remote callback is used.
+
+## Storefront simulation
+
+Open /checkout with the existing preview credentials. Continue submits one
+signed test order for 100 paise. No customer payment or bank transfer occurs.
+The preview renders the repository checkout template and verifies the private
+webhook through the storefront library. A duplicate request reuses its session.
+The public /ready/checkout probe checks rendering and startup delivery only.
+The Blueprint uses the repository root to include views and lib. Build and
+start commands still execute only the isolated preview service.

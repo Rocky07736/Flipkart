@@ -1676,6 +1676,16 @@
         alt=""><span class="brand">Rocky Kumar</span><a class="account" href="/" aria-label="Account"><i
           class="fa-solid fa-user"></i></a></header>
     <main class="wrap">
+      <% if (order.simulation) { %>
+      <h1 class="title">Test checkout</h1>
+      <section class="security-card">
+        <div><strong>Simulation only ? No money will move</strong>
+          <p>Continue sends a simulated ?1 order for manual review. No UPI app, PIN or bank details are needed.</p>
+          <p id="status" role="status">Ready to test</p>
+          <small>Order <%= order.id %></small>
+        </div>
+      </section>
+      <% } else { %>
       <h1 class="title">Payment Options</h1>
       <div id="payment" data-enabled="<%= enabled %>" data-direct="<%= order.provider === 'direct' %>" data-id="<%= order.id %>" style="padding:12px;overflow-wrap:anywhere">
         <strong>Payee &middot; <%= merchantName || 'Merchant unconfigured' %></strong>
@@ -1760,6 +1770,7 @@
         </nav>
       <% } %>
       <p class="payment-trust"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Payment authorization happens in your UPI app</p>
+      <% } %>
     </main>
     <section class="breakdown" id="breakdown" aria-label="Price details">
       <h2>Price details</h2>
@@ -1806,6 +1817,28 @@
       const details = document.getElementById('details-toggle'); const breakdown = document.getElementById('breakdown');
       details.addEventListener('click', () => { const open = breakdown.classList.toggle('open'); details.setAttribute('aria-expanded', String(open)); details.innerHTML = `View Details <i class="fa-solid ${open ? 'fa-chevron-down' : 'fa-chevron-up'}"></i>`; });
     </script>
-    <script src="/js/youpi.js?v=2"></script>
+    <% if (order.simulation) { %>
+    <script>
+      const action=document.getElementById("continue-button");
+      const output=document.getElementById("status");
+      action.onclick=async()=>{
+        action.disabled=true;
+        output.textContent="Sending test order?";
+        try {
+          const r=await fetch("/checkout/simulate",{method:"POST",headers:{
+            "X-Preview":"1","X-Order-Id":"<%= order.id %>","X-Order-Token":"<%= order.previewToken %>"
+          }});
+          if(!r.ok) throw Error();
+          const result=await r.json();
+          if(result.simulation!==true || result.settled!==false || result.status!=="verifying") throw Error();
+          output.textContent="Under review ? Simulated webhook received. No payment taken.";
+          action.textContent="Under review";
+        }catch{
+          output.textContent="Could not verify the simulation. Retry this test order.";
+          action.disabled=false;
+        }
+      };
+    </script>
+    <% } else { %><script src="/js/youpi.js?v=2"></script><% } %>
 </body>
 </html>

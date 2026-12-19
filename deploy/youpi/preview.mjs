@@ -1,3 +1,4 @@
+import {renderCheckout} from "./storefront.mjs";
 import http from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -30,13 +31,17 @@ async function initialize() {
   }
 }
 if (storage) await initialize().catch(e=>console.warn("Neon preview",issue(e)));
-let manual, delivery;
+let manual, delivery, checkoutReady=false;
 const keys={apiKey:process.env.PREVIEW_MERCHANT_KEY,secret:process.env.PREVIEW_WEBHOOK_SECRET};
 delete process.env.PREVIEW_MERCHANT_KEY;
 delete process.env.PREVIEW_WEBHOOK_SECRET;
 if (probe) storage.manual().then(async value=>{
   manual=value;
-  if(keys.apiKey && keys.secret) delivery=await storage.deliver(keys);
+  if(keys.apiKey && keys.secret) {
+    delivery=await storage.deliver(keys);
+    const page=await renderCheckout(keys.apiKey);
+    checkoutReady=page.includes("/checkout/simulate") && !page.includes("upi://");
+  }
 }).catch(e=>console.warn("Manual preview",issue(e)));
 process.chdir(fileURLToPath(new URL("./upstream/",import.meta.url)));
 Object.assign(process.env, {
@@ -58,7 +63,7 @@ const health = async path => {
 };
 http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
-  res.setHeader("X-Preview-Version","delivery-1");
+  res.setHeader("X-Preview-Version","checkout-1");
   if (req.url === "/health" && req.method === "GET") {
     try {
       await Promise.all([health("/health"),health("/api/v1/health")]);
@@ -73,9 +78,26 @@ http.createServer(async (req,res)=>{
   }
   if (req.url === "/ready/manual" && req.method === "GET") return res.writeHead(manual ? 204 : 503).end();
   if (req.url === "/ready/delivery" && req.method === "GET") return res.writeHead(delivery ? 204 : 503).end();
+  if(req.url==="/ready/checkout" && req.method==="GET") return res.writeHead(checkoutReady ? 204 : 503).end();
   const auth=Buffer.from(req.headers.authorization || "");
   if (auth.length !== expected.length || !timingSafeEqual(auth,expected)) {
     res.writeHead(401,{"WWW-Authenticate":'Basic realm="YouPI preview"'}).end();
+    return;
+  }
+  if(req.url==="/checkout" && req.method==="GET"){
+    if(!delivery) return res.writeHead(503).end("Preview starting. Refresh in a moment.");
+    try {
+      const html=await renderCheckout(keys.apiKey);
+      res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer"}).end(html);
+    } catch {res.writeHead(503).end("Unable to render preview");}
+    return;
+  }
+  if(req.url==="/checkout/simulate" && req.method==="POST"){
+    if(!delivery || req.headers.origin!==origin || req.headers["x-preview"]!=="1") return res.writeHead(403).end();
+    try{
+      const result=await storage.checkout(keys,req.headers["x-order-id"],req.headers["x-order-token"]);
+      res.writeHead(200,{"Content-Type":"application/json"}).end(JSON.stringify(result));
+    }catch{res.writeHead(409).end();}
     return;
   }
   if (req.method !== "GET") return res.writeHead(405).end();

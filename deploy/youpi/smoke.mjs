@@ -39,6 +39,22 @@ try {
     assert.equal(review.settled,false);
     assert.equal(review.webhook.receipts,1);
     assert.equal(review.webhook.authenticated,true);
+    assert.equal((await fetch(base+"/checkout")).status,401);
+    const page=await (await fetch(base+"/checkout",{headers})).text();
+    assert.match(page,/Test checkout/);
+    assert.doesNotMatch(page,/upi:\/\/|intent:\/\/|id="utr-form"/);
+    const order=page.match(/"X-Order-Id":"([^"]+)"/)[1];
+    const token=page.match(/"X-Order-Token":"([^"]+)"/)[1];
+    const submit=(origin,proof)=>fetch(base+"/checkout/simulate",{method:"POST",headers:{
+      ...headers,origin,"X-Preview":"1","X-Order-Id":order,"X-Order-Token":proof}});
+    const origin="https://example-preview.onrender.com";
+    assert.equal((await submit("https://example.org",token)).status,403);
+    assert.equal((await submit(origin,"wrong")).status,409);
+    const first=await (await submit(origin,token)).json();
+    assert.equal(first.status,"verifying");
+    assert.equal(first.settled,false);
+    assert.deepEqual(await (await submit(origin,token)).json(),first);
+    console.log("Checkout, origin, token, replay and manual review passed");
     assert.equal((await storage.json()).status,"CANCELLED");
   } else assert.equal(storage.status,503);
   console.log("Storage authorization and configuration passed");

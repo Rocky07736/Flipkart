@@ -16,7 +16,7 @@ export function storage(url) {
   if(opts.user!=="youpi_preview_app") throw Error("Use the dedicated preview login");
   const pool=new pg.Pool({...opts,max:2});
   pool.on("error",()=>console.error("Preview storage connection interrupted"));
-  return {deliver:async keys=>(await import("./delivery.mjs")).deliverPreview(pool,keys),manual:()=>manualPreview(pool),run:()=>exercise(pool),inspect:()=>exercise(pool,true),close:()=>pool.end()};
+  return {checkout:async (...args)=>(await import("./storefront.mjs")).simulate(pool,...args),deliver:async keys=>(await import("./delivery.mjs")).deliverPreview(pool,keys),manual:()=>manualPreview(pool),run:()=>exercise(pool),inspect:()=>exercise(pool,true),close:()=>pool.end()};
 }
 
 // No shopper input, external transfers, or production merchant credentials.

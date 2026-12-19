@@ -1,5 +1,6 @@
 import {createServer} from "node:http";
-import {createHmac,timingSafeEqual} from "node:crypto";
+import gateway from "../../lib/youpi.js";
+import {timingSafeEqual} from "node:crypto";
 import {once} from "node:events";
 import {PreviewSessions} from "./sessions.mjs";
 import {hashApiKey} from "./upstream/packages/db/src/repositories/merchant.repository.js";
@@ -10,14 +11,14 @@ function equal(a,b) {
 }
 
 // This receiver accepts exactly the fixed preview fixture, never a bank settlement.
-export async function deliverPreview(db,{apiKey,secret},simulateFailure=false) {
+export async function deliverPreview(db,{apiKey,secret},simulateFailure=false,order=null) {
   if(!apiKey || !secret || apiKey.length<32 || secret.length<32 || apiKey===secret)
     throw Error("Separate preview credentials required");
   const hashed=hashApiKey(apiKey);
   const {rows:[row]}=await db.query(`SELECT p.id,m.business_name FROM youpi_preview.payment_sessions p
     JOIN youpi_preview.merchants m ON m.id=p.merchant_id
-    WHERE p.merchant_id='preview' AND p.idempotency_key='simulation-manual-v1'
-    AND p.status='MANUAL_REVIEW' AND p.amount_paise=100 AND p.customer_utr='000000000001'`);
+    WHERE p.merchant_id='preview' AND p.idempotency_key=$1
+    AND p.status='MANUAL_REVIEW' AND p.amount_paise=100 AND p.customer_utr=$2`,[order?.id || "simulation-manual-v1",order?.fixture || "000000000001"]);
   if(row?.business_name!=="Rocky Kumar (simulation)") throw Error("Missing test merchant");
   const {body,signature}=await new PreviewSessions(db).reviewEvent(row.id,secret);
   const event=JSON.parse(body);
@@ -36,13 +37,13 @@ export async function deliverPreview(db,{apiKey,secret},simulateFailure=false) {
         parts.push(data);
       }
       const raw=Buffer.concat(parts);
-      const expected="sha256="+createHmac("sha256",secret).update(raw).digest("hex");
-      if(!equal(req.headers["x-gateway-signature"]||"",expected)) return res.writeHead(401).end();
+      if(!gateway.verify(raw,req.headers["x-gateway-signature"],secret)) return res.writeHead(401).end();
       if(!raw.equals(body) || !event.simulation || event.event!=="MANUAL_REVIEW")
         return res.writeHead(409).end();
       if(simulateFailure) { simulateFailure=false; return res.writeHead(503).end(); }
       await db.query(`INSERT INTO youpi_preview.preview_receipts(payment_id,delivery_id,status)
         VALUES ($1,$2,'MANUAL_REVIEW') ON CONFLICT (payment_id) DO NOTHING`,[row.id,event.deliveryId]);
+      if(order) gateway.apply([order],JSON.parse(raw));
       res.writeHead(204).end();
     } catch {res.writeHead(503).end();}
   });

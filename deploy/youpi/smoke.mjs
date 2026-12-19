@@ -52,6 +52,8 @@ try {
     assert.equal((await submit(origin,"wrong")).status,409);
     const first=await (await submit(origin,token)).json();
     assert.equal(first.status,"verifying");
+    assert.match(first.intent.mcc,/^[0-9]{4}$/);
+    assert.equal((await fetch(base+"/ready/intent")).status,204);
     assert.equal(first.settled,false);
     assert.deepEqual(await (await submit(origin,token)).json(),first);
     console.log("Checkout, origin, token, replay and manual review passed");

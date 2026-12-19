@@ -7,7 +7,7 @@ for(const [key,pkg] of Object.entries(apps)){
   const intent=link(uri,key,true);
   assert.equal(intent,uri.replace("upi:","intent:")+"#Intent;scheme=upi;"+(pkg?"package="+pkg+";":"")+"end");
   assert.equal(link(uri,key,false),uri);
-  assert.deepEqual(testIntent("simulation-ab123",key),{choice:key,reference:"ab123",amount:"1.00",currency:"INR"});
+  assert.deepEqual(testIntent("simulation-ab123",key,{vpa:"fixture@invalid",qr_name:"Test Merchant",mcc:"5411"}),{mcc:"5411",choice:key,reference:"ab123",amount:"1.00",currency:"INR"});
 }
 for(const bad of ["xxx","__proto__","any;end"])assert.throws(()=>link(uri,bad,true));
 for(const bad of [uri+"&am=5.00",uri+"#Intent",uri.replace("cu=INR","cu=USD"),uri.replace("1.00","0.00")])

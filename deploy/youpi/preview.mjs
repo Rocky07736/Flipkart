@@ -32,7 +32,7 @@ async function initialize() {
   }
 }
 if (storage) await initialize().catch(e=>console.warn("Neon preview",issue(e)));
-let manual, delivery, checkoutReady=false;
+let manual, delivery, checkoutReady=false, intentReady=false;
 const keys={apiKey:process.env.PREVIEW_MERCHANT_KEY,secret:process.env.PREVIEW_WEBHOOK_SECRET};
 delete process.env.PREVIEW_MERCHANT_KEY;
 delete process.env.PREVIEW_WEBHOOK_SECRET;
@@ -42,6 +42,7 @@ if (probe) storage.manual().then(async value=>{
     delivery=await storage.deliver(keys);
     const page=await renderCheckout(keys.apiKey);
     checkoutReady=page.includes("/checkout/simulate") && !page.includes("upi://");
+    intentReady=await storage.verifyIntents();
   }
 }).catch(e=>console.warn("Manual preview",issue(e)));
 process.chdir(fileURLToPath(new URL("./upstream/",import.meta.url)));
@@ -64,7 +65,7 @@ const health = async path => {
 };
 http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
-  res.setHeader("X-Preview-Version","qr-check-1");
+  res.setHeader("X-Preview-Version","merchant-1");
   if (req.url === "/health" && req.method === "GET") {
     try {
       await Promise.all([health("/health"),health("/api/v1/health")]);
@@ -80,6 +81,7 @@ http.createServer(async (req,res)=>{
   if (req.url === "/ready/manual" && req.method === "GET") return res.writeHead(manual ? 204 : 503).end();
   if (req.url === "/ready/delivery" && req.method === "GET") return res.writeHead(delivery ? 204 : 503).end();
   if(req.url==="/ready/checkout" && req.method==="GET") return res.writeHead(checkoutReady ? 204 : 503).end();
+  if(req.url==="/ready/intent" && req.method==="GET") return res.writeHead(intentReady ? 204 : 503).end();
   const auth=Buffer.from(req.headers.authorization || "");
   if (auth.length !== expected.length || !timingSafeEqual(auth,expected)) {
     res.writeHead(401,{"WWW-Authenticate":'Basic realm="YouPI preview"'}).end();

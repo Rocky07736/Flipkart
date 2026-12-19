@@ -1846,7 +1846,7 @@
           const result=await r.json();
           if(result.simulation!==true || result.settled!==false || result.status!=="verifying") throw Error();
           if(result.intent.choice!==choice.value) throw Error();
-          output.textContent="Under review. "+choice.selectedOptions[0].text+" link checked for INR "+result.intent.amount+". No payment taken.";
+          output.textContent="Under review. "+choice.selectedOptions[0].text+" link checked for INR "+result.intent.amount+" with MCC "+result.intent.mcc+". No payment taken.";
           action.textContent="Under review";
         }catch{
           output.textContent="Could not verify the simulation. Retry this test order.";

@@ -1,4 +1,4 @@
-import {testIntent} from "./intent.mjs";
+import {profile,testIntent} from "./intent.mjs";
 import ejs from "ejs";
 import {fileURLToPath} from "node:url";
 import {randomUUID,createHmac} from "node:crypto";
@@ -17,7 +17,7 @@ export function renderCheckout(key){
 }
 export async function simulate(db,keys,id,token,choice="any"){
   if(!/^simulation-[a-f0-9-]{36}$/.test(id) || token!==sign(keys.apiKey,id)) throw Error("Invalid simulation");
-  const intent=testIntent(id,choice);
+  const intent=testIntent(id,choice,await profile(db));
   const repo=new PreviewSessions(db);
   let session=await repo.createManual(id,100);
   if(session.status==="INITIATED") session=await repo.transition(session.id,"ACTIVE");

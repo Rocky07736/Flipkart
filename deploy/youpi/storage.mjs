@@ -16,7 +16,12 @@ export function storage(url) {
   if(opts.user!=="youpi_preview_app") throw Error("Use the dedicated preview login");
   const pool=new pg.Pool({...opts,max:2});
   pool.on("error",()=>console.error("Preview storage connection interrupted"));
-  return {checkout:async (...args)=>(await import("./storefront.mjs")).simulate(pool,...args),deliver:async keys=>(await import("./delivery.mjs")).deliverPreview(pool,keys),manual:()=>manualPreview(pool),run:()=>exercise(pool),inspect:()=>exercise(pool,true),close:()=>pool.end()};
+  return {async verifyIntents(){
+    const {profile,testIntent}=await import("./intent.mjs");
+    const merchant=await profile(pool);
+    for(const app of ["any","phonepe","gpay","paytm","bhim"]) testIntent("simulation-"+randomUUID(),app,merchant);
+    return true;
+  },checkout:async (...args)=>(await import("./storefront.mjs")).simulate(pool,...args),deliver:async keys=>(await import("./delivery.mjs")).deliverPreview(pool,keys),manual:()=>manualPreview(pool),run:()=>exercise(pool),inspect:()=>exercise(pool,true),close:()=>pool.end()};
 }
 
 // No shopper input, external transfers, or production merchant credentials.

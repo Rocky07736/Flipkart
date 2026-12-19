@@ -14,8 +14,8 @@ test("local gateway, checkout, signed notifications and reconciliation", async t
     ADMIN_PASSWORD:secret(),YOUPI_WEBHOOK_SECRET:secret(),YOUPI_TEST_ENABLED:"true",
     YOUPI_CHECKOUT_URL:"http://localhost:7000",BASE_CHECKOUT_URL:"http://localhost:7000",
     UPI_MERCHANT_NAME:"Test",UPI_ID:"test@bank",YOUPI_BIND_HOST:"127.0.0.1"});
-  const {Database,runMigrations,MerchantRepository} = await import("../.youpi/packages/db/src/index.js");
-  const {createPaymentApp} = await import("../.youpi/apps/payment-api/src/index.js");
+  const {Database,runMigrations,MerchantRepository} = await import("../deploy/youpi/upstream/packages/db/src/index.js");
+  const {createPaymentApp} = await import("../deploy/youpi/upstream/apps/payment-api/src/index.js");
   const db = new Database({inMemory:true});
   const merchant = runMigrations(db).defaultMerchant;
   env.YOUPI_MERCHANT_ID = merchant.id;

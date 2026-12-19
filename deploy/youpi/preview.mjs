@@ -63,7 +63,7 @@ const health = async path => {
 };
 http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
-  res.setHeader("X-Preview-Version","checkout-1");
+  res.setHeader("X-Preview-Version","intent-1");
   if (req.url === "/health" && req.method === "GET") {
     try {
       await Promise.all([health("/health"),health("/api/v1/health")]);
@@ -95,7 +95,7 @@ http.createServer(async (req,res)=>{
   if(req.url==="/checkout/simulate" && req.method==="POST"){
     if(!delivery || req.headers.origin!==origin || req.headers["x-preview"]!=="1") return res.writeHead(403).end();
     try{
-      const result=await storage.checkout(keys,req.headers["x-order-id"],req.headers["x-order-token"]);
+      const result=await storage.checkout(keys,req.headers["x-order-id"],req.headers["x-order-token"],req.headers["x-upi-app"]);
       res.writeHead(200,{"Content-Type":"application/json"}).end(JSON.stringify(result));
     }catch{res.writeHead(409).end();}
     return;

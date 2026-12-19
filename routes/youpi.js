@@ -141,7 +141,7 @@ admin.post("/test/start",limit(10),async (req,res)=>{
   const order = await store.create({
     id, checkoutKey:testKey, reference, paymentId:reference, items:[], amount:100,
     gateway:"youpi", provider:"direct", method:"MANUAL_UPI", status:"pending_payment",
-    payee:env.UPI_ID, payeeName:env.UPI_MERCHANT_NAME, createdAt:new Date().toISOString(),
+    payee:env.UPI_ID, payeeName:env.UPI_MERCHANT_NAME, mcc:env.UPI_MCC, createdAt:new Date().toISOString(),
     expiresAt:new Date(Date.now()+900000).toISOString()
   });
   res.redirect(303,"/admin/payments/test/"+encodeURIComponent(order.id));

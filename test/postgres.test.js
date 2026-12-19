@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const {randomUUID} = require("node:crypto");
 const {postgresOrders} = require("../lib/postgres-orders");
 const {recordClaim,reconcile} = require("../lib/youpi");
-const {PGlite} = require("../.youpi/pg-check/node_modules/@electric-sql/pglite");
+const {PGlite} = require("../deploy/youpi/node_modules/@electric-sql/pglite");
 
 test("Postgres persists a single checkout, rejects conflicts and enforces unique bank credits",async t=>{
   const db = new PGlite();

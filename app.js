@@ -95,7 +95,7 @@ async function renderCheckout(req,res,checkout,product) {
         checkoutKey:key, reference,
         ...(customer && {customer:true,delivery}),
         ...(direct && {provider:"direct",paymentId:reference,payee:process.env.UPI_ID,
-            payeeName:process.env.UPI_MERCHANT_NAME,expiresAt:new Date(Date.now()+600000).toISOString()}),
+            payeeName:process.env.UPI_MERCHANT_NAME,mcc:process.env.UPI_MCC,expiresAt:new Date(Date.now()+600000).toISOString()}),
         id: crypto.randomUUID(), gateway:"youpi", method:"MANUAL_UPI", items:checkout.items, amount:checkout.amount,
         status:"pending_payment", createdAt:new Date().toISOString()
     });

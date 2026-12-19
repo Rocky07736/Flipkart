@@ -1676,11 +1676,23 @@
         alt=""><span class="brand">Rocky Kumar</span><a class="account" href="/" aria-label="Account"><i
           class="fa-solid fa-user"></i></a></header>
     <main class="wrap">
+      <% if (order.simulation || order.customer) { %>
+      <label id="app-choice" class="qr-instruction" <%= order.simulation ? "" : "hidden" %> style="<%= order.simulation ? '' : 'display:none' %>">
+        <strong>Choose a UPI app</strong>
+        <select id="upi-app" style="padding:12px;font:inherit;background:white;color:#17202f;border:1px solid #d4dfed;border-radius:10px">
+          <option value="any">Any compatible UPI app</option>
+          <option value="phonepe">PhonePe</option>
+          <option value="gpay">Google Pay</option>
+          <option value="paytm">Paytm</option>
+          <option value="bhim">BHIM</option>
+        </select>
+      </label>
+      <% } %>
       <% if (order.simulation) { %>
       <h1 class="title">Test checkout</h1>
       <section class="security-card">
-        <div><strong>Simulation only ? No money will move</strong>
-          <p>Continue sends a simulated ?1 order for manual review. No UPI app, PIN or bank details are needed.</p>
+        <div><strong>UPI Intent test &middot; No money will move</strong>
+          <p>Choose an app to test its Android link for &#8377;1. This simulation checks the link without opening an app.</p>
           <p id="status" role="status">Ready to test</p>
           <small>Order <%= order.id %></small>
         </div>
@@ -1823,22 +1835,26 @@
       const output=document.getElementById("status");
       action.onclick=async()=>{
         action.disabled=true;
-        output.textContent="Sending test order?";
+        output.textContent="Checking UPI Intent...";
         try {
+          const choice=document.getElementById("upi-app");
+          choice.disabled=true;
           const r=await fetch("/checkout/simulate",{method:"POST",headers:{
-            "X-Preview":"1","X-Order-Id":"<%= order.id %>","X-Order-Token":"<%= order.previewToken %>"
+            "X-Preview":"1","X-UPI-App":choice.value,"X-Order-Id":"<%= order.id %>","X-Order-Token":"<%= order.previewToken %>"
           }});
           if(!r.ok) throw Error();
           const result=await r.json();
           if(result.simulation!==true || result.settled!==false || result.status!=="verifying") throw Error();
-          output.textContent="Under review ? Simulated webhook received. No payment taken.";
+          if(result.intent.choice!==choice.value) throw Error();
+          output.textContent="Under review. "+choice.selectedOptions[0].text+" link checked for INR "+result.intent.amount+". No payment taken.";
           action.textContent="Under review";
         }catch{
           output.textContent="Could not verify the simulation. Retry this test order.";
+          document.getElementById("upi-app").disabled=false;
           action.disabled=false;
         }
       };
     </script>
-    <% } else { %><script src="/js/youpi.js?v=2"></script><% } %>
+    <% } else { %><script src="/js/upi-intent.js"></script><script src="/js/youpi.js?v=3"></script><% } %>
 </body>
 </html>

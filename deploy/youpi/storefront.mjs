@@ -1,3 +1,4 @@
+import {testIntent} from "./intent.mjs";
 import ejs from "ejs";
 import {fileURLToPath} from "node:url";
 import {randomUUID,createHmac} from "node:crypto";
@@ -14,8 +15,9 @@ export function renderCheckout(key){
     order:{id,previewToken:sign(key,id),simulation:true}
   });
 }
-export async function simulate(db,keys,id,token){
+export async function simulate(db,keys,id,token,choice="any"){
   if(!/^simulation-[a-f0-9-]{36}$/.test(id) || token!==sign(keys.apiKey,id)) throw Error("Invalid simulation");
+  const intent=testIntent(id,choice);
   const repo=new PreviewSessions(db);
   let session=await repo.createManual(id,100);
   if(session.status==="INITIATED") session=await repo.transition(session.id,"ACTIVE");
@@ -27,5 +29,5 @@ export async function simulate(db,keys,id,token){
   const receipt=await deliverPreview(db,keys,false,order);
   if(order.status!=="verifying" || order.deliveries.length!==1 || order.claim!==fixture || receipt.receipts!==1)
     throw Error("Missing review");
-  return {simulation:true,status:"verifying",settled:false,paymentId:session.id};
+  return {intent,simulation:true,status:"verifying",settled:false,paymentId:session.id};
 }

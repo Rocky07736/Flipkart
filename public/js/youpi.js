@@ -11,6 +11,14 @@
   const androidChrome = /Android/i.test(navigator.userAgent) && /Chrome\//.test(navigator.userAgent) &&
     !/; wv\)|FBAN|FBAV|Instagram|SamsungBrowser|EdgA|OPR\//i.test(navigator.userAgent);
   const hint = document.querySelector("#qr-payment-instruction span");
+  const choice=el("upi-app");
+  if(choice && androidChrome && isDirect) {
+    el("app-choice").hidden=false;
+    el("app-choice").style.display="flex";
+    choice.onchange=()=>{
+      if(expires>Date.now() && !submitted) button.href=window.upiIntentLink(app.href,choice.value,true);
+    };
+  }
   let expires = 0, timer, generation = 0;
   let launched = false, submitted = false;
 
@@ -68,9 +76,7 @@
     app.href = result.uri;
     if (isDirect) {
       // Use a real user-tapped link. Keep the standard UPI URI on the alternate link and QR.
-      button.href = androidChrome
-        ? result.uri.replace(/^upi:/,"intent:") + "#Intent;scheme=upi;end"
-        : result.uri;
+      button.href = window.upiIntentLink(result.uri,choice?.value || "any",androidChrome);
     }
     button.removeAttribute("aria-disabled");
     document.querySelector(".qr-img").src = el("download-qr").href = result.qr;

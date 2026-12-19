@@ -8,15 +8,18 @@ const port = Number(process.env.PORT || 10000);
 if (!password || password.length < 32 || !/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin))
   throw Error("Preview requires a Render HTTPS origin and generated password");
 delete process.env.PREVIEW_PASSWORD;
-import {previewUrl, issue} from "./preview-config.mjs";
-let storage, probe, startup, problem;
+import {previewSource, validate, issue} from "./preview-config.mjs";
+let storage, probe, startup, problem, source;
 try {
-  const url=previewUrl(process.env);
+  const selected=previewSource(process.env);
+  source=selected.source;
+  const url=selected.value;
   if (!url) problem="missing_YOUPI_PREVIEW_DATABASE_URL";
+  else if (validate(url)) problem=validate(url);
   else {
     const {storage:create}=await import("./storage.mjs");
     try { storage=create(url); }
-    catch { problem="invalid_preview_url_or_login"; }
+    catch { problem="driver_or_encoding_error"; }
   }
 } catch { problem="preview_configuration_error"; }
 delete process.env.YOUPI_PREVIEW_DATABASE_URL;
@@ -47,7 +50,7 @@ const health = async path => {
 };
 http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
-  res.setHeader("X-Preview-Version","storage-2");
+  res.setHeader("X-Preview-Version","storage-3");
   if (req.url === "/health" && req.method === "GET") {
     try {
       await Promise.all([health("/health"),health("/api/v1/health")]);
@@ -68,7 +71,7 @@ http.createServer(async (req,res)=>{
   if (req.method !== "GET") return res.writeHead(405).end();
   if (req.url === "/storage") {
     res.setHeader("Content-Type","application/json");
-    if (!storage) return res.writeHead(503).end(JSON.stringify({configured:false,reason:problem}));
+    if (!storage) return res.writeHead(503).end(JSON.stringify({configured:false,reason:problem,source}));
     try {
       await initialize();
       const check=await storage.inspect();

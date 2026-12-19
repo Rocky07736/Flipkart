@@ -13,3 +13,8 @@ assert.equal(previewUrl({},read({"/etc/secrets/RockyYoupiPreview.env":key+'="'+f
 assert.equal(previewUrl({},read({"/etc/secrets/.env":"DATABASE_URL="+fake})),"");
 assert.equal(issue({code:"28P01",message:fake}),"login_rejected");
 console.log("Configuration checks passed");
+import {validate} from "./preview-config.mjs";
+assert.equal(previewUrl({[key]:"old"},read({"/etc/secrets/RockyYoupiPreview.env":key+"="+fake})),fake);
+assert.equal(validate(fake),"wrong_database_user");
+assert.equal(validate("broken"),"malformed_url");
+assert.equal(validate(fake.replace("fixture","youpi_preview_app")),null);

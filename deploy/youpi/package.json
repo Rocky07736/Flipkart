@@ -1,0 +1,1 @@
+{"name":"youpi-storage-preview","private":true,"dependencies":{"pg":"8.23.1"},"devDependencies":{"@electric-sql/pglite":"0.6.3"}}

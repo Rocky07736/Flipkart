@@ -14,3 +14,18 @@ to this preview.
 
 For a local check use Node 24.22.1 or newer in the 24 series. From deploy/youpi
 run bash build.sh followed by node smoke.mjs. Use a clean upstream checkout.
+
+## Neon storage test
+
+Set YOUPI_PREVIEW_DATABASE_URL only on the preview service using the restricted
+preview login. Never use the storefront owner URL. The protected /storage route
+checks a single synthetic cancellation saved at startup. It returns 503 until
+configured. Repeated starts must report the same session ID and one event.
+The test uses the upstream session mapper and state machine. Upstream API
+repositories still use SQLite. No cancellation webhook is delivered.
+
+For a fresh isolated database only, provision.mjs needs the owner DATABASE_URL,
+DATABASE_URL_UNPOOLED and a new PREVIEW_SECRET_FILE outside Git. It creates the
+schema and login once. Run npm ci --ignore-scripts and node postgres-check.mjs
+for an in-memory schema test after fetching upstream. Never run provisioning
+on every build.

@@ -8,6 +8,10 @@ const port = Number(process.env.PORT || 10000);
 if (!password || password.length < 32 || !/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin))
   throw Error("Preview requires a Render HTTPS origin and generated password");
 delete process.env.PREVIEW_PASSWORD;
+const databaseUrl=process.env.YOUPI_PREVIEW_DATABASE_URL;
+delete process.env.YOUPI_PREVIEW_DATABASE_URL;
+const storage=databaseUrl ? (await import("./storage.mjs")).storage(databaseUrl) : null;
+const probe=storage ? await storage.run() : null;
 process.chdir(fileURLToPath(new URL("./upstream/",import.meta.url)));
 Object.assign(process.env, {
   NODE_ENV:"production", YOUPI_MODE:"production", YOUPI_BIND_HOST:"127.0.0.1",
@@ -41,7 +45,17 @@ http.createServer(async (req,res)=>{
     return;
   }
   if (req.method !== "GET") return res.writeHead(405).end();
-  if (req.url === "/") return res.end("Rocky Kumar - YouPI read-only preview. No payments. Check /health and /api/v1/health.");
+  if (req.url === "/storage") {
+    res.setHeader("Content-Type","application/json");
+    if (!storage) return res.writeHead(503).end(JSON.stringify({configured:false}));
+    try {
+      const check=await storage.inspect();
+      if (check.id !== probe.id) throw Error("Session changed");
+      res.end(JSON.stringify(check));
+    } catch { res.writeHead(503).end(JSON.stringify({available:false})); }
+    return;
+  }
+  if (req.url === "/") return res.end("Rocky Kumar - YouPI read-only preview. No payments. Check /health, /api/v1/health and /storage.");
   if (!["/api/v1/health","/youpi.js"].includes(req.url)) return res.writeHead(404).end();
   try {
     const r=await fetch("http://127.0.0.1:7000"+req.url,{signal:AbortSignal.timeout(5000),redirect:"error"});

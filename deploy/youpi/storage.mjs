@@ -16,7 +16,14 @@ export function storage(url) {
   if(opts.user!=="youpi_preview_app") throw Error("Use the dedicated preview login");
   const pool=new pg.Pool({...opts,max:2});
   pool.on("error",()=>console.error("Preview storage connection interrupted"));
-  return {async verifyIntents(){
+  return {async trial(start=false){
+    const {trial,launch,renderTrial}=await import("./trial.mjs");
+    const data=await trial(pool,start);
+    if(!start) return renderTrial(data);
+    const target=await launch(pool);
+    if(!target) return null;
+    return {target,reference:data.row.reference.replaceAll("-",""),remaining:Math.max(0,data.row.created_at.getTime()+900000-Date.now())};
+  },async verifyIntents(){
     const {profile,testIntent}=await import("./intent.mjs");
     const merchant=await profile(pool);
     for(const app of ["any","phonepe","gpay","paytm","bhim"]) testIntent("simulation-"+randomUUID(),app,merchant);

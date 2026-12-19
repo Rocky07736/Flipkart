@@ -32,7 +32,7 @@ async function initialize() {
   }
 }
 if (storage) await initialize().catch(e=>console.warn("Neon preview",issue(e)));
-let manual, delivery, checkoutReady=false, intentReady=false;
+let trialReady=false, manual, delivery, checkoutReady=false, intentReady=false;
 const keys={apiKey:process.env.PREVIEW_MERCHANT_KEY,secret:process.env.PREVIEW_WEBHOOK_SECRET};
 delete process.env.PREVIEW_MERCHANT_KEY;
 delete process.env.PREVIEW_WEBHOOK_SECRET;
@@ -43,6 +43,7 @@ if (probe) storage.manual().then(async value=>{
     const page=await renderCheckout(keys.apiKey);
     checkoutReady=page.includes("/checkout/simulate") && !page.includes("upi://");
     intentReady=await storage.verifyIntents();
+    trialReady=(await storage.trial()).includes("PhonePe merchant test");
   }
 }).catch(e=>console.warn("Manual preview",issue(e)));
 process.chdir(fileURLToPath(new URL("./upstream/",import.meta.url)));
@@ -65,7 +66,7 @@ const health = async path => {
 };
 http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
-  res.setHeader("X-Preview-Version","merchant-1");
+  res.setHeader("X-Preview-Version","trial-1");
   if (req.url === "/health" && req.method === "GET") {
     try {
       await Promise.all([health("/health"),health("/api/v1/health")]);
@@ -82,6 +83,7 @@ http.createServer(async (req,res)=>{
   if (req.url === "/ready/delivery" && req.method === "GET") return res.writeHead(delivery ? 204 : 503).end();
   if(req.url==="/ready/checkout" && req.method==="GET") return res.writeHead(checkoutReady ? 204 : 503).end();
   if(req.url==="/ready/intent" && req.method==="GET") return res.writeHead(intentReady ? 204 : 503).end();
+  if(req.url==="/ready/trial" && req.method==="GET") return res.writeHead(trialReady ? 204 : 503).end();
   const auth=Buffer.from(req.headers.authorization || "");
   if (auth.length !== expected.length || !timingSafeEqual(auth,expected)) {
     res.writeHead(401,{"WWW-Authenticate":'Basic realm="YouPI preview"'}).end();
@@ -95,6 +97,23 @@ http.createServer(async (req,res)=>{
       res.writeHead(200,{"Content-Type":html?"text/html; charset=utf-8":"application/javascript",
         "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",
         "Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"}).end(body);
+    } catch {res.writeHead(503).end();}
+    return;
+  }
+  if(req.url==="/merchant-test" && req.method==="GET"){
+    if(!trialReady) return res.writeHead(503).end("Please wait for startup");
+    try{
+      const html=await storage.trial();
+      res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer"}).end(html);
+    }catch{res.writeHead(503).end();}
+    return;
+  }
+  if(req.url==="/merchant-test/prepare" && req.method==="POST"){
+    if(!trialReady || req.headers.origin!==origin || req.headers["x-trial"]!=="1") return res.writeHead(403).end();
+    try{
+      const data=await storage.trial(true);
+      if(!data || !data.remaining) return res.writeHead(409).end();
+      res.writeHead(200,{"Content-Type":"application/json","X-Remaining-Ms":data.remaining}).end(JSON.stringify(data));
     } catch {res.writeHead(503).end();}
     return;
   }

@@ -1,4 +1,5 @@
 import {renderCheckout} from "./storefront.mjs";
+import {readFileSync} from "node:fs";
 import http from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -63,7 +64,7 @@ const health = async path => {
 };
 http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
-  res.setHeader("X-Preview-Version","intent-1");
+  res.setHeader("X-Preview-Version","qr-check-1");
   if (req.url === "/health" && req.method === "GET") {
     try {
       await Promise.all([health("/health"),health("/api/v1/health")]);
@@ -82,6 +83,17 @@ http.createServer(async (req,res)=>{
   const auth=Buffer.from(req.headers.authorization || "");
   if (auth.length !== expected.length || !timingSafeEqual(auth,expected)) {
     res.writeHead(401,{"WWW-Authenticate":'Basic realm="YouPI preview"'}).end();
+    return;
+  }
+  if(req.method==="GET" && ["/qr-check","/qr-reader.js","/qr-check.js"].includes(req.url)){
+    const html=req.url==="/qr-check";
+    const file=html?"qr-check.html":req.url==="/qr-reader.js"?"node_modules/jsqr/dist/jsQR.js":"qr-check.js";
+    try{
+      const body=readFileSync(new URL(file,import.meta.url));
+      res.writeHead(200,{"Content-Type":html?"text/html; charset=utf-8":"application/javascript",
+        "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",
+        "Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"}).end(body);
+    } catch {res.writeHead(503).end();}
     return;
   }
   if(req.url==="/checkout" && req.method==="GET"){

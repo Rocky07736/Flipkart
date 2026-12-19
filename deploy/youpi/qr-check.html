@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check merchant QR</title>
+<style>
+body{font:17px/1.5 system-ui;background:#f3f6fb;color:#17202f;margin:0}
+main{max-width:440px;margin:6vh auto;background:white;padding:24px;border-radius:18px}
+h1{font-size:26px;margin:0}p{color:#40516a}input{max-width:100%}input::file-selector-button{background:#175acf;color:white;font:inherit;border:0;border-radius:10px;padding:12px}output{white-space:pre-line;display:block;overflow-wrap:anywhere;font-weight:600;margin-top:24px}
+</style></head><body><main><h1>Check merchant QR</h1>
+<p>Select the QR downloaded from PhonePe Business or a screenshot cropped to the code.</p>
+<p>The image stays on this device. No payment will open.</p>
+<input type="file" id="file" accept="image/*" aria-label="Choose merchant QR image">
+<output id="result" aria-live="polite"></output></main>
+<script src="/qr-reader.js"></script><script src="/qr-check.js"></script></body></html>

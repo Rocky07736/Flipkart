@@ -2,7 +2,7 @@ import {postgresSchema} from "./postgres-schema.mjs";
 import {config,storage} from "./storage.mjs";
 import pg from "pg";
 import {randomBytes} from "node:crypto";
-import {writeFileSync,existsSync} from "node:fs";
+import {writeFileSync,existsSync,readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 
 const file=process.env.PREVIEW_SECRET_FILE;
@@ -26,6 +26,7 @@ try {
     GRANT SELECT,INSERT ON payment_webhook_outbox TO youpi_preview_app;
   `);
   await db.query("INSERT INTO merchants(id,business_name,slug,contact_email,contact_phone,webhook_secret) VALUES ('preview','Simulation','preview','test@example.invalid','0000000000',$1)",[randomBytes(32).toString("hex")]);
+  await db.query(readFileSync(new URL("./manual-review.sql",import.meta.url),"utf8"));
   const access=await db.query("SELECT has_table_privilege('youpi_preview_app','public.store_orders','SELECT,INSERT,UPDATE,DELETE') AS allowed");
   assert.equal(access.rows[0].allowed,false);
   writeFileSync(file,"YOUPI_PREVIEW_DATABASE_URL="+url.href+"\n",{flag:"wx",mode:0o600});

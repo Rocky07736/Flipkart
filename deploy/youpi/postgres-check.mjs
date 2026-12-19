@@ -21,6 +21,10 @@ try {
   await db.exec("CREATE SCHEMA youpi_preview; SET search_path TO youpi_preview");
   await db.exec(postgresSchema());
   await db.exec("CREATE UNIQUE INDEX preview_request ON payment_sessions(merchant_id,idempotency_key); INSERT INTO merchants(id,business_name,slug,contact_email,contact_phone,webhook_secret) VALUES ('preview','Simulation','preview','test@example.invalid','0000000000','unused')");
+  const {checkCheckout}=await import("./checkout-check.mjs");
+  await db.exec("CREATE UNIQUE INDEX preview_claim ON payment_sessions(merchant_id,customer_utr) WHERE customer_utr IS NOT NULL");
+  await checkCheckout(db);
+  await checkCheckout(db);
   const original=await exercise(db);
   assert.deepEqual(await exercise(db),original);
   console.log("Schema, repeat migration, rollback and duplicate event checks passed");

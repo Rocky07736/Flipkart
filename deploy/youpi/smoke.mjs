@@ -22,12 +22,20 @@ try {
   }
   assert.equal((await fetch(base+"/")).status,401);
   assert.equal((await fetch(base+"/storage")).status,401);
+  assert.equal((await fetch(base+"/simulation")).status,401);
   const ready=await fetch(base+"/ready");
   assert.equal(ready.status,process.env.YOUPI_PREVIEW_DATABASE_URL ? 204 : 503);
   assert.equal(await ready.text(),"");
   const storage=await fetch(base+"/storage",{headers});
   if(process.env.YOUPI_PREVIEW_DATABASE_URL) {
     assert.equal(storage.status,200);
+    for(let i=0;i<60;i++){
+      if ((await fetch(base+"/ready/manual")).status===204) break;
+      await new Promise(f=>setTimeout(f,500));
+    }
+    const review=await (await fetch(base+"/simulation",{headers})).json();
+    assert.equal(review.status,"MANUAL_REVIEW");
+    assert.equal(review.settled,false);
     assert.equal((await storage.json()).status,"CANCELLED");
   } else assert.equal(storage.status,503);
   console.log("Storage authorization and configuration passed");

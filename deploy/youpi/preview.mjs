@@ -30,6 +30,8 @@ async function initialize() {
   }
 }
 if (storage) await initialize().catch(e=>console.warn("Neon preview",issue(e)));
+let manual;
+if (probe) storage.manual().then(value=>{manual=value;}).catch(e=>console.warn("Manual preview",issue(e)));
 process.chdir(fileURLToPath(new URL("./upstream/",import.meta.url)));
 Object.assign(process.env, {
   NODE_ENV:"production", YOUPI_MODE:"production", YOUPI_BIND_HOST:"127.0.0.1",
@@ -50,7 +52,7 @@ const health = async path => {
 };
 http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
-  res.setHeader("X-Preview-Version","storage-3");
+  res.setHeader("X-Preview-Version","manual-1");
   if (req.url === "/health" && req.method === "GET") {
     try {
       await Promise.all([health("/health"),health("/api/v1/health")]);
@@ -63,12 +65,17 @@ http.createServer(async (req,res)=>{
     res.writeHead(probe?.simulation && probe.status==="CANCELLED" && probe.queuedEvents===1 ? 204 : 503).end();
     return;
   }
+  if (req.url === "/ready/manual" && req.method === "GET") return res.writeHead(manual ? 204 : 503).end();
   const auth=Buffer.from(req.headers.authorization || "");
   if (auth.length !== expected.length || !timingSafeEqual(auth,expected)) {
     res.writeHead(401,{"WWW-Authenticate":'Basic realm="YouPI preview"'}).end();
     return;
   }
   if (req.method !== "GET") return res.writeHead(405).end();
+  if (req.url === "/simulation") {
+    res.setHeader("Content-Type","application/json");
+    return res.writeHead(manual ? 200 : 503).end(JSON.stringify(manual || {available:false}));
+  }
   if (req.url === "/storage") {
     res.setHeader("Content-Type","application/json");
     if (!storage) return res.writeHead(503).end(JSON.stringify({configured:false,reason:problem,source}));
@@ -80,7 +87,7 @@ http.createServer(async (req,res)=>{
     } catch (e) { res.writeHead(503).end(JSON.stringify({configured:true,available:false,reason:issue(e)})); }
     return;
   }
-  if (req.url === "/") return res.end("Rocky Kumar - YouPI read-only preview. No payments. Check /health, /api/v1/health and /storage.");
+  if (req.url === "/") return res.end("Rocky Kumar - YouPI read-only preview. No payments. Check /health, /api/v1/health /storage and /simulation.");
   if (!["/api/v1/health","/youpi.js"].includes(req.url)) return res.writeHead(404).end();
   try {
     const r=await fetch("http://127.0.0.1:7000"+req.url,{signal:AbortSignal.timeout(5000),redirect:"error"});

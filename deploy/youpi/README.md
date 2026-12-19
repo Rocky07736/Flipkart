@@ -29,3 +29,14 @@ DATABASE_URL_UNPOOLED and a new PREVIEW_SECRET_FILE outside Git. It creates the
 schema and login once. Run npm ci --ignore-scripts and node postgres-check.mjs
 for an in-memory schema test after fetching upstream. Never run provisioning
 on every build.
+
+## Manual UPI simulation
+
+The PostgreSQL adapter runs a fixed synthetic manual review on startup.
+The protected /simulation response contains the startup result. /ready/manual
+returns 204 after the adapter verifies one review event. There is no bank
+transfer or external webhook dispatch. The simulated reference is synthetic.
+The local checkout-check.mjs harness uses temporary credentials on loopback
+and the storefront client. It is not an exposed customer API.
+For an existing preview database apply manual-review.sql once as its owner.
+The local integration suite runs with node postgres-check.mjs after npm ci.

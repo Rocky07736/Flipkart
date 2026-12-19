@@ -16,7 +16,7 @@ export function storage(url) {
   if(opts.user!=="youpi_preview_app") throw Error("Use the dedicated preview login");
   const pool=new pg.Pool({...opts,max:2});
   pool.on("error",()=>console.error("Preview storage connection interrupted"));
-  return {run:()=>exercise(pool),inspect:()=>exercise(pool,true),close:()=>pool.end()};
+  return {manual:()=>manualPreview(pool),run:()=>exercise(pool),inspect:()=>exercise(pool,true),close:()=>pool.end()};
 }
 
 // No shopper input, external transfers, or production merchant credentials.
@@ -40,4 +40,16 @@ export async function exercise(db,readOnly=false) {
   const events=await db.query("SELECT event_type FROM youpi_preview.payment_webhook_outbox WHERE payment_id=$1",[saved.id]);
   if(saved.status!=="CANCELLED" || events.rows.length!==1 || events.rows[0].event_type!=="CANCELLED") throw Error("Cancellation mismatch");
   return {storage:"PostgreSQL",simulation:true,id:saved.id,status:saved.status,queuedEvents:1};
+}
+
+import {PreviewSessions} from "./sessions.mjs";
+export async function manualPreview(db) {
+  const repo=new PreviewSessions(db);
+  let session=await repo.createManual("simulation-manual-v1",100);
+  if(session.status==="INITIATED") session=await repo.transition(session.id,"ACTIVE");
+  if(session.status==="ACTIVE") session=await repo.transition(session.id,"MANUAL_REVIEW","000000000001");
+  if(session.status!=="MANUAL_REVIEW" || session.customerUtr!=="000000000001") throw Error("Unexpected manual test state");
+  const events=await db.query("SELECT event_type FROM youpi_preview.payment_webhook_outbox WHERE payment_id=$1",[session.id]);
+  if(events.rows.length!==1 || events.rows[0].event_type!=="MANUAL_REVIEW") throw Error("Unexpected review event");
+  return {simulation:true,storage:"PostgreSQL",status:session.status,queuedEvents:1,settled:false};
 }

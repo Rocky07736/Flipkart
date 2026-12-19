@@ -1,0 +1,51 @@
+import http from "node:http";
+import { timingSafeEqual } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+
+const { PREVIEW_PASSWORD: password, RENDER_EXTERNAL_URL: origin } = process.env;
+const port = Number(process.env.PORT || 10000);
+if (!password || password.length < 32 || !/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin))
+  throw Error("Preview requires a Render HTTPS origin and generated password");
+delete process.env.PREVIEW_PASSWORD;
+process.chdir(fileURLToPath(new URL("./upstream/",import.meta.url)));
+Object.assign(process.env, {
+  NODE_ENV:"production", YOUPI_MODE:"production", YOUPI_BIND_HOST:"127.0.0.1",
+  BASE_PAYMENT_API_URL:"http://127.0.0.1:6100", BASE_CHECKOUT_URL:origin,
+  CHECKOUT_PUBLIC_URL:origin, YOUPI_ALLOWED_ORIGINS:origin, YOUPI_ALLOWED_RETURN_ORIGINS:origin,
+  SQLITE_DB_PATH:resolve("data/preview.sqlite"), USE_SQLITE_FALLBACK:"true",
+  DEFAULT_APP_NAME:"Rocky Kumar - Test only", DEFAULT_TRUST_BADGE_TEXT:"Testing only",
+  DEFAULT_FOOTER_GUARANTEE:"Experimental preview. Do not send money."
+});
+const {startServer}=await import("./upstream/apps/payment-api/src/index.js");
+const {startCheckoutServer}=await import("./upstream/apps/checkout-portal/src/index.js");
+await startServer(6100);
+await startCheckoutServer(7000);
+const expected = Buffer.from("Basic "+Buffer.from("preview:"+password).toString("base64"));
+const health = async path => {
+  const r = await fetch("http://127.0.0.1:7000"+path,{signal:AbortSignal.timeout(3000)});
+  if (!r.ok || (await r.json()).status !== "UP") throw Error("Service unavailable");
+};
+http.createServer(async (req,res)=>{
+  res.setHeader("Cache-Control","no-store");
+  if (req.url === "/health" && req.method === "GET") {
+    try {
+      await Promise.all([health("/health"),health("/api/v1/health")]);
+      res.end("OK");
+    } catch { res.writeHead(503).end("Unavailable"); }
+    return;
+  }
+  const auth=Buffer.from(req.headers.authorization || "");
+  if (auth.length !== expected.length || !timingSafeEqual(auth,expected)) {
+    res.writeHead(401,{"WWW-Authenticate":'Basic realm="YouPI preview"'}).end();
+    return;
+  }
+  if (req.method !== "GET") return res.writeHead(405).end();
+  if (req.url === "/") return res.end("Rocky Kumar - YouPI read-only preview. No payments. Check /health and /api/v1/health.");
+  if (!["/api/v1/health","/youpi.js"].includes(req.url)) return res.writeHead(404).end();
+  try {
+    const r=await fetch("http://127.0.0.1:7000"+req.url,{signal:AbortSignal.timeout(5000),redirect:"error"});
+    const body=await r.text();
+    res.writeHead(r.status,{"Content-Type":r.headers.get("content-type") || "text/plain"}).end(body);
+  } catch { res.writeHead(503).end(); }
+}).listen(port,process.env.RENDER === "true" ? "0.0.0.0" : "127.0.0.1");

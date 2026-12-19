@@ -27,6 +27,7 @@ try {
   `);
   await db.query("INSERT INTO merchants(id,business_name,slug,contact_email,contact_phone,webhook_secret) VALUES ('preview','Simulation','preview','test@example.invalid','0000000000',$1)",[randomBytes(32).toString("hex")]);
   await db.query(readFileSync(new URL("./manual-review.sql",import.meta.url),"utf8"));
+  await db.query(readFileSync(new URL("./webhook.sql",import.meta.url),"utf8"));
   const access=await db.query("SELECT has_table_privilege('youpi_preview_app','public.store_orders','SELECT,INSERT,UPDATE,DELETE') AS allowed");
   assert.equal(access.rows[0].allowed,false);
   writeFileSync(file,"YOUPI_PREVIEW_DATABASE_URL="+url.href+"\n",{flag:"wx",mode:0o600});

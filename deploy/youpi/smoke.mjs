@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import assert from "node:assert/strict";
 const password=randomBytes(32).toString("hex");
 const server=spawn(process.execPath,["preview.mjs"],{env:{PATH:process.env.PATH,SystemRoot:process.env.SystemRoot,
+  PREVIEW_MERCHANT_KEY:randomBytes(32).toString("hex"),PREVIEW_WEBHOOK_SECRET:randomBytes(32).toString("hex"),
   YOUPI_PREVIEW_DATABASE_URL:process.env.YOUPI_PREVIEW_DATABASE_URL,PORT:"18219",RENDER_EXTERNAL_URL:"https://example-preview.onrender.com",PREVIEW_PASSWORD:password},
   stdio:["ignore","ignore","pipe"]});
 let errors="";
@@ -30,12 +31,14 @@ try {
   if(process.env.YOUPI_PREVIEW_DATABASE_URL) {
     assert.equal(storage.status,200);
     for(let i=0;i<60;i++){
-      if ((await fetch(base+"/ready/manual")).status===204) break;
+      if ((await fetch(base+"/ready/delivery")).status===204) break;
       await new Promise(f=>setTimeout(f,500));
     }
     const review=await (await fetch(base+"/simulation",{headers})).json();
     assert.equal(review.status,"MANUAL_REVIEW");
     assert.equal(review.settled,false);
+    assert.equal(review.webhook.receipts,1);
+    assert.equal(review.webhook.authenticated,true);
     assert.equal((await storage.json()).status,"CANCELLED");
   } else assert.equal(storage.status,503);
   console.log("Storage authorization and configuration passed");

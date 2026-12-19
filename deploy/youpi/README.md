@@ -40,3 +40,12 @@ The local checkout-check.mjs harness uses temporary credentials on loopback
 and the storefront client. It is not an exposed customer API.
 For an existing preview database apply manual-review.sql once as its owner.
 The local integration suite runs with node postgres-check.mjs after npm ci.
+
+## Webhook check
+
+Apply webhook.sql to existing preview schemas as owner. Render generates
+PREVIEW_MERCHANT_KEY and PREVIEW_WEBHOOK_SECRET independently. The startup
+simulation checks them with a loopback-only HTTP receiver. The receiver exits
+after the test. A successful receipt does not authorize fulfillment.
+The authenticated /simulation report includes webhook results. /ready/delivery
+returns 204 when the test succeeds. No live account or remote callback is used.

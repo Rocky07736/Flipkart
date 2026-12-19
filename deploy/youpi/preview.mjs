@@ -30,8 +30,14 @@ async function initialize() {
   }
 }
 if (storage) await initialize().catch(e=>console.warn("Neon preview",issue(e)));
-let manual;
-if (probe) storage.manual().then(value=>{manual=value;}).catch(e=>console.warn("Manual preview",issue(e)));
+let manual, delivery;
+const keys={apiKey:process.env.PREVIEW_MERCHANT_KEY,secret:process.env.PREVIEW_WEBHOOK_SECRET};
+delete process.env.PREVIEW_MERCHANT_KEY;
+delete process.env.PREVIEW_WEBHOOK_SECRET;
+if (probe) storage.manual().then(async value=>{
+  manual=value;
+  if(keys.apiKey && keys.secret) delivery=await storage.deliver(keys);
+}).catch(e=>console.warn("Manual preview",issue(e)));
 process.chdir(fileURLToPath(new URL("./upstream/",import.meta.url)));
 Object.assign(process.env, {
   NODE_ENV:"production", YOUPI_MODE:"production", YOUPI_BIND_HOST:"127.0.0.1",
@@ -52,7 +58,7 @@ const health = async path => {
 };
 http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
-  res.setHeader("X-Preview-Version","manual-1");
+  res.setHeader("X-Preview-Version","delivery-1");
   if (req.url === "/health" && req.method === "GET") {
     try {
       await Promise.all([health("/health"),health("/api/v1/health")]);
@@ -66,6 +72,7 @@ http.createServer(async (req,res)=>{
     return;
   }
   if (req.url === "/ready/manual" && req.method === "GET") return res.writeHead(manual ? 204 : 503).end();
+  if (req.url === "/ready/delivery" && req.method === "GET") return res.writeHead(delivery ? 204 : 503).end();
   const auth=Buffer.from(req.headers.authorization || "");
   if (auth.length !== expected.length || !timingSafeEqual(auth,expected)) {
     res.writeHead(401,{"WWW-Authenticate":'Basic realm="YouPI preview"'}).end();
@@ -74,7 +81,7 @@ http.createServer(async (req,res)=>{
   if (req.method !== "GET") return res.writeHead(405).end();
   if (req.url === "/simulation") {
     res.setHeader("Content-Type","application/json");
-    return res.writeHead(manual ? 200 : 503).end(JSON.stringify(manual || {available:false}));
+    return res.writeHead(manual ? 200 : 503).end(JSON.stringify(manual ? {...manual,webhook:delivery || {available:false}} : {available:false}));
   }
   if (req.url === "/storage") {
     res.setHeader("Content-Type","application/json");

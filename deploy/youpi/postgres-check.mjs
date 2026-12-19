@@ -25,6 +25,17 @@ try {
   await db.exec("CREATE UNIQUE INDEX preview_claim ON payment_sessions(merchant_id,customer_utr) WHERE customer_utr IS NOT NULL");
   await checkCheckout(db);
   await checkCheckout(db);
+  const {readFileSync}=await import("node:fs");
+  const {randomBytes}=await import("node:crypto");
+  const {deliverPreview}=await import("./delivery.mjs");
+  await db.exec("CREATE ROLE youpi_preview_app;");
+  await db.exec(readFileSync("./webhook.sql","utf8"));
+  const keys={apiKey:randomBytes(32).toString("hex"),secret:randomBytes(32).toString("hex")};
+  const receipt=await deliverPreview(db,keys,true);
+  assert.equal(receipt.settled,false);
+  assert.deepEqual(await deliverPreview(db,keys),receipt);
+  assert.equal((await db.query("SELECT attempt_count FROM webhook_deliveries")).rows[0].attempt_count,2);
+  console.log("Merchant auth, signed delivery, retry and replay checks passed");
   const original=await exercise(db);
   assert.deepEqual(await exercise(db),original);
   console.log("Schema, repeat migration, rollback and duplicate event checks passed");

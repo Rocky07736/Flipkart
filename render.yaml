@@ -14,3 +14,7 @@ services:
         value: ">=24.22.1 <25"
       - key: PREVIEW_PASSWORD
         generateValue: true
+      - key: PREVIEW_MERCHANT_KEY
+        generateValue: true
+      - key: PREVIEW_WEBHOOK_SECRET
+        generateValue: true

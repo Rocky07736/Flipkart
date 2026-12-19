@@ -55,6 +55,11 @@ http.createServer(async (req,res)=>{
     } catch { res.writeHead(503).end("Unavailable"); }
     return;
   }
+  // Expose only the startup probe outcome. No public request triggers a DB query.
+  if (req.url === "/ready" && req.method === "GET") {
+    res.writeHead(probe?.simulation && probe.status==="CANCELLED" && probe.queuedEvents===1 ? 204 : 503).end();
+    return;
+  }
   const auth=Buffer.from(req.headers.authorization || "");
   if (auth.length !== expected.length || !timingSafeEqual(auth,expected)) {
     res.writeHead(401,{"WWW-Authenticate":'Basic realm="YouPI preview"'}).end();

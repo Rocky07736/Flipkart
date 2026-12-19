@@ -22,6 +22,9 @@ try {
   }
   assert.equal((await fetch(base+"/")).status,401);
   assert.equal((await fetch(base+"/storage")).status,401);
+  const ready=await fetch(base+"/ready");
+  assert.equal(ready.status,process.env.YOUPI_PREVIEW_DATABASE_URL ? 204 : 503);
+  assert.equal(await ready.text(),"");
   const storage=await fetch(base+"/storage",{headers});
   if(process.env.YOUPI_PREVIEW_DATABASE_URL) {
     assert.equal(storage.status,200);

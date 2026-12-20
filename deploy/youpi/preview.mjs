@@ -68,7 +68,7 @@ const health = async path => {
 };
 http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
-  res.setHeader("X-Preview-Version","paytm-3");
+  res.setHeader("X-Preview-Version","paytm-4");
   if (req.url === "/health" && req.method === "GET") {
     try {
       await Promise.all([health("/health"),health("/api/v1/health")]);
@@ -103,15 +103,15 @@ http.createServer(async (req,res)=>{
     } catch {res.writeHead(503).end();}
     return;
   }
-  if(["/paytm-test","/paytm-retry"].includes(req.url) && req.method==="GET"){
+  if(["/paytm-test","/paytm-retry","/paytm-fresh"].includes(req.url) && req.method==="GET"){
     try{
-      const html=await storage.paytm(undefined,req.url==="/paytm-retry");
+      const html=await storage.paytm(undefined,req.url!=="/paytm-test");
       res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer"}).end(html);
     }catch{res.writeHead(503).end();}
     return;
   }
   if(req.url==="/paytm-test/prepare" && req.method==="POST"){
-      const retry=req.headers["x-trial"]==="retry-confirmed";
+      const retry=req.headers["x-trial"]==="fresh-confirmed" ? "fresh" : req.headers["x-trial"]==="retry-confirmed";
     if(req.headers.origin!==origin || (!retry && req.headers["x-trial"]!=="1")) return res.writeHead(403).end();
     try{
       const data=await storage.paytm(req.headers["x-payee"] || "",retry);

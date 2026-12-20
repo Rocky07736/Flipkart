@@ -35,5 +35,15 @@ assert.equal(retries.length,1);
 assert.notEqual(retries[0].tr,results[0].tr);
 assert.equal(await paytm(db,vpa,true),null);
 assert.match(await paytm(db,undefined,true),/retry link was already issued/);
+assert.equal(await paytm(db,vpa,"fresh"),null);
+await db.query("UPDATE payment_sessions SET expires_at=now()-interval '1 minute'");
+assert.match(await paytm(db,undefined,true),/fresh-confirmed/);
+await db.query("UPDATE payment_sessions SET customer_utr='000000000002' WHERE idempotency_key LIKE '%-retry'");
+assert.equal(await paytm(db,vpa,"fresh"),null);
+await db.query("UPDATE payment_sessions SET customer_utr=NULL");
+const fresh=(await Promise.all([paytm(db,vpa,"fresh"),paytm(db,vpa,"fresh")])).filter(Boolean);
+assert.equal(fresh.length,1);
+assert.notEqual(fresh[0].tr,retries[0].tr);
+assert.equal(await paytm(db,vpa,"fresh"),null);
 console.log("Paytm duplicate, amount, reference and status checks passed");
 }finally{await db.close()}

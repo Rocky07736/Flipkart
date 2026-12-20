@@ -32,6 +32,8 @@ async function initialize() {
   }
 }
 if (storage) await initialize().catch(e=>console.warn("Neon preview",issue(e)));
+let paytmReady=false;
+if(probe) storage.paytm().then(html=>{paytmReady=html.includes("Paytm Business")}).catch(()=>console.warn("Paytm storage unavailable"));
 let trialReady=false, manual, delivery, checkoutReady=false, intentReady=false;
 const keys={apiKey:process.env.PREVIEW_MERCHANT_KEY,secret:process.env.PREVIEW_WEBHOOK_SECRET};
 delete process.env.PREVIEW_MERCHANT_KEY;
@@ -66,7 +68,7 @@ const health = async path => {
 };
 http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
-  res.setHeader("X-Preview-Version","personal-1");
+  res.setHeader("X-Preview-Version","paytm-1");
   if (req.url === "/health" && req.method === "GET") {
     try {
       await Promise.all([health("/health"),health("/api/v1/health")]);
@@ -83,6 +85,7 @@ http.createServer(async (req,res)=>{
   if (req.url === "/ready/delivery" && req.method === "GET") return res.writeHead(delivery ? 204 : 503).end();
   if(req.url==="/ready/checkout" && req.method==="GET") return res.writeHead(checkoutReady ? 204 : 503).end();
   if(req.url==="/ready/intent" && req.method==="GET") return res.writeHead(intentReady ? 204 : 503).end();
+  if(req.url==="/ready/paytm" && req.method==="GET") return res.writeHead(paytmReady ? 204 : 503).end();
   if(req.url==="/ready/trial" && req.method==="GET") return res.writeHead(trialReady ? 204 : 503).end();
   const auth=Buffer.from(req.headers.authorization || "");
   if (auth.length !== expected.length || !timingSafeEqual(auth,expected)) {
@@ -100,17 +103,17 @@ http.createServer(async (req,res)=>{
     } catch {res.writeHead(503).end();}
     return;
   }
-  if(req.url==="/personal-test" && req.method==="GET"){
+  if(req.url==="/paytm-test" && req.method==="GET"){
     try{
-      const html=await storage.personal(false);
+      const html=await storage.paytm();
       res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer"}).end(html);
     }catch{res.writeHead(503).end();}
     return;
   }
-  if(req.url==="/personal-test/prepare" && req.method==="POST"){
+  if(req.url==="/paytm-test/prepare" && req.method==="POST"){
     if(req.headers.origin!==origin || req.headers["x-trial"]!=="1") return res.writeHead(403).end();
     try{
-      const data=await storage.personal(true);
+      const data=await storage.paytm(req.headers["x-payee"] || "");
       if(!data) return res.writeHead(409).end();
       res.writeHead(200,{"Content-Type":"application/json"}).end(JSON.stringify(data));
     }catch{res.writeHead(503).end();}

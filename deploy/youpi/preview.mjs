@@ -68,7 +68,7 @@ const health = async path => {
 };
 http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
-  res.setHeader("X-Preview-Version","paytm-2");
+  res.setHeader("X-Preview-Version","paytm-3");
   if (req.url === "/health" && req.method === "GET") {
     try {
       await Promise.all([health("/health"),health("/api/v1/health")]);

@@ -4,13 +4,27 @@ import link from "../../public/js/upi-intent.js";
 const key="paytm-owner-inr1-v1";
 export async function paytm(db,vpa,retry=false){
   const attempt=retry ? key+"-retry" : key;
-  if(retry){
-    const {rows}=await db.query("SELECT id FROM youpi_preview.payment_sessions WHERE merchant_id='preview' AND idempotency_key=$1 AND status='INITIATED' AND expires_at<=now() AND customer_utr IS NULL AND amount_paise=100",[key]);
-    if(!rows.length)return vpa===undefined ? "Retry unavailable. The first test must have expired (5 minutes) with no submitted UTR. Check both accounts before retrying." : null;
-  }
-  if(vpa===undefined){
-    const {rows}=await db.query("SELECT id FROM youpi_preview.payment_sessions WHERE merchant_id='preview' AND idempotency_key=$1",[attempt]);
-    return page(rows.length>0,retry);
+  if(retry || vpa===undefined){
+    const {rows}=await db.query(`SELECT idempotency_key,status,customer_utr IS NOT NULL AS claimed,
+      amount_paise,ceil(extract(epoch FROM expires_at-now()))::int AS seconds
+      FROM youpi_preview.payment_sessions WHERE merchant_id='preview'
+      AND idempotency_key IN ($1,$2)`,[key,key+"-retry"]);
+    const first=rows.find(row=>row.idempotency_key===key);
+    const blocked=message=>vpa===undefined ? page(message,retry) : null;
+    if(rows.some(row=>row.idempotency_key===key+"-retry"))
+      return blocked("A retry link was already issued. Check both accounts and do not pay again.");
+    if(!first && retry){
+      if(vpa!==undefined)return null;
+      return page("",false,"No first Paytm test was saved. You can prepare the first test here.");
+    }
+    if(first){
+      if(first.claimed)return blocked("A UTR was submitted. Verify the bank credit before taking any further action. Do not pay again.");
+      if(first.amount_paise!==100 || first.seconds===null || !["INITIATED","EXPIRED"].includes(first.status))
+        return blocked("The first payment requires review. Check both accounts and do not pay again.");
+      if(first.seconds>0)return blocked("A link was already issued. Its session ends in "+first.seconds+" seconds. Then refresh the retry page. Do not pay again if pending or debited.");
+      if(!retry)return blocked('The first session expired. <a href="/paytm-retry">Check retry eligibility</a>');
+    }
+    if(vpa===undefined)return page("",retry);
   }
   if(typeof vpa!=="string" || createHash("sha256").update(vpa).digest("hex")!=="89818d7f6eac23631503ab0a368cbc5eaef063e8955fe5b00b87257b0b76b141")return null;
   const id=randomUUID(),tr=id.replaceAll("-","");
@@ -22,13 +36,14 @@ export async function paytm(db,vpa,retry=false){
     ON CONFLICT (merchant_id,idempotency_key) DO NOTHING RETURNING id`,[id,attempt]);
   return rows.length ? {target,tr}:null;
 }
-function page(issued,retry){
+function page(issued,retry,notice=''){
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Rocky Kumar | Paytm Business test</title>
   <style>body{max-width:420px;margin:7vh auto;padding:20px;font:17px/1.5 Arial;color:#17202f}button,a,input{display:block;box-sizing:border-box;width:100%;padding:14px;margin:16px 0;border-radius:10px;font:inherit}button,a{background:#ffd500;border:none;color:inherit;text-align:center;text-decoration:none}</style>
   <h1>Rocky Kumar · ₹1</h1><p>Paytm Business · Real UPI Intent test</p>
   <p>Check the name, UPI ID and ₹1 in your payment app before approving. Cancel if anything differs.</p>
-  ${issued?"<p>A link was already issued. Check your bank and do not pay again.</p>":`
+  <p>${notice}</p>
+  ${issued?"<p>"+issued+"</p>":`
   ${retry ? '<label><input type="checkbox" id="clear">I checked both accounts. The first attempt failed, was cancelled or never started. Nothing is pending, debited or credited. I will not use the old link.</label>' : ""}
   <label>Receiving Paytm Business UPI ID<input autocomplete="off" autocapitalize="none" spellcheck="false" id="vpa"></label>
   <p id="note" role="status">Prepare once on Android Chrome. Only one link will be issued.</p>

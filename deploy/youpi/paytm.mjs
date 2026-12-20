@@ -6,7 +6,7 @@ export async function paytm(db,vpa,retry=false){
   const attempt=retry==="fresh" ? key+"-fresh" : retry ? key+"-retry" : key;
   if(retry || vpa===undefined){
     const {rows}=await db.query(`SELECT idempotency_key,status,customer_utr IS NOT NULL AS claimed,
-      amount_paise,ceil(extract(epoch FROM expires_at-now()))::int AS seconds
+      (amount_paise=100 AND currency='INR' AND method='MANUAL_UPI') AS valid_amount,ceil(extract(epoch FROM expires_at-now()))::int AS seconds
       FROM youpi_preview.payment_sessions WHERE merchant_id='preview'
       AND idempotency_key IN ($1,$2,$3)`,[key,key+"-retry",key+"-fresh"]);
     const first=rows.find(row=>row.idempotency_key===key);
@@ -17,7 +17,7 @@ export async function paytm(db,vpa,retry=false){
     if(previous){
       if(!first || !retry || (vpa!==undefined && retry!=="fresh"))
         return blocked("A retry link was already issued. Check both accounts and do not pay again.");
-      if(previous.claimed || previous.amount_paise!==100 || previous.seconds===null ||
+      if(previous.claimed || previous.valid_amount!==true || previous.seconds===null ||
          !["INITIATED","EXPIRED"].includes(previous.status))
         return blocked("The previous attempt requires review. Do not pay again.");
       if(previous.seconds>0)return blocked("A retry link was already issued. Refresh after "+previous.seconds+" seconds. Check both accounts first.");
@@ -28,7 +28,7 @@ export async function paytm(db,vpa,retry=false){
     }
     if(first){
       if(first.claimed)return blocked("A UTR was submitted. Verify the bank credit before taking any further action. Do not pay again.");
-      if(first.amount_paise!==100 || first.seconds===null || !["INITIATED","EXPIRED"].includes(first.status))
+      if(first.valid_amount!==true || first.seconds===null || !["INITIATED","EXPIRED"].includes(first.status))
         return blocked("The first payment requires review. Check both accounts and do not pay again.");
       if(first.seconds>0)return blocked("A link was already issued. Its session ends in "+first.seconds+" seconds. Then refresh the retry page. Do not pay again if pending or debited.");
       if(!retry)return blocked('The first session expired. <a href="/paytm-retry">Check retry eligibility</a>');

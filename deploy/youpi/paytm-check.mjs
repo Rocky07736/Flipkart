@@ -20,5 +20,12 @@ const {rows:[row]}=await db.query("SELECT * FROM payment_sessions");
 assert.equal(row.id.replaceAll("-",""),u.searchParams.get("tr"));
 assert.equal(row.status,"INITIATED");
 assert.match(await paytm(db),/already issued/);
+assert.equal(await paytm(db,vpa,true),null);
+await db.query("UPDATE payment_sessions SET expires_at=now()-interval '1 minute'");
+assert.match(await paytm(db,undefined,true),/I checked both accounts/);
+const retries=(await Promise.all([paytm(db,vpa,true),paytm(db,vpa,true)])).filter(Boolean);
+assert.equal(retries.length,1);
+assert.notEqual(retries[0].tr,results[0].tr);
+assert.equal(await paytm(db,vpa,true),null);
 console.log("Paytm duplicate, amount, reference and status checks passed");
 }finally{await db.close()}

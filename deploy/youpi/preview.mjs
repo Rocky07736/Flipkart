@@ -66,7 +66,7 @@ const health = async path => {
 };
 http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
-  res.setHeader("X-Preview-Version","trial-1");
+  res.setHeader("X-Preview-Version","personal-1");
   if (req.url === "/health" && req.method === "GET") {
     try {
       await Promise.all([health("/health"),health("/api/v1/health")]);
@@ -98,6 +98,22 @@ http.createServer(async (req,res)=>{
         "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",
         "Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"}).end(body);
     } catch {res.writeHead(503).end();}
+    return;
+  }
+  if(req.url==="/personal-test" && req.method==="GET"){
+    try{
+      const html=await storage.personal(false);
+      res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer"}).end(html);
+    }catch{res.writeHead(503).end();}
+    return;
+  }
+  if(req.url==="/personal-test/prepare" && req.method==="POST"){
+    if(req.headers.origin!==origin || req.headers["x-trial"]!=="1") return res.writeHead(403).end();
+    try{
+      const data=await storage.personal(true);
+      if(!data) return res.writeHead(409).end();
+      res.writeHead(200,{"Content-Type":"application/json"}).end(JSON.stringify(data));
+    }catch{res.writeHead(503).end();}
     return;
   }
   if(req.url==="/merchant-test" && req.method==="GET"){

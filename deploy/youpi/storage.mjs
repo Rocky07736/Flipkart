@@ -16,7 +16,7 @@ export function storage(url) {
   if(opts.user!=="youpi_preview_app") throw Error("Use the dedicated preview login");
   const pool=new pg.Pool({...opts,max:2});
   pool.on("error",()=>console.error("Preview storage connection interrupted"));
-  return {async trial(start=false){
+  return {personal:async start=>(await import("./personal.mjs")).personal(pool,start),async trial(start=false){
     const {trial,launch,renderTrial}=await import("./trial.mjs");
     const data=await trial(pool,start);
     if(!start) return renderTrial(data);

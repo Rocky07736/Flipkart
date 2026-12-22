@@ -7,7 +7,7 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Add Delivery Address</title>
+  <title>Add Delivery Address | <%= storeName %></title>
 
   <link rel="stylesheet" href="/css/address.css">
 
@@ -58,7 +58,6 @@
       <!-- HIDDEN PRODUCT DATA -->
       <% if (cartCheckout) { %>
       <input type="hidden" name="items" value="<%= cartItems %>">
-      <input type="hidden" name="checkoutKey" value="<%= checkoutKey %>">
       <% } else { %>
       <input type="hidden" name="productId" value="<%= product.id %>">
       <input type="hidden" name="variant" value="<%= typeof variant === 'string' ? variant : '' %>">
@@ -110,7 +109,7 @@
 
         <div class="field">
 
-          <button type="button" class="location-btn">
+          <button type="button" class="location-btn" aria-describedby="location-status">
 
             <i class="fa-solid fa-location-crosshairs"></i>
 
@@ -124,6 +123,7 @@
 
 
 
+      <div id="location-status" role="status" aria-live="polite"></div>
       <!-- STATE + CITY -->
       <div class="row">
 
@@ -256,6 +256,7 @@
     });
   </script>
 
+  <script src="/js/address-location.js"></script>
 </body>
 
 </html>

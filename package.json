@@ -5,18 +5,15 @@
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "node --watch app.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "dotenv": "^17.4.2",
     "ejs": "^4.0.1",
     "express": "^5.2.1",
-    "nodemon": "^3.1.11",
-    "pg": "^8.23.1",
     "qrcode": "^1.5.4"
   }
 }

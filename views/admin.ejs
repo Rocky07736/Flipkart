@@ -17,7 +17,6 @@
         <p>Manage your storefront catalog</p>
       </div>
     </div>
-    <a class="store-link" href="/admin/payments">Payments</a>
     <a href="/" class="store-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> View store</a>
   </header>
 
@@ -46,7 +45,8 @@
                     class="fa-solid fa-basket-shopping"></i><strong>Minutes</strong><small>Quick Shopping sections
                     only</small></span></label>
               <label class="listing-choice"><input type="radio" name="listingType" value="both" required><span><i
-                    class="fa-solid fa-store"></i><strong>Both</strong><small>Show in Normal Shopping and Minutes</small></span></label>
+                    class="fa-solid fa-store"></i><strong>Both</strong><small>Show in Normal Shopping and
+                    Minutes</small></span></label>
             </div>
           </fieldset>
           <label>Brand<input name="brand" maxlength="100" placeholder="Brand name"></label>
@@ -75,7 +75,8 @@
               required placeholder="Describe the product"></textarea></label>
           <fieldset class="rating-review-config wide">
             <legend>Product rating and reviews</legend>
-            <p class="feedback-help">Enter one review per line in either format: Name [rating] Review text (example: Rocky [5] Good quality) or Name | Rating | Review text. Half-star ratings are allowed.</p>
+            <p class="feedback-help">Enter one review per line in either format: Name [rating] Review text (example:
+              Rocky [5] Good quality) or Name | Rating | Review text. Half-star ratings are allowed.</p>
             <div class="rating-review-grid">
               <label>Average rating (0–5)<input name="rating" type="number" min="0" max="5" step="0.1"
                   placeholder="e.g. 4.5"></label>
@@ -91,7 +92,7 @@
           <h3>Product images</h3><span>JPG, PNG, or WebP · up to 4 MB each · paste a copied image into its slot</span>
         </div>
         <div class="image-fields">
-        <% [1, 2, 3, 4].forEach(number=> { %>
+          <% [1, 2, 3, 4].forEach(number=> { %>
             <div class="image-field">
               <label>Image <%= number %>
                   <%= number===1 ? '(main)' : '(optional angle)' %>

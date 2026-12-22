@@ -17,7 +17,5 @@ services:
         sync: false
       - key: UPI_MERCHANT_NAME
         sync: false
-      - key: YOUPI_TEST_ENABLED
-        value: "false"
       - key: NODE_VERSION
         value: 24.24.0

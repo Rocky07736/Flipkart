@@ -1,17 +1,59 @@
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
-const { randomUUID } = require("crypto");
-const store = require("../lib/product-store");
-const { normalizeSizeConfig } = require("../lib/product-sizing");
+const { randomUUID, timingSafeEqual } = require("crypto");
+const store = require("../catalog");
+const { normalizeSizeConfig } = store;
 
 const router = express.Router();
 const imageDirectory = path.join(__dirname, "..", "public", "photoes");
 const allowedExtensions = new Set(["jpg", "jpeg", "png", "webp"]);
 
-const requireAdmin = require("../lib/require-admin");
+function credential(name) {
+  if (process.env[name] !== undefined) return process.env[name];
+  if (process.env.RENDER !== "true") return "";
+  try {
+    return fs.readFileSync("/etc/secrets/" + name, "utf8").replace(/\r?\n$/, "");
+  } catch {
+    return "";
+  }
+}
+
+const password = credential("ADMIN_PASSWORD");
+const expectedUsername = credential("ADMIN_USERNAME") || (process.env.RENDER === "true" ? "" : "admin");
+
+function matchesSecret(actual, expected) {
+  const actualBuffer = Buffer.from(actual);
+  const expectedBuffer = Buffer.from(expected);
+  return actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
+}
+
+function requireAdmin(req, res, next) {
+  if (!password.trim() || !expectedUsername.trim() || expectedUsername.includes(":") ||
+      /[\r\n]/.test(password + expectedUsername)) {
+    return res.status(503).send("Admin is disabled. Check the server credentials.");
+  }
+
+  const authorization = req.get("authorization") || "";
+  const [scheme, encodedCredentials] = authorization.split(" ");
+  let username = "";
+  let providedPassword = "";
+  if (scheme === "Basic" && encodedCredentials) {
+    const credentials = Buffer.from(encodedCredentials, "base64").toString("utf8");
+    const separator = credentials.indexOf(":");
+    if (separator >= 0) {
+      username = credentials.slice(0, separator);
+      providedPassword = credentials.slice(separator + 1);
+    }
+  }
+
+  if (!matchesSecret(username, expectedUsername) || !matchesSecret(providedPassword, password)) {
+    res.set("WWW-Authenticate", 'Basic realm="Rocky Kumar Admin", charset="UTF-8"');
+    return res.status(401).send("Admin sign-in required.");
+  }
+  next();
+}
 router.use(requireAdmin);
-router.use("/payments", require("./youpi").admin);
 router.use(express.json({ limit: "18mb" }));
 
 function text(value, maxLength) {

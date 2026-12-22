@@ -3,7 +3,7 @@ let time = startingMinutes * 60;
 
 const timer = document.getElementById('timer');
 
-setInterval(updateCountdown, 1000);
+if (timer) setInterval(updateCountdown, 1000);
 
 function updateCountdown() {
     const minutes = Math.floor(time / 60);

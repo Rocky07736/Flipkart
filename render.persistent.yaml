@@ -23,7 +23,5 @@ services:
         sync: false
       - key: ORDERS_PATH
         value: /var/data/orders.json
-      - key: YOUPI_TEST_ENABLED
-        value: "false"
       - key: NODE_VERSION
         value: 24.24.0

@@ -44,7 +44,7 @@
             <span><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> <time id="clock" role="timer"
                 aria-label="Checkout time remaining">10:00</time></span>
           </div>
-         
+
           <div id="upi-qr" tabindex="-1">
             <% if(payment){ %>
               <a class="qr-download" download="upi-payment-qr.png" href="<%= payment.qr %>">
@@ -96,10 +96,10 @@
       <div class="checkout-thanks">
         <% if (payment) { %>
           <span>35 Crore happy customers and counting!.</span>
-        <% } else { %>
-          <span>35 Crore happy customers and counting!</span>
-        <% } %>
-        <i class="fa-regular fa-face-smile" aria-hidden="true"></i>
+          <% } else { %>
+            <span>35 Crore happy customers and counting!</span>
+            <% } %>
+              <i class="fa-regular fa-face-smile" aria-hidden="true"></i>
       </div>
       <nav aria-label="Checkout information">
         <% if (!payment) { %><span>No order has been placed.</span>
@@ -119,25 +119,34 @@
             <%= money(checkout.amount) %>
           </b>View Details <i class="fa-solid fa-chevron-up"></i></summary>
         <section>
-          <% const count = checkout.items.reduce((sum, item) => sum + item.quantity, 0);
-             const savings = Math.max(0, checkout.mrp - checkout.amount); %>
-          <strong>Price Details</strong>
-          <% for(const item of checkout.items){ %>
-            <p><span>
-                <%= item.name %>
-                  <%= item.variant %> × <%= item.quantity %>
-              </span><b>
-                <%= money(item.lineTotal) %>
-              </b></p>
-            <% } %>
-          <p class="price-subtotal"><span>Price (<%= count %> <%= count === 1 ? 'item' : 'items' %>)</span><b><%= money(checkout.mrp) %></b></p>
-          <p class="price-discount"><span>Discount</span><b>- <%= money(savings) %></b></p>
-          <p><span>Coupons for you <i class="fa-regular fa-circle-question" aria-label="No coupon is applied to this order"></i></span><b>- <%= money(0) %></b></p>
-          <p><span>Platform Fee <i class="fa-regular fa-circle-question" aria-label="No platform fee is charged"></i></span><b><%= money(0) %></b></p>
-          <p class="price-total"><strong>Total Amount</strong><b><%= money(checkout.amount) %></b></p>
-          <% if (savings > 0) { %>
-            <div class="price-saving">You save <%= money(savings) %> on this order!</div>
-          <% } %>
+          <% const count=checkout.items.reduce((sum, item)=> sum + item.quantity, 0);
+            const savings = Math.max(0, checkout.mrp - checkout.amount); %>
+            <strong>Price Details</strong>
+            <% for(const item of checkout.items){ %>
+              <p><span>
+                  <%= item.name %>
+                    <%= item.variant %> × <%= item.quantity %>
+                </span><b>
+                  <%= money(item.lineTotal) %>
+                </b></p>
+              <% } %>
+                <p class="price-subtotal"><span>Price (<%= count %>
+                      <%= count===1 ? 'item' : 'items' %>)</span><b>
+                    <%= money(checkout.mrp) %>
+                  </b></p>
+                <p class="price-discount"><span>Discount</span><b>- <%= money(savings) %></b></p>
+                <p><span>Coupons for you <i class="fa-regular fa-circle-question"
+                      aria-label="No coupon is applied to this order"></i></span><b>- <%= money(0) %></b></p>
+                <p><span>Platform Fee <i class="fa-regular fa-circle-question"
+                      aria-label="No platform fee is charged"></i></span><b>
+                    <%= money(0) %>
+                  </b></p>
+                <p class="price-total"><strong>Total Amount</strong><b>
+                    <%= money(checkout.amount) %>
+                  </b></p>
+                <% if (savings> 0) { %>
+                  <div class="price-saving">You save <%= money(savings) %> on this order!</div>
+                  <% } %>
         </section>
       </details>
       <a id="continue-button" href="<%= payment ? '#upi-qr' : '/' %>">

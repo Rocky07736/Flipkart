@@ -18,7 +18,7 @@
       "image1": "product-2e4def16-ce42-4744-97a6-7e1ee1cf231a.webp",
       "image2": "product-e3e27c0a-6a57-4425-91d9-704fae0f067a.webp",
       "image3": "product-fd38b56a-62dd-4eb1-893f-00d99d6c3b80.webp",
-      "price": 259,
+      "price": 305,
       "originalPrice": 799,
       "discount": "70%",
       "delivery": "Free delivery",
@@ -73,7 +73,7 @@
         "L",
         "XL"
       ],
-      "listingType": "normal",
+      "listingType": "both",
       "sku": "",
       "stock": 0,
       "image1": "product-59cf0757-3856-4c14-981f-ccbf9069ae1d.png",
@@ -85,9 +85,40 @@
       "discount": "80%",
       "delivery": "Free delivery",
       "description": "Frost Men Solid Leather Jacket",
-      "rating": null,
-      "ratingCount": 0,
-      "reviews": []
+      "rating": 4.7,
+      "ratingCount": 5,
+      "reviews": [
+        {
+          "name": "Rahul Sharma",
+          "rating": 4.6,
+          "text": "Really liked the design. Black colour looks classy.",
+          "image": "review-09e9738c-a4d7-4fd2-82b6-d2f29b28ecda.png"
+        },
+        {
+          "name": "Aman Verma",
+          "rating": 4.5,
+          "text": "Love Of Every Men.",
+          "image": "review-ec721c6a-0c79-4cae-b910-0c9767ca8b78.png"
+        },
+        {
+          "name": "Aditya Patel",
+          "rating": 5,
+          "text": "Looks very stylish with black jeans.",
+          "image": "review-7f5884bb-6843-4fb6-a7c5-56569d625b9e.png"
+        },
+        {
+          "name": "Saurabh Gupta",
+          "rating": 5,
+          "text": "Trending jacket..",
+          "image": "review-01d1b758-b395-428e-990a-cceef67898f0.png"
+        },
+        {
+          "name": "Nikhil Raj",
+          "rating": 4.4,
+          "text": "Asthetic Premium Jacket",
+          "image": "review-fd844a4b-4c80-40f6-9b1b-dc6340d6d0ba.png"
+        }
+      ]
     },
     {
       "id": 14,
@@ -103,7 +134,7 @@
       "image2": "product-1abe709c-2334-4fc1-9872-994863c74e4c.png",
       "image3": "product-62b0927c-77de-4ddc-9544-89560c59b84a.png",
       "image4": "product-375dc380-c01a-4b8c-b102-9d9efa1f1caf.png",
-      "price": 250,
+      "price": 450,
       "originalPrice": 799,
       "discount": "70%",
       "delivery": "Free delivery",
@@ -236,7 +267,7 @@
       "image4": "product-7234bcf7-121b-45b8-afd4-ec6fd2a187c7.png",
       "price": 458,
       "originalPrice": 2199,
-      "discount": "",
+      "discount": "70%",
       "delivery": "Free delivery",
       "description": "A stylish dark brown leather-look jacket featuring a glossy finish, zippered cuffs and Korean-inspired vintage styling for a bold, fashionable appearance.\n\nSpecification\tDetails\nBrand\tVELMONT (suggested)\nProduct Type\t Men's Fashion Jacket\nColour\tDark Chocolate Brown\nMaterial Finish\tLeather-look\nPattern\tSolid\nFit Style\tRelaxed Look\nSleeve Type\tFull Sleeve\nClosure Type\tZipper\nCollar Type\tSpread Collar\nOccasion\tCasual, Party, Streetwear\nIdeal For\tMen\nPackage Contents\t1 Jacket",
       "rating": 4.6,
@@ -264,14 +295,272 @@
       "image2": "product-c7d68463-5e8a-4923-979b-a99dd6dc0761.png",
       "image3": "product-bef500b6-ffc7-441c-bf62-4d6ce0b96456.png",
       "image4": "product-b7734cf6-238d-42b5-a00d-823897a407f4.png",
-      "price": 899,
+      "price": 299,
       "originalPrice": 1999,
       "discount": "77%",
       "delivery": "Free delivery",
       "description": "A stylish dark brown leather-look jacket featuring a glossy finish, zippered cuffs and Korean-inspired vintage styling for a bold, fashionable appearance.",
       "rating": 4.3,
       "ratingCount": 96,
-      "reviews": []
+      "reviews": [
+        {
+          "name": "Arjun Chauhan",
+          "rating": 4.1,
+          "text": "Value for money..",
+          "image": "review-95c9d802-a518-40fa-aac7-6a2db14428c8.png"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Gigavibe Men Solid Leather Jacket",
+      "brand": "",
+      "category": "jacket",
+      "sizeType": "clothing",
+      "availableSizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "listingType": "both",
+      "sku": "",
+      "stock": 76,
+      "image1": "product-ae0102e9-016d-4987-9254-e0bf53a5c3e7.png",
+      "image2": "product-e19b361c-e20c-456a-b054-5b9b5d4d9444.png",
+      "image3": "product-29f0e7f6-c615-47d2-830b-1902ca09dc97.png",
+      "image4": "product-21008175-236f-4c8d-88d2-68bb9fde5d8d.png",
+      "price": 299,
+      "originalPrice": 799,
+      "discount": "57%",
+      "delivery": "Free delivery",
+      "description": "Upgrade your wardrobe with this stylish black leather-look jacket, featuring a sleek finish, classic spread collar and front zip closure. Its relaxed silhouette delivers a modern and sophisticated look. Perfect for casual outings, parties, winter layering and everyday streetwear. Pair it with jeans, trousers or a classic shirt for an effortlessly stylish appearance.\n\nProduct Name\tMen's Classic Black Jacket\nIdeal For\tMen\nCategory\tFashion\nSubcategory\tJackets\nColor\tBlack\nMaterial\tLeather-look (material to be verified)\nPattern\tSolid\nFit\tRelaxed Fit\nSleeve Type\tFull Sleeve\nCollar Type\tSpread Collar\nClosure Type\tZipper\nPockets\tSide Pockets\nLength\tWaist Length\nOccasion\tCasual, Party & Streetwear\nSeason\tWinter & Autumn\nStyle\tClassic & Contemporary\nSuggested Sizes\tS, M, L, XL, XXL\nPack of\t1 Jacket",
+      "rating": 4,
+      "ratingCount": 1,
+      "reviews": [
+        {
+          "name": "Sagar",
+          "rating": 4,
+          "text": "Excillent"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "LEATHER RETAIL Women Biker Jacket",
+      "brand": "BLACK MANOR",
+      "category": "jacket",
+      "sizeType": "clothing",
+      "availableSizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "listingType": "normal",
+      "sku": "",
+      "stock": 0,
+      "image1": "product-f0a01eb4-ef44-4add-860b-37112cafeb32.png",
+      "image2": "product-43334701-21f4-45e0-bff1-e5c9f364ca9f.png",
+      "image3": "product-e7ad8410-9003-4471-8e12-a24081d27299.png",
+      "image4": "product-6b061354-c3ad-4ec9-9f63-03836c2b4ccc.png",
+      "price": 676,
+      "originalPrice": 3999,
+      "discount": "80%",
+      "delivery": "Free delivery",
+      "description": "Elevate your fashion game with this stylish black biker jacket, featuring a sleek leather-look finish, asymmetrical zip closure, classic lapel collar and metallic detailing. Its cropped silhouette and adjustable waist belt create a bold, fashionable appearance. Perfect for casual outings, parties, winter layering and streetwear. Pair it with jeans, dresses or skirts for a confident and contemporary look.",
+      "rating": 4,
+      "ratingCount": 1,
+      "reviews": [
+        {
+          "name": "Saloni Sah",
+          "rating": 4,
+          "text": "Beautiful black jacket with a modern and classy design.",
+          "image": "review-25d29777-cbd5-4bdd-aab1-6a2da2de71ef.png"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "CAHOOT Men Regular Fit Bomber Jacket",
+      "brand": "CAHOOT",
+      "category": "jacket",
+      "sizeType": "clothing",
+      "availableSizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "listingType": "normal",
+      "sku": "",
+      "stock": 0,
+      "image1": "product-cc4ba5c2-5b55-42c9-8b90-4f6c71bd85b2.png",
+      "image2": "product-8e4942a5-8666-45a1-908b-2282bc3374b4.png",
+      "image3": "product-ccbe1f5f-f1b8-4411-ad11-d30c442e2357.png",
+      "image4": "product-46803f3c-8530-4d03-a2c3-b0200b3dafa7.png",
+      "price": 358,
+      "originalPrice": 799,
+      "discount": "75%",
+      "delivery": "Free delivery",
+      "description": "winter wardrobe with this stylish olive green bomber jacket. Featuring a smooth leather-look finish, classic spread collar, front zipper closure and ribbed cuffs, this jacket offers a sophisticated and contemporary appearance. Perfect for casual outings, parties, travelling and everyday wear. Pair it with jeans and sneakers for an effortlessly fashionable look.\n\n\nSpecification\tDetails\t\nProduct Name\tMen's Olive Green Bomber Jacket\t\nIdeal For\tMen\t\nCategory\tFashion\t\nSubcategory\tMen's Jackets\t\nColor\tOlive Green\t\nMaterial\tLeather-look\t\nPattern\tSolid",
+      "rating": 4.5,
+      "ratingCount": 1,
+      "reviews": [
+        {
+          "name": "Raushan",
+          "rating": 4.5,
+          "text": "Good design\nThe zipper and belt detailing look really attractive.",
+          "image": "review-c12fea2e-854a-4cf2-b609-f66f46676096.png"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "CAHOOT Men Relaxed Fit Denim Jacket with Flap Pockets",
+      "brand": "",
+      "category": "",
+      "sizeType": "na",
+      "availableSizes": [],
+      "listingType": "both",
+      "sku": "",
+      "stock": 0,
+      "image1": "product-af3a4adb-d833-4769-a339-0e9cb464abc2.png",
+      "image2": "product-1ec1068d-3950-4659-a37e-0ad47b2c856e.png",
+      "image3": "product-ee9eb9d0-8393-4e77-80a7-427468969cdc.png",
+      "image4": "product-056ba6db-1041-41be-95de-5c7b9e24e30f.png",
+      "price": 256,
+      "originalPrice": 499,
+      "discount": "67%",
+      "delivery": "Free delivery",
+      "description": "Make a bold statement this winter with a classic blue denim jacket designed for a confident, masculine look. The vintage washed finish, contrasting black sherpa-style collar and button-front design bring together retro fashion and modern streetwear.\n\n\nSpecification\tDetails\t\nProduct Name\tMen's Washed Denim Jacket\t\nIdeal For\tMen\t\nCategory\tFashion\t\nSubcategory\tDenim Jackets\t\nColor\tBlue & Black\t\nFabric\tDenim (composition to be verified)\t\nPattern\tWashed\t\nFit\tRegular Fit\t\nCollar Type\tSherpa-Style Collar",
+      "rating": 4.9,
+      "ratingCount": 1,
+      "reviews": [
+        {
+          "name": "Ravi",
+          "rating": 4.9,
+          "text": "Excellent design\nReally like the bomber style and leather-look finish.",
+          "image": "review-5637552a-26e6-49c3-8aa5-c57d0d1634f3.png"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "title": "CAHOOT Solid Full-length Jacket",
+      "brand": "CAHOOT",
+      "category": "jacket",
+      "sizeType": "clothing",
+      "availableSizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "listingType": "both",
+      "sku": "",
+      "stock": 0,
+      "image1": "product-821a3cf1-ed30-4a2e-97b7-3b5bff89d8e0.png",
+      "image2": "product-09334b93-b7e3-42a6-9e93-59207e5f673e.png",
+      "image3": "product-911ddc0d-08c1-406b-bb41-c3a0f23c0c87.png",
+      "image4": "product-6a12664b-31bb-4f87-ac12-d3d342c26715.png",
+      "price": 360,
+      "originalPrice": 677,
+      "discount": "58%",
+      "delivery": "Free delivery",
+      "description": "The front zipper, ribbed cuffs and streamlined silhouette create a clean and sophisticated appearance, making it an excellent choice for casual outings, weekend trips and evening gatherings.\n\nStyle Tip: Pair it with black jeans, a plain T-shirt and white sneakers for a modern winter look.",
+      "rating": 4.2,
+      "ratingCount": 1,
+      "reviews": [
+        {
+          "name": "Prince Sharma",
+          "rating": 4.2,
+          "text": "Value for money",
+          "image": "review-d1e9416a-1923-40c9-9d5e-b4d324ddfbe6.png"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "title": "DIVAWALK Men Regular Fit Biker Jacket",
+      "brand": "DIVAWALK",
+      "category": "jacket",
+      "sizeType": "clothing",
+      "availableSizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "listingType": "both",
+      "sku": "",
+      "stock": 0,
+      "image1": "product-61ed7acc-e1d7-4aa9-b2ec-3e5b2e5096f9.png",
+      "image2": "product-f1c6281c-4b22-4efd-af99-a26dbf75a346.png",
+      "image3": "product-23fb59fa-dcf5-4f10-8f4a-dd04efdb3e9f.png",
+      "image4": "product-94df247b-da09-4290-8792-1df7bf3fa0b2.png",
+      "price": 315,
+      "originalPrice": 788,
+      "discount": "",
+      "delivery": "Free delivery",
+      "description": "Stand out from the crowd with this black oversized leather-look jacket. Featuring a sleek glossy finish, relaxed silhouette and vintage-inspired detailing, this statement piece brings a modern edge to your everyday wardrobe.\n\n\n\nSpecification\tDetails\t\nProduct Name\tMen's Black Oversized Jacket\t\nIdeal For\tMen\t\nCategory\tFashion\t\nSubcategory\tLeather-Look Jackets\t\nColor\tJet Black\t\nMaterial\tLeather-look fabric\t\nFinish\tGlossy\t\nPattern\tSolid\t\nFit\tOversized Fit\t\nSleeve Type\tFull Sleeve",
+      "rating": 4.3,
+      "ratingCount": 2,
+      "reviews": [
+        {
+          "name": "Prasant Mishra",
+          "rating": 4.4,
+          "text": "Very stylish jacketPerfect for casual outings and parties. Really like the cropped design.",
+          "image": "review-e3ca187b-9c99-4563-a790-4fa3d7cafb38.png"
+        },
+        {
+          "name": "Umesh",
+          "rating": 4.1,
+          "text": "Trending...",
+          "image": "review-65cdd13c-e21d-46df-a3e1-21fb96b90aab.png"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "WALHALAA Women Solid Bomber Jacket",
+      "brand": "",
+      "category": "jacket",
+      "sizeType": "clothing",
+      "availableSizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "listingType": "both",
+      "sku": "",
+      "stock": 0,
+      "image1": "product-35468197-35b4-4b9c-b523-85c343ba1e80.png",
+      "image2": "product-7c6a6cf4-cae9-4836-9191-3046add4bb85.png",
+      "image3": "product-ba43b2e6-b493-4e5a-9054-d52abfd78159.png",
+      "image4": "product-1a9f837f-ca03-4d0d-a177-e2556065d5e2.png",
+      "price": 789,
+      "originalPrice": 2999,
+      "discount": "77%",
+      "delivery": "Free delivery",
+      "description": "Made to Stand Out\n\nThe contrasting silver-tone zipper and minimalist design add a modern touch, making this jacket a versatile addition to your winter wardrobe.\nFrom coffee dates to evening parties, elevate your look by pairing it with black trousers, high-waisted jeans or your favourite dress.\n\nSpecification\tDetails\t\nProduct Name\tWomen's Burgundy Leather-Look Jacket\t\nIdeal For\tWomen\t\nCategory\tFashion\t\nSubcategory\tWomen's Jackets\t\nColor\tBurgundy / Wine Red\t\nMaterial\tLeather-look fabric\t\nPattern\tSolid\t\nFinish\tSmooth Semi-Gloss",
+      "rating": 4.6,
+      "ratingCount": 1,
+      "reviews": [
+        {
+          "name": "Salini Gupta",
+          "rating": 4.6,
+          "text": "Absolutely gorgeous!",
+          "image": "review-9a6f2e0c-8e5b-4643-ae3c-6410bfaabe63.png"
+        }
+      ]
     }
   ]
 }

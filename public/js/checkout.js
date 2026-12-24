@@ -19,6 +19,8 @@ const clock = document.getElementById("clock");
 if (clock) {
   const deadline = Date.now() + 600000;
   const action = document.getElementById("continue-button");
+  const note = document.getElementById("payment-note");
+  let hideNote;
   function updateClock() {
     const left = Math.ceil((deadline - Date.now()) / 1000);
     if (left > 0) {
@@ -26,6 +28,7 @@ if (clock) {
       return;
     }
     clearInterval(timer);
+    note.textContent = "";
     clock.textContent = "Expired";
     document.getElementById("upi-qr").classList.add("expired");
     document.getElementById("upi-qr").textContent = "Checkout expired. Return to the shop to start again.";
@@ -36,5 +39,11 @@ if (clock) {
   const timer = setInterval(updateClock, 1000);
   document.addEventListener("visibilitychange", updateClock);
   window.addEventListener("pageshow", updateClock);
-  action.addEventListener("click", updateClock);
+  action.addEventListener("click", () => {
+    updateClock();
+    if (action.getAttribute("href") !== "#upi-qr") return;
+    note.textContent = document.getElementById("instruction").textContent.trim();
+    clearTimeout(hideNote);
+    hideNote = setTimeout(() => { note.textContent = ""; }, 5000);
+  });
 }

@@ -1,0 +1,31 @@
+{
+  "home": [
+    {
+      "id": "abf9eea3-91cd-49ef-8d1a-777e4c3bba3a",
+      "src": "/photoes/banner-e6857728-c503-49d2-af82-0d2dc940f088.png",
+      "alt": "m"
+    },
+    {
+      "id": "2d8367ef-8690-4809-aecb-2874c4d6cb59",
+      "src": "https://rukminim2.flixcart.com/fk-p-flap/3200/1560/image/d4d0aaed56ef879f.png?q=60",
+      "alt": "m"
+    },
+    {
+      "id": "f89fa4ac-522e-4aaa-90d8-9c3aada77748",
+      "src": "https://rukminim2.flixcart.com/fk-p-flap/3200/1560/image/e1f4c869103cc8cb.jpg?q=60",
+      "alt": "m"
+    },
+    {
+      "id": "b0ab79ea-dffb-4155-b0fc-0b66a318e51f",
+      "src": "https://rukminim2.flixcart.com/fk-p-flap/3200/1560/image/316f77f0bac534bc.png?q=60",
+      "alt": "h"
+    }
+  ],
+  "minutes": [
+    {
+      "id": "cba25958-587a-40a8-89f0-09d209af01a4",
+      "src": "/photoes/banner-459fb4e0-3915-4bec-8ebc-d7bc41937804.png",
+      "alt": "m"
+    }
+  ]
+}

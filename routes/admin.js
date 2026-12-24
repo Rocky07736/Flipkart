@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const { randomUUID, timingSafeEqual } = require("crypto");
 const store = require("../catalog");
+const banners = require("../banners");
 const { normalizeSizeConfig } = store;
 
 const router = express.Router();
@@ -60,7 +61,7 @@ function text(value, maxLength) {
   return String(value ?? "").trim().slice(0, maxLength);
 }
 
-function saveUploadedImage(dataUrl) {
+function saveUploadedImage(dataUrl, prefix = "product") {
   if (!dataUrl) return null;
   const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
   if (!match) throw new Error("Choose a JPG, PNG, or WebP image.");
@@ -79,7 +80,7 @@ function saveUploadedImage(dataUrl) {
   }
 
   const extension = imageType === "jpeg" ? "jpg" : imageType;
-  const filename = `product-${randomUUID()}.${extension}`;
+  const filename = `${prefix}-${randomUUID()}.${extension}`;
   fs.writeFileSync(path.join(imageDirectory, filename), buffer, { flag: "wx" });
   return filename;
 }
@@ -120,19 +121,20 @@ function normalizeCustomerFeedback(body, existing = {}) {
     reviews = rawReviews.map(review => ({
       name: text(review?.name, 60),
       rating: Number(review?.rating),
-      text: text(review?.text, 500)
+      text: text(review?.text, 500),
+      image: imageReference(review?.image),
+      imageFile: review?.imageFile
     }));
   } else {
     throw new Error("Enter reviews using one review per line.");
   }
 
-  reviews = reviews.map(review => {
+  for (const review of reviews) {
     if (!review.name || review.name.length > 60 || !review.text || review.text.length > 500 ||
-      !Number.isFinite(review.rating) || review.rating < 1 || review.rating > 5 || Math.round(review.rating * 2) !== review.rating * 2) {
-      throw new Error("Each review needs a name, a 1–5 star rating in half-star increments, and review text (up to 500 characters).");
+      !Number.isInteger(review.rating * 10) || review.rating < 1 || review.rating > 5) {
+      throw new Error("Each review needs a name, a rating from 1 to 5 with up to one decimal place, and review text (up to 500 characters).");
     }
-    return { name: review.name, rating: Math.round(review.rating * 10) / 10, text: review.text };
-  });
+  }
 
   const rawRating = body.rating ?? existing.rating ?? "";
   let rating = rawRating === "" ? null : Number(rawRating);
@@ -150,6 +152,12 @@ function normalizeCustomerFeedback(body, existing = {}) {
     throw new Error("Rating count must be a whole number between 0 and 10,000,000.");
   }
   ratingCount = Math.max(ratingCount, reviews.length);
+  for (const review of reviews) {
+    const image = saveUploadedImage(review.imageFile, "review") || review.image;
+    delete review.imageFile;
+    if (image) review.image = image;
+    else delete review.image;
+  }
   return { rating, ratingCount, reviews };
 }
 
@@ -198,7 +206,42 @@ function makeProduct(body, existing = {}) {
 }
 
 router.get("/", (req, res) => {
-  res.render("admin", { products: store.readProducts() });
+  res.render("admin", { products: store.readProducts(), banners: banners.read() });
+});
+
+router.post("/api/banners", (req, res) => {
+  const { page, action, id, file, url, alt } = req.body || {};
+  if (!["home", "minutes"].includes(page)) return res.status(400).json({ error: "Choose a page." });
+  const all = banners.read();
+  const list = all[page];
+  if (action === "add") {
+    const description = text(alt, 150);
+    if (!description || !!file === !!url) {
+      return res.status(400).json({ error: "Add a description and choose either a file or an image URL." });
+    }
+    let src;
+    try {
+      if (file) {
+        src = "/photoes/" + saveUploadedImage(file, "banner");
+      } else {
+        const image = new URL(url);
+        if (!["http:", "https:"].includes(image.protocol) || image.username || image.password) throw new Error("Use a public HTTP or HTTPS image URL.");
+        src = image.href;
+      }
+    } catch (error) {
+      if (error.code && error.code !== "ERR_INVALID_URL") throw error;
+      return res.status(400).json({ error: error.message });
+    }
+    list.unshift({ id: randomUUID(), src, alt: description });
+  } else {
+    const index = list.findIndex(entry => entry.id === id);
+    if (index < 0) return res.status(404).json({ error: "Banner no longer exists. Refresh the page." });
+    if (action === "remove") list.splice(index, 1);
+    else if (action === "first") list.unshift(...list.splice(index, 1));
+    else return res.status(400).json({ error: "Unknown banner action." });
+  }
+  banners.write(all);
+  res.render("includes/banner-list", { banners: all });
 });
 
 router.get("/api/products/:id", (req, res) => {

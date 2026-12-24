@@ -64,12 +64,13 @@
         <!-- Product details -->
         <!-- Banner -->
 
+        <% if (data.banner.length) { %>
         <div class="banner" aria-label="Featured offers">
           <% data.banner.forEach(banner=> { %>
-            <img src="/photoes/<%= banner.image %>"
-              alt="<%= isMinutes ? storeName + ' Minutes promotional banner' : 'Featured offer' %>">
+            <img src="<%= banner.src %>" alt="<%= banner.alt %>">
             <% }) %>
         </div>
+        <% } %>
 
         <% if (isMinutes) { %>
 
@@ -122,7 +123,14 @@
                           </section>
                           <% } %>
 
-                            <script src="/js/script.js"></script>
+    <footer class="home-footer">
+      <% if (isMinutes) { %>
+        <p>Thanks for shopping with <%= storeName %>!</p>
+      <% } else { %>
+        <p><strong>Shop More Jackets &amp; Coats</strong></p>
+      <% } %>
+    </footer>
+    <script src="/js/script.js"></script>
   </body>
 
   </html>

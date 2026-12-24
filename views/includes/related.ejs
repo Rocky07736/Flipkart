@@ -13,3 +13,40 @@
     </a>
   <% }) %>
 </div>
+<script>
+  (() => {
+    const strip = document.querySelector('#similar-products .similar-products');
+    const cards = Array.from(strip.children);
+    if (cards.length < 2) return;
+    const key = 'similarFirst:' + location.pathname;
+
+    function shuffle() {
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      let lastFirst;
+      try {
+        lastFirst = sessionStorage.getItem(key);
+      } catch {
+        // Use the random order without a stored preference.
+      }
+      if (cards[0].pathname === lastFirst) {
+        const j = 1 + Math.floor(Math.random() * (cards.length - 1));
+        [cards[0], cards[j]] = [cards[j], cards[0]];
+      }
+      strip.replaceChildren(...cards);
+      strip.scrollLeft = 0;
+      try {
+        sessionStorage.setItem(key, cards[0].pathname);
+      } catch {
+        // Shuffling still works when browser storage is disabled.
+      }
+    }
+
+    shuffle();
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) shuffle();
+    });
+  })();
+</script>

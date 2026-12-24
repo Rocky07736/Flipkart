@@ -131,8 +131,18 @@
                 <div class="reviews-list">
                   <% customerReviews.forEach(review => { const reviewRating = Math.max(0, Math.min(5, Number(review.rating) || 0)); %>
                     <article class="review-entry">
-                      <div class="review-heading"><strong><%= review.name || 'Customer' %></strong><span class="review-stars" aria-label="<%= reviewRating %> out of 5 stars"><% for (let star = 1; star <= 5; star += 1) { %><% if (reviewRating >= star) { %><i class="fa-solid fa-star" aria-hidden="true"></i><% } else if (reviewRating >= star - 0.5) { %><i class="fa-solid fa-star-half-stroke" aria-hidden="true"></i><% } else { %><i class="fa-regular fa-star" aria-hidden="true"></i><% } %><% } %></span><span class="review-score"><%= reviewRating.toFixed(1) %></span></div>
+                      <div class="review-heading"><strong><%= review.name || 'Customer' %></strong><span class="review-stars" role="img" aria-label="<%= reviewRating %> out of 5 stars">
+                        <% for (let star = 0; star < 5; star++) { %>
+                          <span aria-hidden="true"><i class="fa-regular fa-star"></i><i class="fa-solid fa-star" style="width:<%= Math.round(Math.min(1, Math.max(0, reviewRating - star)) * 100) %>%"></i></span>
+                        <% } %>
+                      </span><span class="review-score"><%= reviewRating.toFixed(1) %></span></div>
                       <p><%= review.text || '' %></p>
+                      <% if (review.image) {
+                        const photo = /^https?:\/\//i.test(review.image) ? review.image : '/photoes/' + encodeURIComponent(review.image); %>
+                        <a class="review-photo-link" href="<%= photo %>" target="_blank" rel="noopener noreferrer">
+                          <img loading="lazy" src="<%= photo %>" alt="View review photo from <%= review.name || 'customer' %>">
+                        </a>
+                      <% } %>
                     </article>
                   <% }); %>
                 </div>

@@ -21,7 +21,7 @@ header {
 header button {background:none;color:inherit;border:0;font-size:21px;width:44px;height:48px}
 header img {width:46px;height:46px;object-fit:contain;background:white;border-radius:15px}
 header strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-1px}
-.fa-user {margin-left:auto;background:#ffffff45;padding:12px 13px;border-radius:15px;font-size:16px}
+.fa-user {margin-left:auto;padding:13px 14px;font-size:14px}
 main {
   position:relative;padding:24px var(--pad) calc(84px + var(--safe));min-height:calc(100dvh - var(--head));
   border-radius:10px 10px 0 0;box-shadow:0 -10px #2874f0;background:white;
@@ -48,16 +48,15 @@ h1 {font-size:24px;letter-spacing:-.9px;margin:0 0 18px}
 .qr-img {display:block;width:100%;aspect-ratio:1;image-rendering:pixelated}
 .unavailable-qr {justify-self:center;font-size:clamp(68px,24vw,112px);color:#8596ad}
 .apps {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:12px;align-items:center;justify-items:center}
-.apps img {width:100%;height:auto;max-width:24px;aspect-ratio:1;object-fit:contain}
+.apps img {width:100%;height:auto;max-width:21px;aspect-ratio:1;object-fit:contain}
 h2 {margin:24px 0 12px}
 .box {border:1px solid #e1e6ed;border-radius:16px}
 .row {min-height:60px;padding:0 16px}
-.row i:first-child {width:32px;color:#0854d7;font-size:20px}
+.row i:first-child {width:32px;color:#0854d7;font-size:18px}
 .row i:last-child {margin-left:auto;font-size:12px}
 .row span {display:flex;align-items:center;margin:0 12px 0 auto;padding-left:6px}
 .row span + i:last-child {margin-left:0}
-.row img {width:30px;height:30px;border-radius:50%;object-fit:contain;background:white;padding:3px;border:1px solid #e6eaf1}
-.row img+img {margin-left:-4px}
+.row img {width:27px;height:27px;object-fit:contain;padding:3px}
 .row img[data-local*="card-"] {padding:2px}
 .row i {flex-shrink:0;text-align:center}
 .row i:first-child {text-align:left}
@@ -69,17 +68,17 @@ details[open]>summary i:last-child {transform:rotate(180deg)}
 
 
 .checkout-thanks {
-  margin:12px calc(-1 * var(--pad)) 0;
-  padding:10px 12px 0;
+  margin:6px calc(-1 * var(--pad)) 0;
+  padding:12px var(--pad) 6px;
   border-top:1px solid #dedede;
   text-align:center;
-  color:#9e9e9e;
-  font-size:clamp(15px,4vw,20px);
+  color:#727272;
+  font-size:clamp(1rem,5vw,1.375rem);
   font-weight:700;
   line-height:1.4;
 }
-.checkout-thanks span {display:block;max-width:15.5em;margin-inline:auto}
-.checkout-thanks i {display:block;margin-top:4px;font-size:1.6em;color:#bcbcbc}
+.checkout-thanks span {display:block;max-width:16em;margin-inline:auto;text-wrap:balance;overflow-wrap:anywhere}
+.checkout-thanks i {display:block;margin-top:6px;font-size:1.8em;color:#bcbcbc}
 nav {justify-content:center;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
 nav:not(:has(> *)) {display:none}
 nav .icon-credit {order:1;flex-basis:100%;text-align:center;color:#657180;font-size:12px}
@@ -102,6 +101,11 @@ footer .price-subtotal,footer .price-total {border-top:1px solid #e4e7eb;padding
 .price-saving {background:#e6f7ec;padding:10px;text-align:center;margin-bottom:10px;border-radius:8px}
 footer summary {font-size:13px;color:#505c70;overflow-wrap:anywhere}
 footer summary b {display:block;font-size:21px;color:#111;margin-bottom:3px}
+#payment-note:empty {display:none}
+#payment-note {
+  position:absolute;bottom:100%;left:12px;right:12px;padding:12px;
+  background:#eaf2ff;color:#16468d;text-align:center;font-size:14px;border-radius:10px;
+}
 footer i {margin-left:5px;color:#8897ad}
 #continue-button {background:#020b19;color:white;text-align:center;font-weight:bold;flex:1;min-width:42%;padding:15px 6px;border-radius:11px}
 .payee {
@@ -128,9 +132,9 @@ nav a {padding:12px 4px}
   header {font-size:20px}
   header img {width:40px;height:40px}
   #upi-qr {gap:10px;padding:12px;font-size:13px}
-  .row img {width:26px;height:26px;padding:2px}
+  .row img {width:23px;height:23px;padding:2px}
   .apps {gap:2px}
-  .apps img {max-width:21px}
+  .apps img {max-width:18px}
   .row i:first-child {width:30px}
   footer {gap:12px}
 }

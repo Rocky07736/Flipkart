@@ -1,0 +1,16 @@
+<% for (const page of ['home', 'minutes']) { %>
+  <section data-page="<%= page %>">
+    <h3><%= page === 'home' ? 'Home' : 'Minutes' %> <span class="count"><%= banners[page].length %></span></h3>
+    <% if (!banners[page].length) { %><p class="panel-copy">No banners on this page.</p><% } %>
+    <% banners[page].forEach((banner, index) => { %>
+      <div class="banner-entry" data-id="<%= banner.id %>">
+        <img loading="lazy" src="<%= banner.src %>" alt="<%= banner.alt %>">
+        <span><%= banner.alt %></span>
+        <div>
+          <% if (index) { %><button type="button" class="text-button" data-action="first">Show first</button><% } %>
+          <button type="button" class="text-button" data-action="remove">Remove</button>
+        </div>
+      </div>
+    <% }) %>
+  </section>
+<% } %>

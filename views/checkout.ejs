@@ -20,7 +20,7 @@
     : '/photoes/payment-logos/' + file;
     const apps = ['google-pay.svg','phonepe.svg','paytm.svg','bhim.svg'];
     const methods = [
-    ['UPI','paper-plane',['google-pay.svg','phonepe.svg','pop.svg','paytm.svg']],
+    ['UPI','paper-plane',['google-pay.svg','phonepe.svg','paytm.svg']],
     ['Cards','credit-card',['card-visa.png','card-mastercard.png','card-rupay.png','card-amex.png']],
     ['Netbanking','building-columns',['bank-sbi.png','bank-net.png','bank-kotak.png','bank-axis.png']],
     ['Wallet','wallet',['wallet-1.png','wallet-2.png','wallet-3.png']]
@@ -56,15 +56,7 @@
                   <div><strong id="instruction">
                       <%= instruction %>
                     </strong>
-                    <% if (payment) { %>
-                      <div class="payee">
-                        Pay <b><%= money(checkout.amount) %></b> to <b><%= payment.pn %></b>
-                        <div><%= payment.pa %></div>
-                        <small>Check the recipient in your UPI app. The seller confirms payment manually. Save your transaction ID.</small>
-                      </div>
-                    <% } else { %><small style="display:block;margin-top:6px">No payment QR code is available
-                        yet.</small>
-                      <% } %>
+
                         <div class="apps">
                           <% for(const icon of apps){ %><img alt="" width="32" height="32" referrerpolicy="no-referrer"
                               src="<%= logoUrl(icon) %>" data-local="/photoes/payment-logos/<%= icon %>">
@@ -112,8 +104,15 @@
               </a>
               <% }} %>
       </nav>
+      <div class="checkout-thanks">
+        <span>35 Crore happy Customers and Counting!</span>
+        <i class="fa-regular fa-face-smile" aria-hidden="true"></i>
+      </div>
     </main>
     <footer>
+      <% if (payment) { %>
+        <strong id="payment-note" role="status"></strong>
+      <% } %>
       <details id="prices">
         <summary><b>
             <%= money(checkout.amount) %>
@@ -150,7 +149,7 @@
         </section>
       </details>
       <a id="continue-button" href="<%= payment ? '#upi-qr' : '/' %>">
-        <%= payment ? 'View QR' : 'Back to shop' %>
+        <%= payment ? 'Continue' : 'Back to shop' %>
       </a>
     </footer>
     <script src="/js/checkout.js"></script>

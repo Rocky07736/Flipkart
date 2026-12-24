@@ -6,8 +6,9 @@ if (fs.existsSync(path.join(__dirname, ".env")))
 
 const admin = require("./routes/admin");
 const catalog = require("./catalog");
+const banners = require("./banners");
 const app = express();
-app.locals.storeName = process.env.STORE_NAME?.trim() || "Fyvona";
+app.locals.storeName = process.env.STORE_NAME?.trim() || "Flipkart";
 const port = process.env.PORT || 8080;
 
 if (process.env.RENDER === "true") app.set("trust proxy", 1);
@@ -48,12 +49,12 @@ app.get(["/", "/minutes"], (req, res) => {
     }));
   const data = isMinutes
     ? {
-        banner: [{ image: "rocky-minutes.svg" }],
         sections: products.length
           ? [{ title: "Shop in Minutes", products }]
           : [],
       }
-    : require("./itemData/item.json");
+    : {};
+  data.banner = banners.read()[isMinutes ? "minutes" : "home"];
   res.render("home", { isMinutes, data: { ...data, product_list: products } });
 });
 

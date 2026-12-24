@@ -21,6 +21,19 @@
   </header>
 
   <main class="admin-layout">
+    <details class="editor-panel banner-editor">
+      <summary>Store banners</summary>
+      <p class="panel-copy">New banners appear first. Use a wide image around 2:1. Upload a JPG, PNG or WebP up to 4 MB, or enter an image URL.</p>
+      <form id="banner-form" class="form-grid">
+        <label>Page<select name="page"><option value="home">Home</option><option value="minutes">Minutes</option></select></label>
+        <label>Image description<input name="alt" required maxlength="150" placeholder="Describe the featured offer"></label>
+        <label>Upload image<input name="file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <label>Or use an image URL<input name="url" type="url" maxlength="2048" placeholder="https://"></label>
+        <button class="save-product" type="submit">Add banner</button>
+      </form>
+      <p id="banner-status" role="status"></p>
+      <div id="banner-list"><%- include('includes/banner-list', { banners }) %></div>
+    </details>
     <section class="editor-panel">
       <div class="panel-heading">
         <div>
@@ -75,16 +88,39 @@
               required placeholder="Describe the product"></textarea></label>
           <fieldset class="rating-review-config wide">
             <legend>Product rating and reviews</legend>
-            <p class="feedback-help">Enter one review per line in either format: Name [rating] Review text (example:
-              Rocky [5] Good quality) or Name | Rating | Review text. Half-star ratings are allowed.</p>
+            <p class="feedback-help">Leave the average and count blank to calculate them from the reviews. Each review can include one JPG, PNG or WebP photo up to 4 MB.</p>
             <div class="rating-review-grid">
               <label>Average rating (0–5)<input name="rating" type="number" min="0" max="5" step="0.1"
                   placeholder="e.g. 4.5"></label>
               <label>Rating count<input name="ratingCount" type="number" min="0" max="10000000" step="1"
                   placeholder="e.g. 28"></label>
-              <label class="wide">Customer reviews<textarea name="reviews" rows="5" maxlength="20000"
-                  placeholder="Asha | 5 | Great fit and comfortable.&#10;Rahul | 4 | Good quality for the price."></textarea></label>
             </div>
+            <div id="review-list"></div>
+            <button class="text-button" type="button" id="add-review">+ Add review</button>
+            <details class="review-import">
+              <summary>Paste multiple reviews</summary>
+              <label>One per line, using Name | Rating | Review or Name [Rating] Review
+                <textarea id="review-lines" rows="3" maxlength="20000"></textarea>
+              </label>
+              <button type="button" class="text-button" id="import-reviews">Add pasted reviews</button>
+            </details>
+            <template id="review-template">
+              <div class="review-editor rating-review-grid">
+                <label>Customer name<input data-field="name" maxlength="60" required></label>
+                <label>Stars (1–5)<input data-field="rating" type="number" inputmode="decimal" min="1" max="5" step="0.1" placeholder="e.g. 4.7" required></label>
+                <label class="wide">Review<textarea data-field="text" rows="2" maxlength="500" required></textarea></label>
+                <label class="wide">Optional photo<input type="file" accept="image/jpeg,image/png,image/webp"></label>
+                <div class="wide review-paste">
+                  <button type="button" class="text-button" data-paste>Paste image</button>
+                  <small role="status">Or press Ctrl+V or ⌘V in this review.</small>
+                </div>
+                <div class="wide review-photo" hidden>
+                  <img alt="Review photo preview">
+                  <button class="text-button" type="button" data-clear>Remove photo</button>
+                </div>
+                <button class="text-button wide" type="button" data-remove>Remove review</button>
+              </div>
+            </template>
           </fieldset>
         </div>
 
@@ -156,6 +192,7 @@
     </section>
   </main>
 
+  <script src="/js/admin-reviews.js"></script>
   <script>
     const form = document.getElementById('product-form');
     const message = document.getElementById('form-message');
@@ -179,7 +216,7 @@
       message.classList.toggle('error', isError);
     };
 
-    document.querySelectorAll('input[type="file"]').forEach(input => input.addEventListener('change', () => {
+    form.querySelectorAll('.image-field input[type="file"]').forEach(input => input.addEventListener('change', () => {
       const preview = input.closest('.image-field').querySelector('.image-preview');
       const file = input.files[0];
       if (!file) { preview.hidden = true; return; }
@@ -213,6 +250,7 @@
       const productId = payload.productId;
       delete payload.productId;
       try {
+        payload.reviews = await reviewEditor.collect(fileToDataUrl);
         for (const number of [1, 2, 3, 4]) {
           const fileInput = form.elements[`image${number}Upload`];
           const file = fileInput.files[0];
@@ -224,6 +262,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
+        if (response.status === 413) throw new Error('Images are too large together. Save fewer photos at a time.');
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || 'Could not save product.');
         setMessage('Product saved. Refreshing catalog…');
@@ -241,14 +280,13 @@
         for (const key of ['title', 'brand', 'category', 'sku', 'stock', 'price', 'originalPrice', 'discount', 'delivery', 'description', 'image1', 'image2', 'image3', 'image4', 'rating', 'ratingCount']) {
           form.elements[key].value = key === 'title' ? (product.title || product.description || '') : (product[key] ?? '');
         }
-        form.elements.reviews.value = (Array.isArray(product.reviews) ? product.reviews : [])
-          .map(review => `${review.name || ''} | ${review.rating ?? ''} | ${review.text || ''}`).join('\n');
+        reviewEditor.load(product.reviews);
         form.elements.listingType.value = ['minutes', 'both'].includes(product.listingType) ? product.listingType : 'normal';
         sizeTypeSelect.value = product.sizeType || suggestSizeType([product.category, product.title, product.description].filter(Boolean).join(' '));
         renderSizeOptions(product.availableSizes || (sizeTypeSelect.value === 'shoes' ? shoeSizes : sizeTypeSelect.value === 'clothing' ? clothingSizes : []));
         if (sizeTypeSelect.value === 'custom') form.elements.customSizes.value = (product.availableSizes || []).join(', ');
         form.elements.productId.value = product.id;
-        document.querySelectorAll('input[type="file"]').forEach(input => { input.value = ''; input.closest('.image-field').querySelector('.image-preview').hidden = true; });
+        form.querySelectorAll('.image-field input[type="file"]').forEach(input => { input.value = ''; input.closest('.image-field').querySelector('.image-preview').hidden = true; });
         formHeading.textContent = `Edit product #${product.id}`;
         form.scrollIntoView({ behavior: 'smooth', block: 'start' });
         setMessage('Editing product. Upload a new image only if you want to replace the current one.');
@@ -267,6 +305,7 @@
 
     document.getElementById('reset-form').addEventListener('click', () => {
       form.reset();
+      reviewEditor.load([]);
       form.elements.productId.value = '';
       form.elements.listingType.value = 'normal';
       sizeTypeSelect.value = 'na'; form.elements.customSizes.value = ''; renderSizeOptions();
@@ -282,6 +321,7 @@
       });
     });
   </script>
+  <script src="/js/admin-banners.js"></script>
 </body>
 
 </html>

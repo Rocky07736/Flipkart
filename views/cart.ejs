@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My Cart | Rocky Kumar</title>
+  <title>My Cart | <%= storeName %></title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
   <link rel="stylesheet" href="/css/cart.css">
 </head>
@@ -14,7 +14,7 @@
         class="fa-solid fa-arrow-left"></i></a>
     <h1>My Cart</h1><a class="home-link" href="/">Continue shopping</a>
   </header>
-  <nav class="cart-tabs" aria-label="Cart category"><a class="active" href="#store-items">Rocky Kumar <span
+  <nav class="cart-tabs" aria-label="Cart category"><a class="active" href="#store-items"><%= storeName %> <span
         id="tab-count">(0)</span></a><span class="inactive">Minutes/Grocery (0)</span></nav>
   <main class="cart-layout">
     <section class="items-column" id="store-items" aria-label="Cart items">
@@ -124,8 +124,7 @@
         if (!items.length) return;
         const form = document.createElement('form'); form.method = 'post'; form.action = '/cart/checkout';
         const input = document.createElement('input'); input.type = 'hidden'; input.name = 'items'; input.value = JSON.stringify(items);
-        const key = document.createElement('input'); key.type = 'hidden'; key.name = 'checkoutKey'; key.value = '<%= checkoutKey %>';
-        form.append(key, input); document.body.append(form); form.submit();
+        form.append(input); document.body.append(form); form.submit();
       });
       render();
     })();

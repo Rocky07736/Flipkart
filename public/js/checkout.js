@@ -36,10 +36,5 @@ if (clock) {
   const timer = setInterval(updateClock, 1000);
   document.addEventListener("visibilitychange", updateClock);
   window.addEventListener("pageshow", updateClock);
-  action.addEventListener("click", event => {
-    updateClock();
-    if (action.getAttribute("href") !== "#upi-qr") return;
-    event.preventDefault();
-    window.alert("Unavailable. Please scan the QR code to pay.");
-  });
+  action.addEventListener("click", updateClock);
 }

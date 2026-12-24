@@ -3,9 +3,9 @@
   <body>
     <!-- Header -->
     <header>
-      <div class="service-shortcuts" aria-label="Flipkart services">
-        <a class="service-tile <%= isMinutes ? '' : 'service-main' %>" href="/" aria-label="Rocky Kumar" <%=isMinutes
-          ? '' : 'aria-current="page"' %>><span class="service-mark">F</span><b>Flipkart</b></a>
+      <div class="service-shortcuts" aria-label="<%= storeName %> services">
+        <a class="service-tile <%= isMinutes ? '' : 'service-main' %>" href="/" aria-label="<%= storeName %>" <%=isMinutes
+          ? '' : 'aria-current="page"' %>><span class="service-mark">F</span><b><%= storeName %></b></a>
         <a class="service-tile <%= isMinutes ? 'service-main' : '' %>" href="/minutes" aria-label="18 Minutes"
           <%=isMinutes ? 'aria-current="page"' : '' %>><span class="minutes-mark">18</span><b>Minutes</b></a>
         <a class="service-tile"
@@ -67,7 +67,7 @@
         <div class="banner" aria-label="Featured offers">
           <% data.banner.forEach(banner=> { %>
             <img src="/photoes/<%= banner.image %>"
-              alt="<%= isMinutes ? 'Rocky Kumar Minutes promotional banner' : 'Featured offer' %>">
+              alt="<%= isMinutes ? storeName + ' Minutes promotional banner' : 'Featured offer' %>">
             <% }) %>
         </div>
 

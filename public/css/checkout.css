@@ -151,3 +151,4 @@ nav a {padding:12px 4px}
   #continue-button {max-width:320px}
   footer section {width:55%}
 }
+.columns[data-unavailable] {display:block;max-width:480px;margin:auto}

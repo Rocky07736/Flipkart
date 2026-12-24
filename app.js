@@ -7,21 +7,10 @@ if (fs.existsSync(path.join(__dirname, ".env")))
 const admin = require("./routes/admin");
 const catalog = require("./catalog");
 const app = express();
-app.locals.storeName = process.env.STORE_NAME?.trim() || "Rocky Store";
+app.locals.storeName = process.env.STORE_NAME?.trim() || "Fyvona";
 const port = process.env.PORT || 8080;
 
-app.set("trust proxy", 1);
-app.disable("x-powered-by");
-app.use((req, res, next) => {
-  if (/^[a-f0-9]{40}$/.test(process.env.RENDER_GIT_COMMIT || ""))
-    res.set("X-Store-Revision", process.env.RENDER_GIT_COMMIT.slice(0, 12));
-  res.set("X-Content-Type-Options", "nosniff");
-  res.set("X-Frame-Options", "DENY");
-  res.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  if (req.secure) res.set("Strict-Transport-Security", "max-age=31536000");
-  next();
-});
-
+if (process.env.RENDER === "true") app.set("trust proxy", 1);
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.use((req, res, next) => {

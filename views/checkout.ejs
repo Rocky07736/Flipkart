@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Payment Options</title>
+  <title>Payment Options | <%= storeName %></title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/css/checkout.css">
 </head>
@@ -33,16 +33,16 @@
       <% if(first.image){ %><img alt="<%= first.name %>"
           src="<%= /^https?:/i.test(first.image) ? first.image : '/photoes/'+encodeURIComponent(first.image) %>">
         <% } %>
-          <strong>Flipkart<%= payment ? ' ' : '' %></strong>
+          <strong><%= storeName %></strong>
           <i class="fa-solid fa-user" aria-hidden="true"></i>
     </header>
     <main>
       <h1>Payment Options</h1>
-      <div class="columns">
+      <div class="columns" <%= payment ? "" : "data-unavailable" %>>
         <section aria-label="UPI QR code">
           <div class="label">UPI QR
-            <span><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> <time id="clock" role="timer"
-                aria-label="Checkout time remaining">10:00</time></span>
+            <% if (payment) { %><span><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> <time id="clock" role="timer"
+                aria-label="Checkout time remaining">10:00</time></span><% } %>
           </div>
 
           <div id="upi-qr" tabindex="-1">
@@ -67,6 +67,7 @@
                   </div>
           </div>
         </section>
+        <% if (payment) { %>
         <section class="options" aria-label="Payment methods">
           <h2>Pay with UPI</h2>
           <a class="box row" href="#upi-qr"><i class="fa-regular fa-paper-plane"></i>UPI<i
@@ -92,14 +93,7 @@
               <% } %>
           </div>
         </section>
-      </div>
-      <div class="checkout-thanks">
-        <% if (payment) { %>
-          <span>35 Crore happy customers and counting!.</span>
-          <% } else { %>
-            <span>35 Crore happy customers and counting!</span>
-            <% } %>
-              <i class="fa-regular fa-face-smile" aria-hidden="true"></i>
+        <% } %>
       </div>
       <nav aria-label="Checkout information">
         <% if (!payment) { %><span>No order has been placed.</span>
@@ -150,7 +144,7 @@
         </section>
       </details>
       <a id="continue-button" href="<%= payment ? '#upi-qr' : '/' %>">
-        <%= payment ? 'Continue' : 'Back to shop' %>
+        <%= payment ? 'View QR' : 'Back to shop' %>
       </a>
     </footer>
     <script src="/js/checkout.js"></script>

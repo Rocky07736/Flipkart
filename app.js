@@ -179,45 +179,11 @@ function getCheckoutLinks() {
   };
 }
 
-// Use the socket addresses, not forwarded headers, to restrict development checkout.
-function isLocalCheckout(req) {
-  const ipv4 = address => (address || "").replace(/^::ffff:/i, "");
-  const peer = ipv4(req.socket.remoteAddress);
-  const local = ipv4(req.socket.localAddress);
-  const host = (req.get("host") || "").replace(/:\d+$/, "").toLowerCase();
-  if (["127.0.0.1", "::1"].includes(peer))
-    return ["localhost", "127.0.0.1", "[::1]"].includes(host);
-
-  const privateIP = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/;
-  if (host !== local || !privateIP.test(local) || !privateIP.test(peer)) return false;
-  const interfaces = Object.values(require("node:os").networkInterfaces()).flat();
-  const network = interfaces.find(entry => entry.address === local && entry.cidr);
-  if (!network) return false;
-  const prefix = Number(network.cidr.split("/")[1]);
-  const subnet = new (require("node:net").BlockList)();
-  subnet.addSubnet(local, prefix);
-  return subnet.check(peer);
-}
-
-function localPayment(req, res, next) {
-  const { UPI_DIRECT_TEST, NODE_ENV, RENDER, UPI_ID, UPI_MERCHANT_NAME } =
-    process.env;
-  if (
-    // UPI_DIRECT_TEST !== "true" ||
-    // NODE_ENV === "production" ||
-    // RENDER ||
-    // !isLocalCheckout(req) ||
-    // req.get("origin") !== "http://" + req.get("host") ||
-    !/^[\w.-]{2,256}@[\w.-]{2,64}$/.test(UPI_ID || "") ||
-    !UPI_MERCHANT_NAME?.trim()
-  )
-    return next();
-  res.locals.merchant = { pa: UPI_ID, pn: UPI_MERCHANT_NAME };
-  next();
-}
-
-async function paymentFor(merchant, checkout) {
-  if (!merchant) return null;
+async function paymentFor(checkout) {
+  const pa = process.env.UPI_ID?.trim();
+  const pn = process.env.UPI_MERCHANT_NAME?.trim();
+  if (!pa || !/^[\w.-]{2,256}@[\w.-]{2,64}$/.test(pa) || !pn) return null;
+  const merchant = { pa, pn };
   const reference = require("node:crypto").randomUUID().replaceAll("-", "");
   const params = new URLSearchParams({
     ...merchant,
@@ -233,7 +199,6 @@ async function paymentFor(merchant, checkout) {
 
 app.post(
   ["/cart/checkout", "/address/payment"],
-  localPayment,
   async (req, res) => {
     const products = catalog.readProducts();
     let checkout;
@@ -261,7 +226,7 @@ app.post(
         });
       }
     }
-    const payment = await paymentFor(res.locals.merchant, checkout);
+    const payment = await paymentFor(checkout);
     res.render("checkout", {
       checkout,
       payment,

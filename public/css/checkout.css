@@ -152,3 +152,4 @@ nav a {padding:12px 4px}
   footer section {width:55%}
 }
 .columns[data-unavailable] {display:block;max-width:480px;margin:auto}
+.payee {margin-top:8px;line-height:1.45;overflow-wrap:anywhere}

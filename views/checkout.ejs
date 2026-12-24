@@ -56,7 +56,13 @@
                   <div><strong id="instruction">
                       <%= instruction %>
                     </strong>
-                    <% if (!payment) { %><small style="display:block;margin-top:6px">No payment QR code is available
+                    <% if (payment) { %>
+                      <div class="payee">
+                        Pay <b><%= money(checkout.amount) %></b> to <b><%= payment.pn %></b>
+                        <div><%= payment.pa %></div>
+                        <small>Check the recipient in your UPI app. The seller confirms payment manually. Save your transaction ID.</small>
+                      </div>
+                    <% } else { %><small style="display:block;margin-top:6px">No payment QR code is available
                         yet.</small>
                       <% } %>
                         <div class="apps">

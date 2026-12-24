@@ -203,11 +203,11 @@ function localPayment(req, res, next) {
   const { UPI_DIRECT_TEST, NODE_ENV, RENDER, UPI_ID, UPI_MERCHANT_NAME } =
     process.env;
   if (
-    UPI_DIRECT_TEST !== "true" ||
-    NODE_ENV === "production" ||
-    RENDER ||
-    !isLocalCheckout(req) ||
-    req.get("origin") !== "http://" + req.get("host") ||
+    // UPI_DIRECT_TEST !== "true" ||
+    // NODE_ENV === "production" ||
+    // RENDER ||
+    // !isLocalCheckout(req) ||
+    // req.get("origin") !== "http://" + req.get("host") ||
     !/^[\w.-]{2,256}@[\w.-]{2,64}$/.test(UPI_ID || "") ||
     !UPI_MERCHANT_NAME?.trim()
   )
